@@ -1459,6 +1459,8 @@ html:not(.user-mode) [data-user-only] { display: none !important; }
     cursor: pointer;
 }
 .jg-offline-pill[hidden] { display: none; }
+/* Home's Sync card already says it (and reloads): one banner is enough. */
+body:has(#screen-home:not([hidden])) .jg-offline-pill { display: none; }
 .jg-offline-pill span { overflow: hidden; text-overflow: ellipsis; }
 .jg-offline-dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #FFC107; }
 .app-page .jg-offline-pill button {
