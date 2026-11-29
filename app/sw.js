@@ -14,7 +14,7 @@
 // cache. When the network fails, or a cached copy exists and the network
 // hasn't answered within a few seconds (one bar of signal, nothing moving),
 // the cached copy is served instead and the network answer, if it ever comes,
-// still updates the cache. Data served from the cache carries `x-jg-cache: 1`
+// still updates the cache. A server error while online is passed on as is. Data served from the cache carries `x-jg-cache: 1`
 // and `x-jg-saved` (when it was stored), which js/offline.js reads to show the
 // offline banner, turn Sync off and stop the page saving stale results.
 // Everything else (POSTs, sync, Nominatim, Overpass, StatsHunters) passes
@@ -24,7 +24,7 @@
 // on activate. The cached copies themselves don't need a bump: they are
 // refreshed whenever the app is online.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_CACHE = `jg-app-${VERSION}`;     // page + static + data
 const TILE_CACHE = `jg-tiles-${VERSION}`;  // basemap tiles
 const TILE_MAX = 6000;                     // ~100–250 MB; oldest-fetched tiles go first
@@ -156,9 +156,14 @@ async function handle(event, kind) {
     const timeout = new Promise(resolve => { timer = setTimeout(() => resolve(null), wait); });
     try {
         const res = await Promise.race([network, timeout]);
-        // A worker or server error (or Capacitor's proxy failing offline)
-        // is no better than no answer: the saved copy wins.
         if (res && (res.ok || res.type === 'opaque' || res.status === 304)) return res;
+        // The server answered with an error while the phone is online: pass
+        // it on, as without this file. Serving the saved copy here marked the
+        // whole visit as offline, and an endpoint failing on every request
+        // (/achievements once did) kept the app on "Back online — tap to
+        // reload" however often it reloaded. Only with no network at all
+        // (Capacitor's proxy answers an error then) does the saved copy win.
+        if (res && self.navigator.onLine !== false) return res;
     } catch { /* offline: fall through to the cache */ } finally {
         clearTimeout(timer);
     }

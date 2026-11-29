@@ -3723,7 +3723,8 @@ const ACH_BEST_CATS = [
 ];
 
 const ACH_PEAK_LABELS = {
-    colorado14ers: 'Colorado 14er', adk46ers: 'Adirondack 46er', highpoints: 'State high point',
+    colorado14ers: 'Colorado 14er', adk46ers: 'Adirondack 46er', northeast115: 'Northeast 115',
+    catskill3500: 'Catskill 3500', highpoints: 'State high point',
     britishIsles: 'British Isles High Five', countryHighpoints: 'Country high point',
 };
 
@@ -4028,9 +4029,11 @@ async function buildAchievements(env) {
     for (const list of peakLists) {
         if (!list) continue;
         for (const [item, peak] of matchPeakList(list.items, summited)) {
-            const label = ACH_PEAK_LABELS[list.cfg.type];
+            // A list missing from ACH_PEAK_LABELS once left sub undefined and
+            // the next list sharing a peak threw, failing the whole feed.
+            const label = ACH_PEAK_LABELS[list.cfg.type] || 'Peak list';
             const have = peakItems.get(peak.id);
-            if (have) { if (!have.sub.includes(label)) have.sub += ` · ${label}`; continue; }
+            if (have) { if (!have.sub.split(' · ').includes(label)) have.sub += ` · ${label}`; continue; }
             peakItems.set(peak.id, { type: 'peak', id: String(peak.id), name: item.name, sub: label, ...fromDiscovery(peak.first) });
         }
     }
