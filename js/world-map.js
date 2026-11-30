@@ -1298,8 +1298,11 @@ function createWorldMap(mapId, { worldData, countriesGeojson, visitedStates, pla
     const mapEl = map.getContainer();
     const placeUnder = e => {
         // Not over popups or controls, not after a drag, and not while the
-        // footprint overview hides the markers.
-        if (!e.target.closest('.leaflet-map-pane') || e.target.closest('.leaflet-popup-pane')) return null;
+        // footprint overview hides the markers. Over open water the target is
+        // the map container itself (Leaflet's tiles ignore the pointer), so
+        // rule out controls / popups rather than requiring the map pane —
+        // otherwise markers on small islands couldn't be clicked.
+        if (!mapEl.contains(e.target) || e.target.closest('.leaflet-control-container, .leaflet-popup-pane')) return null;
         if (map.dragging && map.dragging.moved()) return null;
         if (mapEl.classList.contains('wm-hide-markers')) return null;
         return placesLayer.placeAt(map.mouseEventToContainerPoint(e));

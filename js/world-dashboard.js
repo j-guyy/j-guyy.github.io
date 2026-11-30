@@ -169,7 +169,7 @@ const WORLD_MAP_SCRIPTS = [
     { src: 'https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js',
       integrity: 'sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F' },
     'js/map-controls.js?v=20261025',
-    'js/world-map.js?v=20261110a'
+    'js/world-map.js?v=20261130a'
 ];
 let worldMap = null;          // { map, refresh } once built
 let worldMapLoading = null;
