@@ -608,14 +608,43 @@
     }
 }
 
-/* Completed Quest Styling */
+/* A list done in full (US Travel summary cards, World bucket lists, Peaks
+   list cards, the app's Travel cards): gold, to stand out from the greens. */
 .summary-stat.completed-quest {
-    background-color: rgba(76, 175, 80, 0.3);
-    border: 2px solid #4CAF50;
+    --gold: #e0b84a;
+    position: relative;
+    background: linear-gradient(145deg, rgba(224, 184, 74, 0.24), rgba(224, 184, 74, 0.07) 60%), var(--surface-2);
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 1px rgba(224, 184, 74, 0.25), 0 6px 22px rgba(224, 184, 74, 0.16);
 }
 
 .summary-stat.completed-quest:hover {
-    background-color: rgba(76, 175, 80, 0.4);
+    background: linear-gradient(145deg, rgba(224, 184, 74, 0.32), rgba(224, 184, 74, 0.1) 60%), var(--surface-2);
+}
+
+.summary-stat.completed-quest .stat-number,
+.summary-stat.completed-quest .stat-total {
+    color: var(--gold);
+}
+
+.complete-badge {
+    display: inline-block;
+    margin: 2px 0 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #2a1f00;
+    background: linear-gradient(135deg, #f6dc7d, #d4a52c);
+    box-shadow: 0 1px 6px rgba(224, 184, 74, 0.35);
+}
+
+.states-summary .complete-badge,
+.world-summary .complete-badge {
+    font-size: 0.85rem;
+    padding: 4px 14px;
 }
 
 .completion-check {

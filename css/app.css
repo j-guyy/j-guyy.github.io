@@ -162,6 +162,21 @@
     color: var(--app-accent);
 }
 
+/* A travel list done in full (setTravelStat in js/app.js): gold. */
+.home-card.is-complete {
+    border-color: rgba(224, 184, 74, 0.85);
+    background: linear-gradient(155deg, rgba(224, 184, 74, 0.2), rgba(224, 184, 74, 0.04) 65%), var(--app-surface);
+    box-shadow: 0 4px 18px rgba(224, 184, 74, 0.14);
+}
+
+.home-card.is-complete .home-card-icon {
+    background: rgba(224, 184, 74, 0.2);
+}
+
+.home-card.is-complete em {
+    color: #f0c75a;
+}
+
 /* ── Feature screen app bar ──────────────────────────────────────────────── */
 .app-screen-header {
     position: sticky;
@@ -1501,6 +1516,16 @@ body:has(#screen-home:not([hidden])) .jg-offline-pill { display: none; }
 
 .app-page .ach-items > li:first-child .ach-name {
     font-size: 1.2rem;
+}
+
+/* A completed list (css/achievements.css .ach-row--complete), in app colours. */
+.app-page .ach-row.ach-row--complete {
+    border-color: rgba(224, 184, 74, 0.75);
+    border-left-color: var(--ach);
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(246, 220, 125, 0.18), transparent 60%),
+        var(--app-surface);
+    box-shadow: 0 4px 18px rgba(224, 184, 74, 0.14);
 }
 
 .app-page .app-ach-more {

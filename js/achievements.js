@@ -12,6 +12,9 @@ function achEsc(value) {
 // worker.js), most notable first: a row is coloured and linked by its first
 // type, and its badges follow this order.
 const ACH_TYPES = {
+    // A whole list checked off (achCompletions in worker.js): gold, and the
+    // card around it too (.ach-row--complete). Each item carries its own href.
+    complete:      { one: 'List Complete',   many: 'Lists Complete',    color: '#e0b84a', href: '/us-dashboard.html' },
     country:       { one: 'New Country',     many: 'New Countries',     color: '#42a5f5', href: '/world-dashboard.html' },
     state:         { one: 'New State',       many: 'New States',        color: '#ef5350', href: '/us-dashboard.html?table=states' },
     world_capital: { one: 'World Capital',   many: 'World Capitals',    color: '#ffd54f', href: '/world-dashboard.html?table=capitals' },
@@ -29,9 +32,10 @@ const ACH_ORDER = Object.keys(ACH_TYPES);
 // and a travel page opens with ?app=1 (its menu becomes a back bar).
 const ACH_APP_ROUTES = { county: '#county', tile: '#tile', ecoregion: '#ecoregion', best: '#dashboard' };
 let achInApp = false;
-function achHref(type) {
-    const href = ACH_TYPES[type].href;
+function achHref(type, item) {
+    const href = (type === 'complete' && item?.href) || ACH_TYPES[type].href;
     if (!achInApp) return href;
+    if (href.startsWith('/strava.html#')) return href.slice('/strava.html'.length); // a hunter's own screen
     if (ACH_APP_ROUTES[type]) return ACH_APP_ROUTES[type];
     const [path, hash = ''] = href.split('#');
     return `${path}${path.includes('?') ? '&' : '?'}app=1${hash ? `#${hash}` : ''}`;
@@ -88,9 +92,9 @@ function achRowHtml(row, index) {
         const shown = list.slice(0, ACH_NAMES_SHOWN).map(achItemText).join(', ');
         const more = list.length > ACH_NAMES_SHOWN ? ` +${list.length - ACH_NAMES_SHOWN} more` : '';
         const label = list.length > 1 ? `${list.length} ${cfg.many}` : cfg.one;
-        return `<li><a class="ach-item" href="${achHref(type)}" style="--ach: ${cfg.color}"
+        return `<li><a class="ach-item${type === 'complete' ? ' ach-item--complete' : ''}" href="${achHref(type, list[0])}" style="--ach: ${cfg.color}"
                    title="${achEsc(list.map(achItemTitle).join('\n'))}">
-                <span class="ach-type">${achEsc(label)}</span>
+                <span class="ach-type">${type === 'complete' ? '<span class="ach-trophy" aria-hidden="true">🏆</span>' : ''}${achEsc(label)}</span>
                 <span class="ach-name">${achEsc(shown + more)}</span>
             </a></li>`;
     }).join('');
@@ -109,8 +113,8 @@ function achRowHtml(row, index) {
     const first = byType.get(types[0]);
 
     return `
-        <li class="ach-row" style="--ach: ${lead.color}">
-            <a class="ach-link" href="${achHref(types[0])}" aria-label="${achEsc(`${lead.one}: ${first.map(i => i.name).join(', ')}`)}"></a>
+        <li class="ach-row${types[0] === 'complete' ? ' ach-row--complete' : ''}" style="--ach: ${lead.color}">
+            <a class="ach-link" href="${achHref(types[0], first[0])}" aria-label="${achEsc(`${lead.one}: ${first.map(i => i.name).join(', ')}`)}"></a>
             <div class="ach-top">
                 <ul class="ach-items">${lines}</ul>
                 <time class="ach-date" datetime="${achEsc(row.date)}">${achEsc(achDateLabel(row.date))}</time>

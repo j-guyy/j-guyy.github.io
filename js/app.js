@@ -262,7 +262,9 @@ function loadTravelStats() {
     get('visited-states').then(states => {
         if (!states) return;
         const done = Object.values(states).filter(Boolean).length;
-        setTravelStat('us-travel', `${done} / ${Object.keys(states).length} states`);
+        const total = Object.keys(states).length;
+        if (total && done >= total) setTravelStat('us-travel', `★ All ${total} states`, true);
+        else setTravelStat('us-travel', `${done} / ${total} states`);
     }).catch(() => {});
     get('countries').then(lists => {
         if (!lists) return;
@@ -272,14 +274,18 @@ function loadTravelStats() {
     get('highpoints').then(points => {
         if (!Array.isArray(points)) return;
         const done = points.filter(p => p.visited).length;
-        setTravelStat('peaks', `${done} / ${points.length} high points`);
+        if (points.length && done >= points.length) setTravelStat('peaks', `★ All ${points.length} high points`, true);
+        else setTravelStat('peaks', `${done} / ${points.length} high points`);
     }).catch(() => {});
 }
 
 // Travel cards appear on both Home and the Travel tab, so they're keyed by
-// data-stat rather than an id.
-function setTravelStat(key, text) {
-    document.querySelectorAll(`[data-stat="${key}"]`).forEach(el => { el.textContent = text; });
+// data-stat rather than an id. `complete` turns the card gold (.is-complete).
+function setTravelStat(key, text, complete = false) {
+    document.querySelectorAll(`[data-stat="${key}"]`).forEach(el => {
+        el.textContent = text;
+        el.closest('.home-card')?.classList.toggle('is-complete', complete);
+    });
 }
 
 // Empty text leaves the card's existing placeholder alone.

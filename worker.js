@@ -3306,14 +3306,12 @@ async function loadPeakList(cfg, env) {
     return stored;
 }
 
-async function mcpGetPeakList(args, env) {
-    const listKey = argEnum(args.list, Object.keys(MCP_PEAK_LISTS), 'list');
-    if (!listKey) throw new Error(`list is required: ${Object.keys(MCP_PEAK_LISTS).join(', ')}`);
-    const cfg = MCP_PEAK_LISTS[listKey];
-    const status = argEnum(args.status, ['all', 'climbed', 'not_climbed'], 'status', 'all');
-
+// A peak list's rows as get_peak_list reports them (the list plus what its
+// `includes` take in), each matched against Strava's summits. Shared with the
+// achievements feed's list completions.
+async function peakListRows(cfg, env, summited) {
     const included = Object.entries(cfg.includes || {});
-    const [own, summited, ...others] = await Promise.all([loadPeakList(cfg, env), listSummitedPeaks(env),
+    const [own, ...others] = await Promise.all([loadPeakList(cfg, env),
         ...included.map(([key]) => loadPeakList(MCP_PEAK_LISTS[key], env))]);
     // Each list is matched on its own, as the page does, so a peak another list
     // takes in is confirmed (or not) the same way on both.
@@ -3329,7 +3327,7 @@ async function mcpGetPeakList(args, env) {
                 return copy;
             });
     }));
-    const rows = items.map(item => {
+    return items.map(item => {
         const peak = matches.get(item);
         const ft = cfg.unit === 'm' ? Math.round(item.elevation * FT_PER_M) : item.elevation;
         return {
@@ -3344,6 +3342,15 @@ async function mcpGetPeakList(args, env) {
             strava_first_summit: peak ? firstVisit(peak.first) : null,
         };
     });
+}
+
+async function mcpGetPeakList(args, env) {
+    const listKey = argEnum(args.list, Object.keys(MCP_PEAK_LISTS), 'list');
+    if (!listKey) throw new Error(`list is required: ${Object.keys(MCP_PEAK_LISTS).join(', ')}`);
+    const cfg = MCP_PEAK_LISTS[listKey];
+    const status = argEnum(args.status, ['all', 'climbed', 'not_climbed'], 'status', 'all');
+
+    const rows = await peakListRows(cfg, env, await listSummitedPeaks(env));
     const climbed = rows.filter(r => r.climbed).length;
     const confirmed = rows.filter(r => r.strava_first_summit).length;
     const tickedOnly = rows.filter(r => r.ticked && !r.strava_first_summit).length;
@@ -3769,9 +3776,12 @@ async function achTravelLists(env) {
         safe(fetchSiteJson('data/metros.json')),
     ]);
     const out = {};
+    // How many items each list has, for list completions (achCompletions).
+    const totals = {};
 
     out.state = states && typeof states === 'object' && !Array.isArray(states)
         ? new Map(Object.entries(states).filter(([, v]) => v).map(([name]) => [name, { name }])) : null;
+    if (out.state) totals.state = Object.keys(states).length;
 
     out.country = null;
     if (countries && Object.keys(CONTINENT_LISTS).every(k => Array.isArray(countries[k]))) {
@@ -3779,6 +3789,7 @@ async function achTravelLists(env) {
         for (const k of Object.keys(CONTINENT_LISTS)) {
             for (const c of countries[k]) if (c.visited) out.country.set(c.name, { name: c.name });
         }
+        totals.country = new Set(Object.keys(CONTINENT_LISTS).flatMap(k => countries[k].map(c => c.name))).size;
     }
 
     // Coordinates from the file, flags from KV once the list was first saved.
@@ -3791,16 +3802,19 @@ async function achTravelLists(env) {
     out.capital = caps && new Map(caps.map(c => [c.state, {
         name: c.name, sub: ACH_US_STATES[c.state] || c.state, lat: c.coords?.[1], lng: c.coords?.[0],
     }]));
+    if (caps) totals.capital = capFile.length;
     const wcaps = flagged(wcapFile, wcapStored, 'country');
     out.world_capital = wcaps && new Map(wcaps.map(c => [c.country, {
         name: c.name, sub: c.country, lat: c.coords?.[1], lng: c.coords?.[0],
     }]));
+    if (wcaps) totals.world_capital = wcapFile.length;
 
     const metroList = Array.isArray(metros) && metros.length ? metros : metroFile;
     out.metro = Array.isArray(metroList)
         ? new Map(metroList.filter(m => m.visited && m.rank <= 100).map(m => [String(m.rank), {
             name: m.name, sub: `#${m.rank}`, lat: m.coords?.[1], lng: m.coords?.[0],
         }])) : null;
+    if (out.metro) totals.metro = metroList.filter(m => m.rank <= 100).length;
 
     // forbesRows in js/bucket-lists.js: a visited US metro or a worldCities city.
     if (Array.isArray(forbes) && Array.isArray(metroList) && Array.isArray(worldCities?.visitedCities)) {
@@ -3811,10 +3825,11 @@ async function achTravelLists(env) {
             .map((c, i) => ({ ...c, rank: i + 1 }))
             .filter(c => (c.country === 'USA' && visitedMetros.has(norm(c.name))) || cities.has(c.name))
             .map(c => [c.name, { name: c.name, sub: `#${c.rank}`, lat: c.coords?.[1], lng: c.coords?.[0] }]));
+        totals.forbes = forbes.length;
     } else {
         out.forbes = null;
     }
-    return { lists: out, metroList: Array.isArray(metroList) ? metroList : [] };
+    return { lists: out, totals, metroList: Array.isArray(metroList) ? metroList : [] };
 }
 
 // Notes the day each list item is first seen checked. An item unchecked again
@@ -4005,6 +4020,8 @@ async function buildAchievements(env) {
     const tileEvents = await achTileEvents(env, slim).catch(e => { console.log(`tile history: ${e.message}`); return []; });
     const peakLists = await Promise.all(Object.values(MCP_PEAK_LISTS).map(cfg =>
         loadPeakList(cfg, env).then(items => ({ cfg, items })).catch(() => null)));
+    const peakListDone = await Promise.all(Object.entries(MCP_PEAK_LISTS).map(([key, cfg]) =>
+        peakListRows(cfg, env, summited).then(rows => ({ key, cfg, rows })).catch(() => null)));
 
     const byId = new Map(slim.map(a => [Number(a.i), a]));
     const items = [];   // { type, id, name, sub?, detail?, actId, date }
@@ -4103,6 +4120,7 @@ async function buildAchievements(env) {
         state: (id) => ({ name: id }),
         country: (id) => ({ name: id }),
     };
+    const lastChecked = {};   // list type → the newest logged check { date, actId }
     for (const entry of log.log || []) {
         const map = travel.lists[entry.k];
         const it = map?.get(entry.id);
@@ -4110,8 +4128,13 @@ async function buildAchievements(env) {
         const from = achAddDays(entry.date, -ACH_MATCH_DAYS);
         const test = reached[entry.k](entry.id, it);
         const act = sorted.find(a => a.d >= from && a.d <= entry.date && test(a));
-        push({ type: entry.k, id: entry.id, name: it.name, ...(it.sub ? { sub: it.sub } : {}), actId: act ? Number(act.i) : null, date: act ? act.d : entry.date });
+        const item = { type: entry.k, id: entry.id, name: it.name, ...(it.sub ? { sub: it.sub } : {}), actId: act ? Number(act.i) : null, date: act ? act.d : entry.date };
+        push(item);
+        const prev = lastChecked[entry.k];
+        if (!prev || item.date > prev.date) lastChecked[entry.k] = { date: item.date, actId: item.actId };
     }
+    for (const it of achCompletions(travel, lastChecked, peakListDone, byId)) push(it);
+    for (const it of achCountyCompletions(counties, names, byId)) push(it);
     const logged = new Set((log.log || []).map(e => `${e.k}:${e.id}`));
     // Strava-only: a state / country / top-100 metro the list doesn't have yet.
     if (travel.lists.state) {
@@ -4146,6 +4169,84 @@ async function buildAchievements(env) {
     return { generatedAt: Date.now(), since: log.since, rows: achRows(items, byId, geo) };
 }
 
+// ── Achievements — lists completed ──
+
+// A list checked off in full is its own gold "List Complete" item, on the day
+// (and activity) of the item that finished it:
+//   travel lists  the newest logged check. Items checked before the log began
+//                 (achievements_travel's `since`) carry no date, so a list
+//                 finished before then has nothing to date it by and stays out.
+//   peak lists    the newest first Strava summit, when every peak has one; a
+//                 peak ticked by hand without a Strava summit has no date, so
+//                 such a list is left out (its card still turns gold).
+// Adding a list: an entry here (travel) or in ACH_PEAK_COMPLETE (peaks).
+const ACH_LIST_COMPLETE = {
+    state:         { name: n => `All ${n} US States`,       href: '/us-dashboard.html?table=states' },
+    capital:       { name: n => `All ${n} State Capitals`,  href: '/us-dashboard.html?table=capitals' },
+    metro:         { name: n => `Top ${n} US Metros`,       href: '/us-dashboard.html?table=metros' },
+    country:       { name: n => `All ${n} Countries`,       href: '/world-dashboard.html' },
+    world_capital: { name: n => `All ${n} World Capitals`,  href: '/world-dashboard.html?table=capitals' },
+    forbes:        { name: n => `All ${n} Forbes 100 Cities`, href: '/world-dashboard.html?table=forbes100' },
+};
+// MCP_PEAK_LISTS key → the Peaks page's list name and its ?list= type.
+const ACH_PEAK_COMPLETE = {
+    colorado_14ers: 'Colorado 14ers', adirondack_46ers: 'Adirondack 46ers', northeast_115: 'Northeast 115',
+    catskill_3500: 'Catskill 3500', us_state_highpoints: 'US State High Points',
+    british_isles_high_five: 'British Isles High Five', country_highpoints: 'Country High Points',
+};
+
+function achCompletions(travel, lastChecked, peakListDone, byId) {
+    const out = [];
+    const actOf = id => (id != null && byId.has(Number(id)) ? Number(id) : null);
+    for (const [type, cfg] of Object.entries(ACH_LIST_COMPLETE)) {
+        const map = travel.lists[type];
+        const total = travel.totals?.[type];
+        const last = lastChecked[type];
+        if (!map || !total || map.size < total || !last) continue;
+        out.push({ type: 'complete', id: type, name: cfg.name(total), detail: `${total}/${total}`, href: cfg.href, actId: actOf(last.actId), date: last.date });
+    }
+    for (const list of peakListDone) {
+        if (!list || !list.rows.length || !list.rows.every(r => r.climbed)) continue;
+        const dates = list.rows.map(r => r.strava_first_summit);
+        if (dates.some(d => !d?.date)) continue;
+        const last = dates.reduce((a, b) => (b.date > a.date ? b : a));
+        const n = list.rows.length;
+        out.push({
+            type: 'complete', id: list.key, name: ACH_PEAK_COMPLETE[list.key] || list.key, detail: `${n}/${n}`,
+            href: `/peaks-dashboard.html?list=${list.cfg.type}`, actId: actOf(last.activity_id), date: last.date,
+        });
+    }
+    return out;
+}
+
+// Every county of a state reached (County Hunter, against the boundary file's
+// county count in hunter-names.json), dated by the county that finished it.
+// One-county "states" (DC) don't count.
+const ACH_COUNTY_WORD = { LA: 'Parishes', AK: 'Boroughs' };
+function achCountyCompletions(counties, names, byId) {
+    const totals = new Map();   // state abbr → county count
+    for (const [, abbr] of Object.values(names.counties || {})) if (abbr) totals.set(abbr, (totals.get(abbr) || 0) + 1);
+    const reached = new Map();  // state abbr → { n, last }
+    for (const [fips, d] of Object.entries(counties?.discoveries || {})) {
+        const abbr = names.counties?.[fips]?.[1];
+        if (!abbr || !d?.date) continue;
+        const r = reached.get(abbr) || reached.set(abbr, { n: 0, last: null }).get(abbr);
+        r.n++;
+        if (!r.last || String(d.date) > String(r.last.date)) r.last = d;
+    }
+    const out = [];
+    for (const [abbr, r] of reached) {
+        const total = totals.get(abbr) || 0;
+        if (total < 2 || r.n < total) continue;
+        const actId = r.last.actId != null && byId.has(Number(r.last.actId)) ? Number(r.last.actId) : null;
+        out.push({
+            type: 'complete', id: `counties:${abbr}`, name: `All ${ACH_US_STATES[abbr] || abbr} ${ACH_COUNTY_WORD[abbr] || 'Counties'}`,
+            detail: `${total}/${total}`, href: '/strava.html#county', actId, date: r.last.date,
+        });
+    }
+    return out;
+}
+
 // One row per activity, then one per day and start place; items a list checked
 // without a matching activity share a row per day.
 function achRows(items, byId, geo) {
@@ -4170,6 +4271,8 @@ function achRows(items, byId, geo) {
         b.date.localeCompare(a.date) || (b.acts[0] && a.acts[0] ? byStartTime(b.acts[0], a.acts[0]) : b.acts.length - a.acts.length));
     const rows = [];
     const byDay = new Map();
+    // A completed list's day always makes the feed, however old (it's rare).
+    const completeDays = new Set(items.filter(it => it.type === 'complete').map(it => it.date));
     for (const g of newest) {
         const into = byDay.get(g.date);
         if (into) {
@@ -4178,7 +4281,7 @@ function achRows(items, byId, geo) {
             if (g.place) into.places.push(g.place);
             continue;
         }
-        if (rows.length >= ACH_ROWS) continue;
+        if (rows.length >= ACH_ROWS && !completeDays.has(g.date)) continue;
         const row = { date: g.date, acts: [...g.acts], items: [...g.items], places: g.place ? [g.place] : [] };
         byDay.set(g.date, row);
         rows.push(row);
