@@ -129,12 +129,14 @@ function achRowHtml(row, index) {
 // hidden when the worker can't be reached and nothing is cached (in the app,
 // app/sw.js serves the last copy offline). `first` rows show, then `step`
 // more per tap of `more`.
+// Calling it again on the same list reloads the feed in place (the app does
+// after Mountain Hunter saves new summits), keeping how many rows were shown.
 async function mountAchievements({ section, list, more, url, first = ACH_FIRST_ROWS, step = ACH_MORE_ROWS, app = false }) {
     if (!section || !list || !url) return;
     achInApp = app;
     let data;
     try {
-        const res = await fetch(`${url}/achievements`);
+        const res = await fetch(`${url}/achievements`, { cache: list._achMounted ? 'no-cache' : 'default' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         data = await res.json();
     } catch (e) {
@@ -144,19 +146,26 @@ async function mountAchievements({ section, list, more, url, first = ACH_FIRST_R
     const dataRows = data.rows || [];
     const rows = dataRows.map((row, i) => achRowHtml(row, i)).filter(Boolean);
     if (!rows.length) return;
-    list.addEventListener('click', e => {
-        const btn = e.target.closest('.ach-acts-btn');
-        if (btn) achOpenActs(dataRows[Number(btn.dataset.achRow)]);
-    });
-
-    let shown = 0;
+    const state = list._achMounted || (list._achMounted = { shown: 0 });
+    state.rows = rows;
+    state.dataRows = dataRows;
     const showMore = (n) => {
-        list.insertAdjacentHTML('beforeend', rows.slice(shown, shown + n).join(''));
-        shown = Math.min(rows.length, shown + n);
-        if (more) more.hidden = shown >= rows.length;
+        list.insertAdjacentHTML('beforeend', state.rows.slice(state.shown, state.shown + n).join(''));
+        state.shown = Math.min(state.rows.length, state.shown + n);
+        if (more) more.hidden = state.shown >= state.rows.length;
     };
-    showMore(first);
-    if (more) more.addEventListener('click', () => showMore(step));
+    if (!state.listening) {
+        state.listening = true;
+        list.addEventListener('click', e => {
+            const btn = e.target.closest('.ach-acts-btn');
+            if (btn) achOpenActs(state.dataRows[Number(btn.dataset.achRow)]);
+        });
+        if (more) more.addEventListener('click', () => showMore(step));
+    }
+    const keep = Math.max(first, state.shown);
+    list.innerHTML = '';
+    state.shown = 0;
+    showMore(keep);
     section.hidden = false;
 }
 

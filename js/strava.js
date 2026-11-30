@@ -7180,6 +7180,7 @@ let peakCellCache = {};  // cellKey → { peaks: [...], ts }
 // server's (one such save wiped 166 peak cells); the worker refuses such saves too.
 let peakCacheLoaded = false;
 let summitCacheLoaded = false;
+let summitSavedPeaks = 0;   // summited peaks the worker holds; a save above it fires 'jgsummits'
 
 async function loadPeakCache() {
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -7216,6 +7217,7 @@ async function loadSummitCache() {
             summitScannedCells = data.cells || {};
             summitScannedHikers = data.hikers || [];
             summitCacheLoaded = true;
+            summitSavedPeaks = mountainVisits.size;
             dbg(`Summit cache: ${mountainVisits.size} peaks, ${summitProcessedIds.size} processed activities`);
             return true;
         }
@@ -7272,6 +7274,10 @@ async function saveSummitCache() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         dbg(`Summit cache saved (${data.peaks} peaks)`);
+        // New summits (e.g. a state high point) are new achievements: the
+        // worker has dropped its cached feed, so the app's Home reloads it.
+        if (data.peaks > summitSavedPeaks) document.dispatchEvent(new CustomEvent('jgsummits'));
+        summitSavedPeaks = data.peaks;
     } catch (err) {
         dbg(`Warning: failed to save summit cache — ${err.message}`);
     }
