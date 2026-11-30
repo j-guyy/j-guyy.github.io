@@ -113,10 +113,6 @@
     padding: 0 16px;
 }
 
-.travel-grid {
-    padding-top: 20px;
-}
-
 .home-grid:last-of-type {
     padding-bottom: 24px; /* safe area is covered by .app-content's tab-bar padding */
 }

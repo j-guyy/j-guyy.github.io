@@ -18,9 +18,9 @@
 // layer the map is the point, so `openInMap` opens it once its data is ready.
 const SCREENS = {
     home: {},
-    travel: {},
     // User mode only: the person's travel from their own activities
-    // (js/user-travel.js), opened from the Travel tab and Home.
+    // (js/user-travel.js), opened from Home. (The old Travel tab, #travel,
+    // is gone: its cards were all on Home too, so the route falls back home.)
     states: {},
     countries: {},
     peaks: {},
@@ -51,8 +51,8 @@ const SCREENS = {
 // Hunter are fixed to Colorado areas (CITY_CONFIGS / TRAIL_CONFIGS /
 // data/colorado-passes.json in strava.js). Their Home cards carry
 // data-user-hide; this keeps the map layers and deep links in step. Their
-// Travel tab opens their own US States / Countries / Peaks screens instead of
-// the owner's travel pages; those screens don't exist for the owner.
+// Home Travel cards open their own US States / Countries / Peaks screens instead
+// of the owner's travel pages; those screens don't exist for the owner.
 const USER_HIDDEN = new Set(window.STRAVA_USER ? ['statshunters', 'city', 'pass', 'trail'] : ['states', 'countries', 'peaks']);
 
 let pendingOpen = null;
@@ -318,11 +318,11 @@ if (CapApp?.addListener) {
 // else replaces the current entry (keeping its stamp), and going to the route
 // underneath simply goes back. History therefore stays at most [home, route].
 //
-// Tabs: Home, Dashboard, County, Metro, Travel. County and Metro are opened
-// most, so they get their own tab; every other hunter is a Home card. Travel
-// links out to the US Travel, World Travel and Peaks pages. Every other screen
-// (the remaining hunters, the map layers, StatsHunters) lights Home.
-const TAB_ROUTES = new Set(['home', 'dashboard', 'county', 'metro', 'travel']);
+// Tabs: Home, Dashboard, County, Metro, Tiles. County, Metro and Tile Hunter
+// are opened most, so they get their own tab; every other hunter is a Home
+// card, as are the travel pages. Every other screen (the remaining hunters,
+// the map layers, StatsHunters, user mode's travel screens) lights Home.
+const TAB_ROUTES = new Set(['home', 'dashboard', 'county', 'metro', 'tile']);
 let pendingFrom; // stamp carried across a location.replace()
 
 function routeFromUrl(url) {
@@ -339,7 +339,6 @@ function stampEntry(from) {
 }
 
 function tabFor(route) {
-    if (['states', 'countries', 'peaks'].includes(route)) return 'travel';
     return TAB_ROUTES.has(route) ? route : 'home';
 }
 

@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="/css/responsive.css?v=20261110e">
     <link rel="stylesheet" href="/css/insights.css?v=20261122a">
     <link rel="stylesheet" href="/css/achievements.css?v=20261130g">
-    <link rel="stylesheet" href="/css/app.css?v=20261130g">
+    <link rel="stylesheet" href="/css/app.css?v=20261130h">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous" rel="stylesheet" />
 </head>
@@ -68,7 +68,7 @@
             </nav>
 
             <!-- User mode: the person's own travel, worked out from their
-                 activities (js/user-travel.js). Same cards as their Travel tab. -->
+                 activities (js/user-travel.js). Opened from Home. -->
             <p class="home-section-label" data-user-only>Travel</p>
             <nav class="home-grid" data-user-only>
                 <a class="home-card" href="#states"><span class="home-card-icon">🗽</span><span class="home-card-name">US States</span><em data-stat="u-states"></em></a>
@@ -76,7 +76,8 @@
                 <a class="home-card" href="#peaks"><span class="home-card-icon">🏔️</span><span class="home-card-name">Peaks</span><em data-stat="u-peaks"></em></a>
             </nav>
 
-            <!-- Same cards as the Travel tab (stats filled by data-stat in js/app.js). -->
+            <!-- Full site pages, opened with ?app=1 so their menu becomes a back bar
+                 (js/navbar-component.js). Stats filled by data-stat in js/app.js. -->
             <p class="home-section-label" data-user-hide>Travel</p>
             <nav class="home-grid" data-user-hide>
                 <a class="home-card" href="/us-dashboard.html?app=1"><span class="home-card-icon">🗽</span><span class="home-card-name">US Travel</span><em data-stat="us-travel"></em></a>
@@ -117,39 +118,10 @@
             </section>
         </div>
 
-        <!-- ============ Travel (tab) ============ -->
-        <!-- Full site pages, opened with ?app=1 so their menu becomes a back bar
-             (js/navbar-component.js). Stats are filled by js/app.js. -->
-        <div id="screen-travel" class="app-screen" hidden>
-            <header class="app-home-header">
-                <h1>Travel</h1>
-                <p>Places and peaks</p>
-            </header>
-            <nav class="home-grid travel-grid" data-user-only>
-                <a class="home-card" href="#states"><span class="home-card-icon">🗽</span><span class="home-card-name">US States</span><em data-stat="u-states"></em></a>
-                <a class="home-card" href="#countries"><span class="home-card-icon">🌐</span><span class="home-card-name">Countries</span><em data-stat="u-countries"></em></a>
-                <a class="home-card" href="#peaks"><span class="home-card-icon">🏔️</span><span class="home-card-name">Peaks</span><em data-stat="u-peaks"></em></a>
-            </nav>
-            <nav class="home-grid travel-grid" data-user-hide>
-                <a class="home-card" href="/us-dashboard.html?app=1"><span class="home-card-icon">🗽</span><span class="home-card-name">US Travel</span><em data-stat="us-travel"></em></a>
-                <a class="home-card" href="/world-dashboard.html?app=1"><span class="home-card-icon">🌐</span><span class="home-card-name">World Travel</span><em data-stat="world-travel"></em></a>
-                <a class="home-card" href="/peaks-dashboard.html?app=1"><span class="home-card-icon">🏔️</span><span class="home-card-name">Peaks</span><em data-stat="peaks"></em></a>
-                <a class="home-card" href="/globe.html?app=1"><span class="home-card-icon">🌍</span><span class="home-card-name">Globe</span><em>3D map</em></a>
-            </nav>
-            <p class="home-section-label" data-user-hide>More</p>
-            <nav class="home-grid" data-user-hide>
-                <a class="home-card" href="/highways.html?app=1"><span class="home-card-icon">🛣️</span><span class="home-card-name">Highways</span><em>Roads driven</em></a>
-                <a class="home-card" href="/family-travels.html?app=1"><span class="home-card-icon">👨‍👩‍👧</span><span class="home-card-name">Family Travels</span><em>Family map</em></a>
-                <a class="home-card" href="/adventures.html?app=1"><span class="home-card-icon">📖</span><span class="home-card-name">Trip Reports</span><em>Adventures</em></a>
-                <a class="home-card" href="/us-ecoregions.html?app=1"><span class="home-card-icon">🍃</span><span class="home-card-name">Ecoregions</span><em>Where am I?</em></a>
-                <a class="home-card" href="/colorado-ranges.html?app=1"><span class="home-card-icon">🗻</span><span class="home-card-name">CO Ranges</span><em>Hikes &amp; rides</em></a>
-            </nav>
-        </div>
-
         <!-- ============ US States (user mode, js/user-travel.js) ============ -->
         <div id="screen-states" class="app-screen" hidden>
             <header class="app-screen-header">
-                <button class="app-back" onclick="goRoute(history.state?.from || 'travel')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="app-back" onclick="goRoute(history.state?.from || 'home')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <h1>US States</h1>
             </header>
             <div class="section ut-section" id="ut-states"></div>
@@ -158,7 +130,7 @@
         <!-- ============ Countries (user mode, js/user-travel.js) ============ -->
         <div id="screen-countries" class="app-screen" hidden>
             <header class="app-screen-header">
-                <button class="app-back" onclick="goRoute(history.state?.from || 'travel')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="app-back" onclick="goRoute(history.state?.from || 'home')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <h1>Countries</h1>
             </header>
             <div class="section ut-section" id="ut-countries"></div>
@@ -167,7 +139,7 @@
         <!-- ============ Peaks (user mode, js/user-travel.js) ============ -->
         <div id="screen-peaks" class="app-screen" hidden>
             <header class="app-screen-header">
-                <button class="app-back" onclick="goRoute(history.state?.from || 'travel')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button class="app-back" onclick="goRoute(history.state?.from || 'home')" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                 <h1>Peaks</h1>
             </header>
             <div class="section ut-section" id="ut-peaks"></div>
@@ -468,8 +440,9 @@
     <!-- ============ Bottom tab bar ============ -->
     <!-- Top-level destinations; js/app.js decides push vs replace so the hash
          history (and the Android back button) stays one level deep. County and
-         Metro are here because they're opened most; every other hunter is a Home
-         card. Travel opens US Travel, World Travel and Peaks. The Activity Map
+         Metro and Tile are here because they're opened most; every other hunter is
+         a Home card, as are the travel pages (US Travel, World Travel, Peaks,
+         Globe) and the More pages. The Activity Map
          (and its layer switcher) and the other hunter screens light up Home,
          since they live on its grid. -->
     <nav class="app-tabbar" aria-label="Main">
@@ -489,9 +462,9 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20h17M5.5 20V10h4v10M9.5 20V4.5h5V20M14.5 20v-7.5h4V20"/></svg>
             <span>Metro</span>
         </a>
-        <a class="app-tab" href="#travel" data-tab="travel">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z"/></svg>
-            <span>Travel</span>
+        <a class="app-tab" href="#tile" data-tab="tile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5h6.5v6.5H4.5zM13 4.5h6.5v6.5H13zM4.5 13h6.5v6.5H4.5zM13 13h6.5v6.5H13z"/></svg>
+            <span>Tiles</span>
         </a>
     </nav>
 
@@ -508,7 +481,7 @@
     <script src="/js/dialog-back.js?v=20261124a"></script>
     <script src="/js/user-travel.js?v=20261127a"></script>
     <script src="/js/achievements.js?v=20261130g"></script>
-    <script src="/js/app.js?v=20261130g"></script>
+    <script src="/js/app.js?v=20261130h"></script>
 </body>
 
 </html>
