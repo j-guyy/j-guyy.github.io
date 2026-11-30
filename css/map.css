@@ -65,33 +65,11 @@
     fill: #aec5ae;
 }
 
-/* All 50 states (js/map.js): gold states and a badge in the corner. */
+/* All 50 states (js/map.js): every state is visited, so a dark slate fill
+   (borders lighter) lets the green / red markers stand out. */
 #combined-map.all-states .state.visited {
-    fill: #e3d29a;
-}
-
-.us-map-complete {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #2a1f00;
-    background: linear-gradient(135deg, #f6dc7d, #d4a52c);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-    pointer-events: none;
-}
-
-.us-map-complete b {
-    padding-left: 6px;
-    border-left: 1px solid rgba(42, 31, 0, 0.3);
-    font-weight: 800;
+    fill: #34404d;
+    stroke: rgba(255, 255, 255, 0.45);
 }
 
 .state,
