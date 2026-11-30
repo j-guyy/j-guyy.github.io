@@ -744,8 +744,8 @@ function updateTable(tableType) {
     const tierVisited = t => metros.filter(m => metroTier(m) === t && m.visited).length;
     const tierLabel = t => {
         const n = metros.filter(m => metroTier(m) === t).length;
-        const name = ['Top 100', 'Metros 101–200', 'Metros 201+'][t];
-        return `${name} <span class="rank-cutoff-count">${tierVisited(t)}/${n}</span>`;
+        const name = ['Top 100', '101–200', '201+'][t];
+        return `<span class="rank-cutoff-name">${name}</span> ${tierVisited(t)}/${n}`;
     };
     tableData.forEach((item, index) => {
         if (metroCutoffs && index > 0) {
@@ -755,8 +755,7 @@ function updateTable(tableType) {
                 const cut = document.createElement('tr');
                 cut.className = 'rank-cutoff';
                 cut.innerHTML = `<td colspan="${tableHeaders.length}"><div class="rank-cutoff-line">
-                    <span>▲ ${tierLabel(before)}</span>
-                    <span>▼ ${tierLabel(after)}</span></div></td>`;
+                    <span class="rank-cutoff-label">↑ ${tierLabel(before)}<span class="rank-cutoff-sep">·</span>${tierLabel(after)} ↓</span></div></td>`;
                 tbody.appendChild(cut);
             }
         }
