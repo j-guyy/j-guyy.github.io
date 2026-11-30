@@ -108,6 +108,7 @@ async function saveHunterBlob(env, kvKey, data, idsField, { rescans = false } = 
         return { error: json({ ok: false, error: `refused: ${after} ${idsField} would replace ${before}` }, 409) };
     }
     await env.STRAVA_DATA.put(kvKey, JSON.stringify(data));
+    if (ACH_FED_BY.has(kvKey)) await env.STRAVA_DATA.delete(ACH_CACHE_KEY);
     return { count: after };
 }
 const SUMMITS_KEY    = 'strava_summits';
@@ -515,7 +516,10 @@ export default {
                     return json({ ok: false, error: `refused: ${after} summited peaks would replace ${before}` }, 409);
                 }
                 await env.STRAVA_DATA.put(SUMMITS_KEY, JSON.stringify(data));
-                return json({ ok: true, peaks: Object.keys(data.visits || {}).length });
+                // Summits are found by the page, not after a sync, so a new list
+                // peak (a state high point) must not wait out the feed's cache.
+                if (after > before) await env.STRAVA_DATA.delete(ACH_CACHE_KEY);
+                return json({ ok: true, peaks: after });
             }
             if (path === '/summits/reset' && request.method === 'POST') {
                 if (!isAdmin(request, env)) return unauthorized();
@@ -3668,6 +3672,10 @@ const ACH_TRAVEL_KEY = 'achievements_travel';   // { since, seen: { type: [id] }
 const ACH_TILES_KEY  = 'achievements_tiles';    // { v, sig, events: [{ actId, date, cluster?, square? }] }
 const ACH_CACHE_KEY  = 'achievements_cache';    // { at, body } — the last response
 const ACH_CACHE_MS = 10 * 60 * 1000;
+// Hunter blobs the feed reads that a page can save (counties, metros and
+// ecoregions are also found after each sync, but the page may get there first):
+// a save drops the cached feed so the new rows show on the next load.
+const ACH_FED_BY = new Set([COUNTIES_KEY, METRO_HUNTER_KEY, ECOREGIONS_KEY]);
 const ACH_TILE_VERSION = 1;
 const ACH_TZ = 'America/Denver';
 const ACH_ROWS = 40;

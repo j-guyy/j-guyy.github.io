@@ -532,7 +532,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // ── Home "Latest Achievements" ───────────────────────────────────────────────
 // The website homepage's feed (js/achievements.js), owner only: an invited
 // user's worker keeps no travel lists. Offline, app/sw.js serves the last copy.
-document.addEventListener('DOMContentLoaded', () => {
+// Summits are found on the page after it loads, so when Mountain Hunter saves
+// new ones (strava.js fires 'jgsummits') the feed reloads to show them.
+function mountAppAchievements() {
     if (typeof mountAchievements !== 'function' || document.documentElement.classList.contains('user-mode')) return;
     mountAchievements({
         section: document.getElementById('app-achievements'),
@@ -543,4 +545,6 @@ document.addEventListener('DOMContentLoaded', () => {
         step: 5,
         app: true,
     });
-});
+}
+document.addEventListener('DOMContentLoaded', mountAppAchievements);
+document.addEventListener('jgsummits', mountAppAchievements);
