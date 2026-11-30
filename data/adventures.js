@@ -163,7 +163,7 @@ const adventureData = {
             {
                 id: 'italy-bike-tour',
                 title: 'Italy by Bike',
-                image: 'images/cycling/italy.jpg',
+                image: 'images/cycling/italy/apuan-alps.jpg',
                 category: 'Cycling',
                 completed: true,
                 date: '2026',
