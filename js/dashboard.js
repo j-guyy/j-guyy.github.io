@@ -736,7 +736,30 @@ function updateTable(tableType) {
 
     // Create table body
     const tbody = document.createElement('tbody');
+    // Metros ordered by size get a labelled line where the top 100 (the real
+    // goal) and 101-200 meet, so the cutoff is plain on a phone, where the
+    // Rank column is hidden.
+    const metroCutoffs = tableType === 'metros' && (col === 'rank' || col === 'population');
+    const metroTier = m => (m.rank <= 100 ? 0 : m.rank <= 200 ? 1 : 2);
+    const tierVisited = t => metros.filter(m => metroTier(m) === t && m.visited).length;
+    const tierLabel = t => {
+        const n = metros.filter(m => metroTier(m) === t).length;
+        const name = ['Top 100', 'Metros 101–200', 'Metros 201+'][t];
+        return `${name} <span class="rank-cutoff-count">${tierVisited(t)}/${n}</span>`;
+    };
     tableData.forEach((item, index) => {
+        if (metroCutoffs && index > 0) {
+            const before = metroTier(tableData[index - 1]);
+            const after = metroTier(item);
+            if (before !== after) {
+                const cut = document.createElement('tr');
+                cut.className = 'rank-cutoff';
+                cut.innerHTML = `<td colspan="${tableHeaders.length}"><div class="rank-cutoff-line">
+                    <span>▲ ${tierLabel(before)}</span>
+                    <span>▼ ${tierLabel(after)}</span></div></td>`;
+                tbody.appendChild(cut);
+            }
+        }
         const row = document.createElement('tr');
         row.className = item.visited ? 'visited' : 'not-visited';
 

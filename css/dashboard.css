@@ -294,6 +294,44 @@
     color: var(--text-dim);
 }
 
+/* Metros table sorted by size: the line where the top 100 (the goal) ends
+   and 101-200 begin (js/dashboard.js, metroCutoffs). */
+.travel-table tr.rank-cutoff,
+.travel-table tr.rank-cutoff:hover {
+    background-color: transparent;
+}
+
+.travel-table tr.rank-cutoff td {
+    padding: 0;
+    border-top: 3px solid var(--primary-color);
+    border-bottom: 1px solid var(--accent-border);
+    text-align: left;
+}
+
+.rank-cutoff-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 10px;
+    background: var(--accent-soft);
+    color: var(--primary-color);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    flex-wrap: wrap;  /* stacks on a narrow phone rather than overflowing */
+}
+
+.rank-cutoff-line > span {
+    white-space: nowrap;
+}
+
+.rank-cutoff-count {
+    color: var(--text);
+    font-weight: 600;
+    margin-left: 4px;
+}
+
 .travel-table td.col-status {
     width: 1%;
     white-space: nowrap;
