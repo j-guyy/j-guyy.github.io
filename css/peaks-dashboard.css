@@ -13,6 +13,11 @@
     border-color: var(--accent-border);
 }
 
+.peaks-card.completed-quest.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(224, 184, 74, 0.45);
+}
+
 .peaks-card .stat-sub {
     margin-top: 6px;
     font-size: var(--text-xs);

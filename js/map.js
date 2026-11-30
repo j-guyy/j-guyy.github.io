@@ -105,6 +105,18 @@ function createCombinedMap() {
                 })
                 .attr("d", path);
 
+            // Every state visited: the states turn gold and a badge says so.
+            const stateNames = Object.keys(visitedStates || {});
+            const allStates = stateNames.length > 0 && stateNames.every(n => visitedStates[n]);
+            const mapBox = document.getElementById('combined-map');
+            mapBox.classList.toggle('all-states', allStates);
+            if (allStates) {
+                const badge = document.createElement('div');
+                badge.className = 'us-map-complete';
+                badge.innerHTML = `<span aria-hidden="true">★</span> All ${stateNames.length} states <b>${stateNames.length}/${stateNames.length}</b>`;
+                mapBox.appendChild(badge);
+            }
+
             // Add metros (circles) - filter out metros with invalid coordinates
             const validMetros = metros.filter(d => d.coords && Array.isArray(d.coords) && d.coords.length === 2 && !isNaN(d.coords[0]) && !isNaN(d.coords[1]));
             svg.selectAll(".city-dot")
