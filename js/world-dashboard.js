@@ -777,8 +777,8 @@ function displayBucketSummary() {
                     <span class="stat-number">${done}</span>
                     <span class="stat-total">/${rows.length}</span>
                     <span class="stat-percentage">(${((done / rows.length) * 100).toFixed(0)}%)</span>
-                    ${complete ? '<span class="completion-check">✅</span>' : ''}
                 </div>
+                ${complete ? '<span class="complete-badge">★ Complete</span>' : ''}
                 <span class="stat-label">${l.label}</span>
             </button>`;
     }).join('');

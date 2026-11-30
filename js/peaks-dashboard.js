@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', async function () {
         return;
     }
     const selector = document.getElementById('table-selector');
+    // ?list=britishIsles (a "List Complete" achievement) opens on that list.
+    const asked = new URLSearchParams(location.search).get('list');
+    if (asked && PEAK_LISTS[asked]) selector.value = asked;
     selector.addEventListener('change', () => render());
     setupEditMode();
     setupCsvExport();
@@ -273,13 +276,16 @@ function displayPeaksSummary() {
         const pct = data.length ? ((done / data.length) * 100).toFixed(0) : 0;
         const onStrava = stravaCount(type);
         const strava = onStrava != null ? `<span class="stat-sub">${onStrava} on Strava</span>` : '';
+        // A list climbed in full turns gold (.completed-quest in css/dashboard.css).
+        const complete = data.length > 0 && done === data.length;
         return `
-            <button type="button" class="summary-stat peaks-card${type === selected ? ' active' : ''}" data-type="${type}">
+            <button type="button" class="summary-stat peaks-card${type === selected ? ' active' : ''}${complete ? ' completed-quest' : ''}" data-type="${type}">
                 <div class="stat-number-container">
                     <span class="stat-number">${done}</span>
                     <span class="stat-total">/${data.length}</span>
                     <span class="stat-percentage">(${pct}%)</span>
                 </div>
+                ${complete ? '<span class="complete-badge">★ Complete</span>' : ''}
                 <span class="stat-label">${cfg.label}</span>
                 ${strava}
             </button>`;

@@ -493,48 +493,57 @@ function displayTravelSummary() {
     const l3Seen = ecoRows.filter(r => r.visited).length;
     const l4Seen = ecoRows.reduce((sum, r) => sum + r.seenCount, 0);
     const l4Total = ecoRows.reduce((sum, r) => sum + r.total, 0);
+    // A list done in full gets the gold "Complete" look (.completed-quest in
+    // css/dashboard.css), as the World page's bucket lists do.
+    const done = (n, total) => (total > 0 && n >= total ? ' completed-quest' : '');
+    const badge = (n, total) => (total > 0 && n >= total ? '<span class="complete-badge">★ Complete</span>' : '');
 
     summaryContainer.innerHTML = `
         <div class="summary-stats-container">
-            <a class="summary-stat summary-stat-link states-summary" href="?table=states" data-table="states" title="Show the States table">
+            <a class="summary-stat summary-stat-link${done(stateCount, 50)} states-summary" href="?table=states" data-table="states" title="Show the States table">
                 <div class="stat-number-container">
                     <span class="stat-number">${stateCount}</span>
                     <span class="stat-total">/50</span>
                     <span class="stat-percentage">(${statePercentage}%)</span>
                 </div>
+                ${badge(stateCount, 50)}
                 <span class="stat-label">States Visited</span>
             </a>
             <div class="other-stats">
-                <a class="summary-stat summary-stat-link" href="?table=metros" data-table="metros" title="Show the Metros table">
+                <a class="summary-stat summary-stat-link${done(metroCount, 100)}" href="?table=metros" data-table="metros" title="Show the Metros table">
                     <div class="stat-number-container">
                         <span class="stat-number">${metroCount}</span>
                         <span class="stat-total">/100</span>
                         <span class="stat-percentage">(${metroPercentage}%)</span>
                     </div>
+                    ${badge(metroCount, 100)}
                     <span class="stat-label">Largest Metros Visited</span>
                 </a>
-                <a class="summary-stat summary-stat-link" href="?table=highpoints" data-table="highpoints" title="Show the High Points table">
+                <a class="summary-stat summary-stat-link${done(highPointCount, 50)}" href="?table=highpoints" data-table="highpoints" title="Show the High Points table">
                     <div class="stat-number-container">
                         <span class="stat-number">${highPointCount}</span>
                         <span class="stat-total">/50</span>
                         <span class="stat-percentage">(${highPointPercentage}%)</span>
                     </div>
+                    ${badge(highPointCount, 50)}
                     <span class="stat-label">High Points Summited</span>
                 </a>
-                <a class="summary-stat summary-stat-link" href="?table=capitals" data-table="capitals" title="Show the Capitals table">
+                <a class="summary-stat summary-stat-link${done(capitalCount, 50)}" href="?table=capitals" data-table="capitals" title="Show the Capitals table">
                     <div class="stat-number-container">
                         <span class="stat-number">${capitalCount}</span>
                         <span class="stat-total">/50</span>
                         <span class="stat-percentage">(${capitalPercentage}%)</span>
                     </div>
+                    ${badge(capitalCount, 50)}
                     <span class="stat-label">State Capitals Visited</span>
                 </a>
-                <a class="summary-stat summary-stat-link" href="?table=parks" data-table="parks" title="Show the National Parks table">
+                <a class="summary-stat summary-stat-link${done(parkCount, nationalParks.length)}" href="?table=parks" data-table="parks" title="Show the National Parks table">
                     <div class="stat-number-container">
                         <span class="stat-number">${parkCount}</span>
                         <span class="stat-total">/${nationalParks.length}</span>
                         <span class="stat-percentage">(${parkPercentage}%)</span>
                     </div>
+                    ${badge(parkCount, nationalParks.length)}
                     <span class="stat-label">National Parks Visited</span>
                 </a>
                 <a class="summary-stat summary-stat-link" href="?table=ecoregions" data-table="ecoregions" title="Show the Ecoregions table">

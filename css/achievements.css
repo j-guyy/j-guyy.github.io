@@ -373,3 +373,36 @@ button.ach-act-name:hover {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* A whole list checked off (type `complete`): the one gold card in the feed. */
+.ach-row--complete {
+    border: 1px solid rgba(224, 184, 74, 0.7);
+    border-left: 4px solid var(--ach);
+    background:
+        radial-gradient(120% 90% at 0% 0%, rgba(246, 220, 125, 0.22), transparent 60%),
+        linear-gradient(160deg, rgba(224, 184, 74, 0.12), transparent 70%),
+        var(--surface);
+    box-shadow: 0 0 0 1px rgba(224, 184, 74, 0.18), 0 8px 30px rgba(224, 184, 74, 0.16), var(--shadow);
+}
+
+.ach-row--complete:hover {
+    box-shadow: 0 0 0 1px rgba(224, 184, 74, 0.3), 0 12px 34px rgba(224, 184, 74, 0.24);
+}
+
+.ach-row--complete .ach-date {
+    color: #2a1f00;
+    background: linear-gradient(135deg, #f6dc7d, #d4a52c);
+    border-color: transparent;
+}
+
+.ach-item--complete .ach-name {
+    background: linear-gradient(135deg, #fbe7a1, #e0b84a 55%, #c8952a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ach-trophy {
+    margin-right: 5px;
+    letter-spacing: 0;
+}
