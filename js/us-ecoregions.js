@@ -145,6 +145,7 @@ function loadData() {
             renderSummary();
             loadedMsg = allFeatures.length.toLocaleString() + ' polygons loaded';
             setStatus(loadedMsg);
+            selectFromUrl();
         })
         .catch(err => {
             console.error('Could not load ecoregion data:', err);
@@ -389,8 +390,36 @@ function select(l3Code, l4Code, fit = true) {
         document.getElementById('eco-search').value = '';
     }
     syncLegend();
+    syncUrl();
     const bounds = restyleAll();
     if (bounds && fit) map.fitBounds(bounds, { padding: [30, 30], maxZoom: activeL4 ? 10 : 9 });
+}
+
+// ?l3=21 or ?l4=21a (the US Travel Ecoregions table's map pins) opens the page
+// on that region, as if it were picked in the legend. Unknown codes (Alaska,
+// which this map doesn't cover) are ignored.
+function selectFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const l4 = params.get('l4');
+    const l3 = params.get('l3');
+    const f = allFeatures.find(feat => l4
+        ? feat.properties.US_L4CODE === l4
+        : feat.properties.US_L3CODE === l3);
+    if (!f || (!l3 && !l4)) return;
+    select(f.properties.US_L3CODE, l4 ? l4 : null);
+    document.getElementById('eco-map').scrollIntoView({ block: 'center' });
+}
+
+// Keep ?l3= / ?l4= in step with the selection so the URL can be shared or
+// reloaded; replaceState, so Back still leaves the page.
+function syncUrl() {
+    const params = new URLSearchParams(location.search);
+    params.delete('l3');
+    params.delete('l4');
+    if (activeL4) params.set('l4', activeL4);
+    else if (activeL3) params.set('l3', activeL3);
+    const q = params.toString();
+    history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
 }
 
 function syncLegend() {
@@ -437,6 +466,7 @@ function applySearch(query, fit = true) {
         activeL3 = null;
         activeL4 = null;
         syncLegend();
+        syncUrl();
     }
     const bounds = restyleAll();
     if (bounds && fit) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 9 });

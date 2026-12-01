@@ -1076,6 +1076,19 @@ a.summary-stat-link:focus-visible {
     vertical-align: middle;
 }
 
+.eco-map-link {
+    margin-left: 4px;
+    font-size: var(--text-xs);
+    text-decoration: none;
+    opacity: 0.7;
+    vertical-align: middle;
+}
+
+.eco-map-link:hover,
+.eco-map-link:focus-visible {
+    opacity: 1;
+}
+
 .travel-table tr.eco-expandable {
     cursor: pointer;
 }
