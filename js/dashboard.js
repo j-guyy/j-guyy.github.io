@@ -298,6 +298,14 @@ function buildEcoregionRows() {
     });
 }
 
+// A pin opening the region on us-ecoregions.html, which selects and zooms to
+// ?l3= / ?l4=. That map covers the lower 48 only, so Alaska rows get none.
+function ecoMapLink(r, isL4 = false) {
+    if (r.alaska || (isL4 && !/[a-z]$/i.test(r.code))) return '';
+    const param = isL4 ? 'l4' : 'l3';
+    return ` <a class="eco-map-link" href="us-ecoregions.html?${param}=${encodeURIComponent(r.code)}" title="Show ${escapeHtml(r.code)} on the US Ecoregions map" aria-label="Show ${escapeHtml(r.code)} ${escapeHtml(r.name)} on the US Ecoregions map">📍</a>`;
+}
+
 function escapeHtml(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -813,7 +821,7 @@ function updateTable(tableType) {
             const first = item.firstSeen
                 ? `<span class="eco-date" title="${escapeHtml(item.firstActivity)}">${shortDate(item.firstSeen)}</span>` : '—';
             row.innerHTML = `
-                <td class="col-name"><span class="eco-caret">${item.expandable ? (ecoExpanded.has(item.code) ? '▾' : '▸') : ''}</span><span class="eco-code">${item.code}</span> ${escapeHtml(item.name)}${tag}</td>
+                <td class="col-name"><span class="eco-caret">${item.expandable ? (ecoExpanded.has(item.code) ? '▾' : '▸') : ''}</span><span class="eco-code">${item.code}</span> ${escapeHtml(item.name)}${tag}${ecoMapLink(item)}</td>
                 <td class="col-progress">${progressBar(item.progress, `${item.seenCount} of ${item.total} Level IV ecoregions (from Strava)`)}</td>
                 <td class="col-num">${fraction(item.seenCount, item.total, item.l4s.map(l => ({ name: `${l.code} ${l.name}`, visited: l.visited })))}</td>
                 <td class="col-detail">${escapeHtml(item.biome)}</td>
@@ -851,7 +859,8 @@ function updateTable(tableType) {
             row.classList.add('eco-row');
             if (item.expandable) row.classList.add('eco-expandable');
             if (item.expandable) row.title = ecoExpanded.has(item.code) ? 'Hide its Level IV ecoregions' : 'Show its Level IV ecoregions';
-            if (item.expandable) row.addEventListener('click', () => {
+            if (item.expandable) row.addEventListener('click', e => {
+                if (e.target.closest('a')) return;  // the map link
                 if (ecoExpanded.has(item.code)) ecoExpanded.delete(item.code);
                 else ecoExpanded.add(item.code);
                 updateTable('ecoregions');
@@ -872,7 +881,7 @@ function updateTable(tableType) {
                 const first = l.firstSeen
                     ? `<span class="eco-date" title="${escapeHtml(l.firstActivity)}">${shortDate(l.firstSeen)}</span>` : '';
                 sub.innerHTML = `
-                    <td class="col-name"><span class="eco-code">${l.code}</span> ${escapeHtml(l.name)}</td>
+                    <td class="col-name"><span class="eco-code">${l.code}</span> ${escapeHtml(l.name)}${ecoMapLink(l, true)}</td>
                     <td class="col-progress"></td>
                     <td class="col-num"></td>
                     <td class="col-detail"></td>
@@ -892,7 +901,7 @@ function updateTable(tableType) {
     tableContainer.appendChild(wrapper);
     if (tableType === 'ecoregions') {
         tableContainer.insertAdjacentHTML('beforeend',
-            `<p class="table-note">EPA Level III ecoregions reached by Strava activities (Ecoregion Hunter on the <a href="strava.html#ecoregion">Strava page</a>). Tap a region to list its Level IV ecoregions, seen (✅) and still to go (⬜). <button type="button" class="eco-expand-all">${ecoExpanded.size ? 'Collapse all' : 'Expand all'}</button></p>`);
+            `<p class="table-note">EPA Level III ecoregions reached by Strava activities (Ecoregion Hunter on the <a href="strava.html#ecoregion">Strava page</a>). Tap a region to list its Level IV ecoregions, seen (✅) and still to go (⬜); the map pin opens it on the <a href="us-ecoregions.html">US Ecoregions map</a>. <button type="button" class="eco-expand-all">${ecoExpanded.size ? 'Collapse all' : 'Expand all'}</button></p>`);
         tableContainer.querySelector('.eco-expand-all').addEventListener('click', () => {
             if (ecoExpanded.size) ecoExpanded.clear();
             else buildEcoregionRows().forEach(r => { if (r.expandable) ecoExpanded.add(r.code); });
