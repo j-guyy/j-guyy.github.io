@@ -110,8 +110,9 @@
         display: block;
     }
 
+    /* Width stays responsive.css's full-bleed 100%: a 95% width here sat
+       flush left with a gap on the right, as its margin isn't auto. */
     .section {
-        width: 95%;
         padding: 20px;
     }
 
