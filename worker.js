@@ -347,6 +347,19 @@ export default {
                 return json({ ok: true });
             }
 
+            // ── Weekly Goals (app #goals, js/goals.js) ──
+            // The weekly targets per sport; progress is worked out on the page
+            // from the activities, so only the targets are stored.
+
+            if (path === '/goals/all') {
+                const data = await env.STRAVA_DATA.get(GOALS_KEY, 'json');
+                return json(data || {});
+            }
+            if (path === '/goals/save' && request.method === 'POST') {
+                if (!isAdmin(request, env)) return unauthorized();
+                return await handleGoalsSave(request, env);
+            }
+
             // ── Mountain Hunter — peak cell cache ──
             // Data: { cells: { "lat,lng": { peaks: [...], ts, failed? } } }
 
@@ -742,6 +755,35 @@ function cleanTileStats(stats, tileCount) {
 }
 
 // ── City / Trail Hunter progress ─────────────────────────────────────────────
+
+// Weekly Goals: { v: 1, goals: { <sport>: { time: h, dist: mi, vert: ft } },
+// savedAt }. Sports and metrics are fixed lists (GOAL_SPORTS / GOAL_METRICS in
+// js/goals.js); a target of 0 or missing means no target.
+const GOALS_KEY = 'strava_goals';
+const GOAL_SPORTS = { run: ['time', 'dist', 'vert'], ride: ['time', 'dist', 'vert'], hike: ['time', 'dist', 'vert'], strength: ['time'] };
+const GOAL_METRICS = { time: 100, dist: 2000, vert: 200000 };   // metric → largest weekly target
+
+async function handleGoalsSave(request, env) {
+    const body = await readSaveBody(request);
+    if (!body || typeof body.goals !== 'object' || !body.goals) return badSaveBody();
+    const goals = {};
+    for (const [sport, metrics] of Object.entries(GOAL_SPORTS)) {
+        const g = body.goals[sport];
+        if (!g || typeof g !== 'object') continue;
+        const out = {};
+        for (const metric of metrics) {
+            const max = GOAL_METRICS[metric];
+            const v = Number(g[metric]);
+            if (g[metric] === undefined || g[metric] === null || g[metric] === '') continue;
+            if (!(v >= 0 && v <= max)) return json({ error: `Invalid ${sport} ${metric}` }, 400);
+            if (v > 0) out[metric] = Math.round(v * 10) / 10;
+        }
+        goals[sport] = out;
+    }
+    const record = { v: 1, goals, savedAt: Date.now() };
+    await env.STRAVA_DATA.put(GOALS_KEY, JSON.stringify(record));
+    return json({ ok: true, ...record });
+}
 
 const PROGRESS_KINDS = ['city', 'trail'];
 
@@ -1197,6 +1239,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
 
     const total = all.length;
     const slim = slimActivities(all);
+    const indoor = indoorActivities(all);
 
     // Index the previous store by id to preserve each ride's backfilled high
     // point (re-deriving eh would mean a detail call per ride) and to tally what
@@ -1225,7 +1268,9 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     let removed = 0;
     for (const id of prevById.keys()) if (!slimIds.has(id)) removed++;
 
-    const record = { slim, total, lastActivityTime: newestTime, syncedAt: Date.now() };
+    // `indoor` goes before the counters: summarizeActivities reads them from
+    // the record's tail.
+    const record = { slim, indoor, total, lastActivityTime: newestTime, syncedAt: Date.now() };
     await env.STRAVA_DATA.put(ACTIVITIES_KEY, JSON.stringify(record));
 
     // Keep hunter discovery attribution (the activity name shown for a county/
@@ -2078,6 +2123,25 @@ async function geocodeCellsAfterSync(env, slim) {
         await env.STRAVA_DATA.put(GEO_KEY, JSON.stringify(latest));
     }
     return { looked, resolved, remaining: todo.length - looked };
+}
+
+// Activities without GPS (treadmill runs, trainer rides, pool swims, weight
+// training) never reach the hunters, but the app's Weekly Goals count their
+// time, distance and climbing, so the sync keeps a small list of them beside
+// `slim`: the same fields minus the start point and route.
+function indoorActivities(activities) {
+    return activities
+        .filter(a => a.start_latlng?.length !== 2)
+        .map(a => ({
+            t: a.sport_type || a.type || 'Other',
+            n: a.name || '',
+            d: a.start_date_local?.slice(0, 10) || '',
+            s: Math.floor(Date.parse(a.start_date) / 1000) || 0,
+            i: a.id,
+            e: a.total_elevation_gain ?? 0,
+            m: a.moving_time ?? 0,
+            di: Math.round(a.distance ?? 0),
+        }));
 }
 
 function slimActivities(activities) {
