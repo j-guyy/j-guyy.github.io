@@ -43,6 +43,9 @@ const deactivatedTypes = new Set();
 // Years switched off in the Dashboard's year filter ("2019"), same idea.
 const deactivatedYears = new Set();
 let currentSlim = [];
+// Activities without GPS (treadmill, trainer, pool, weight training): the
+// worker keeps them beside `slim` for the app's Weekly Goals (js/goals.js).
+let currentIndoor = [];
 
 function activityYear(a) { return a && a.d ? a.d.slice(0, 4) : ''; }
 
@@ -10208,6 +10211,7 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
             // reprocess when already initialised).
             dbg(`${result.newActivities} new — refreshing view`);
             cachedPolylines = null;
+            if (Array.isArray(result.indoor)) currentIndoor = result.indoor;
             cache = await geocodeAndRender(result.slim, result.total, result.syncedAt, cache);
             // Rebuild any open map-based hunter against the refreshed activities.
             refreshOpenMapHunters();
@@ -10234,6 +10238,7 @@ async function loadAndRender() {
     ]);
 
     let { slim, total, syncedAt } = activityData;
+    currentIndoor = Array.isArray(activityData.indoor) ? activityData.indoor : [];
 
     // First-ever load: KV is empty. Automatic syncs run server-side on a
     // cron trigger, but if there's truly nothing cached and an admin is

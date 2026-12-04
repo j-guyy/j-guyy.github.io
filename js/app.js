@@ -25,6 +25,7 @@ const SCREENS = {
     countries: {},
     peaks: {},
     dashboard: {},
+    goals: {},   // Weekly Goals, js/goals.js
     map: { open: () => ensureOpen('map-section', () => toggleMap()) },
     county: { open: () => ensureOpen('county-section', () => toggleCountyMap()) },
     park: { open: () => ensureOpen('park-section', () => toggleParkMap()) },
