@@ -32,12 +32,10 @@ database_id = "dbc5b954-373a-48d8-b445-52a0c2381758"
 
 # Private family timeline map (/family/): the D1 database "family". Only the
 # /family/* handlers read it. The worker creates its tables on first use.
-# Create it once (Storage & Databases -> D1 -> Create, name "family") and paste
-# its id here; the deploy workflow refuses to run while the placeholder stays.
 [[d1_databases]]
 binding = "FAMILY_DB"
 database_name = "family"
-database_id = "REPLACE_WITH_FAMILY_DB_ID"
+database_id = "e80394cc-593d-45d2-aa07-b2db84645050"
 
 # Runs a manual "Sync now" (and the cron sync) on its own, so it keeps going
 # after the page that started it closes. See SyncRunner in worker.js. The
