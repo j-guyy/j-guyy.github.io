@@ -80,13 +80,57 @@
 .fam-legend { max-height: min(68vh, 640px); overflow: auto; font-size: var(--text-sm); padding-right: 4px; }
 .fam-legend-group h4 { margin-top: 0; display: flex; align-items: center; }
 .fam-legend-group + .fam-legend-group h4 { margin-top: 14px; }
-.fam-legend-item { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
-.fam-legend-item input { margin: 0; }
+.fam-legend-item {
+    display: flex; align-items: center; gap: 6px; padding: 0 4px; margin: 1px 0;
+    border-radius: 6px; transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+.fam-legend-item input { margin: 0; cursor: pointer; }
+.fam-legend-item:hover, .fam-legend-item.is-hover { background: var(--surface-2-hover, rgba(255, 255, 255, 0.1)); }
+.fam-legend-item.is-selected { background: var(--surface-2-hover, rgba(255, 255, 255, 0.1)); box-shadow: inset 3px 0 0 var(--c); }
+.fam-legend-item.is-selected .fam-legend-label { font-weight: 700; }
+.fam-legend-item.is-off .fam-legend-name { opacity: 0.5; }
+.fam-legend-name {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px 2px;
+    background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.fam-legend-name:focus-visible { outline: 2px solid var(--accent-border, #4CAF50); outline-offset: 1px; border-radius: 4px; }
+.fam-legend-name .fam-swatch { transition: transform 0.15s ease; }
+.fam-legend-item:hover .fam-circle, .fam-legend-item.is-hover .fam-circle,
+.fam-legend-item:hover .fam-square, .fam-legend-item.is-hover .fam-square { transform: scale(1.2); }
+.fam-legend-item:hover .fam-diamond, .fam-legend-item.is-hover .fam-diamond { transform: rotate(45deg) scale(1); }
+
+/* The picked person, next to the date, with a clear button */
+.fam-selected-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 3px 4px 3px 10px;
+    border-radius: 999px; background: var(--surface-2-hover, rgba(255, 255, 255, 0.1));
+    border: 1px solid var(--border-strong, rgba(255, 255, 255, 0.18)); font-size: var(--text-sm);
+}
+.fam-selected-chip[hidden] { display: none; }
+.fam-chip-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.fam-selected-chip button {
+    width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; line-height: 1;
+    background: rgba(255, 255, 255, 0.1); color: inherit; font-size: 15px; cursor: pointer;
+}
+.fam-selected-chip button:hover { background: rgba(255, 255, 255, 0.22); }
 .fam-swatch { width: 14px; height: 14px; flex: none; background: var(--c); border: 1.5px solid rgba(255, 255, 255, 0.85); }
 
 /* ── Pins (shape repeats the branch; colour is never the only cue) ── */
 .fam-pin-icon { background: none; border: 0; }
-.fam-pin-wrap { position: relative; width: 28px; height: 28px; transform: translate(var(--dx, 0), var(--dy, 0)); transition: transform 200ms var(--ease-out, ease-out); }
+.fam-pin-wrap {
+    position: relative; width: 28px; height: 28px;
+    transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--s, 1));
+    transition: transform 160ms var(--ease-out, ease-out), opacity 160ms ease;
+}
+/* Hover grows a pin, as on the other maps; the picked one grows more and gets a ring. */
+.fam-pin-icon { cursor: pointer; }
+.fam-pin-icon:hover .fam-pin-wrap, .fam-pin-icon.fam-hover .fam-pin-wrap { --s: 1.25; }
+.fam-pin-icon.fam-selected .fam-pin-wrap { --s: 1.35; }
+.fam-pin-icon.fam-selected .fam-pin { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--c), 0 2px 8px rgba(0, 0, 0, 0.5); }
+.fam-pin-icon.fam-selected .fam-pin-name,
+.fam-pin-icon.fam-hover .fam-pin-name,
+.fam-pin-icon:hover .fam-pin-name { display: block; }
+.fam-pin-icon.fam-dimmed .fam-pin-wrap { opacity: 0.35; }
+.fam-pin-icon.fam-dimmed:hover .fam-pin-wrap { opacity: 1; }
 .fam-pin {
     width: 26px; height: 26px; margin: 1px;
     background: var(--c); color: #fff;

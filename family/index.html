@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous" rel="stylesheet" />
     <link rel="stylesheet" href="/css/map-controls.css">
-    <link rel="stylesheet" href="/css/family.css?v=20261207c">
+    <link rel="stylesheet" href="/css/family.css?v=20261207d">
 </head>
 
 <body class="page family-page">
@@ -74,6 +74,7 @@
             <div class="fam-readout">
                 <div class="fam-date" id="fam-date" aria-live="polite"></div>
                 <div class="fam-count" id="fam-count"></div>
+                <div class="fam-selected-chip" id="fam-selected-chip" hidden><span class="fam-chip-dot"></span><span id="fam-selected-name"></span><button type="button" id="fam-selected-clear" aria-label="Stop highlighting this person">&times;</button></div>
             </div>
             <div class="fam-slider-wrap">
                 <div class="fam-ticks" id="fam-ticks" aria-hidden="true"></div>
@@ -131,7 +132,7 @@
     <script src="/js/map-fixes.js"></script>
     <script src="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js" integrity="sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F" crossorigin="anonymous"></script>
     <script src="/js/map-controls.js"></script>
-    <script src="/js/family.js?v=20261207c"></script>
+    <script src="/js/family.js?v=20261207d"></script>
     <script src="/js/navbar-component.js"></script>
 </body>
 

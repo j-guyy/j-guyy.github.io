@@ -325,6 +325,8 @@
     let map = null;
     let current = 0;
     const hidden = new Set();          // person ids switched off in the legend
+    let selected = null;               // person id picked from a pin or the legend
+    let hovered = null;                // person id under the pointer (pin or legend row)
     const layers = new Map();          // id → { marker, trail, dots, place, pathLen, dead }
 
     function showMain(data, { demo }) {
@@ -334,6 +336,7 @@
         $('fam-signout').hidden = demo;
         $('fam-who').textContent = demo ? '' : `Signed in as ${session?.name || ''}`;
         model = buildModel(data);
+        selected = hovered = null;
         if (model.people.length) {
             $('fam-subtitle').textContent = `Where everyone was, ${model.startYear} to today`;
         }
@@ -382,6 +385,10 @@
                 onThemeChange: dark => $('fam-map').classList.toggle('fam-dark', dark),
             });
             map.on('zoomend', () => $('fam-map').classList.toggle('fam-show-names', map.getZoom() >= NAME_ZOOM));
+            // A click on the map itself (not a pin) or Esc lets go of the selected person.
+            map.on('click', () => selectPerson(null));
+            $('fam-selected-clear').onclick = () => selectPerson(null);
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selected) selectPerson(null); });
         }
         for (const p of model.people) {
             const icon = L.divIcon({
@@ -393,6 +400,9 @@
             });
             const marker = L.marker([0, 0], { icon, keyboard: true, title: p.fullName, riseOnHover: true });
             marker.bindPopup(() => popupHtml(p), { maxWidth: 260 });
+            marker.on('click', () => selectPerson(p.id, { fly: false, popup: false }));
+            marker.on('mouseover', () => setHover(p.id));
+            marker.on('mouseout', () => setHover(null));
             const trail = L.polyline([], { color: p.color, weight: 2.5, opacity: 0.75, interactive: false });
             const dots = L.layerGroup();
             layers.set(p.id, { marker, trail, dots, place: null, pathLen: -1, state: 'none', ll: null });
@@ -473,7 +483,6 @@
             const path = p.path.filter(s => s.i <= i);
             if (path.length !== L_.pathLen || dead !== (L_.state === 'dead')) {
                 L_.trail.setLatLngs(trailLatLngs(path));
-                L_.trail.setStyle({ opacity: dead ? 0.28 : 0.75, dashArray: dead ? '4 5' : null });
                 L_.dots.clearLayers();
                 for (const s of path) {
                     const pl = model.places.get(s.place);
@@ -523,6 +532,81 @@
             });
         }
         $('fam-count').textContent = model.people.length ? `${alive} ${alive === 1 ? 'person' : 'people'}` : $('fam-count').textContent;
+        applyEmphasis();
+    }
+
+    // ── Hover + selection ───────────────────────────────────────────────────
+    // As on the site's other maps: a pin grows under the pointer, its legend row
+    // lights up (and the other way round), and picking someone, from a pin or the
+    // legend, brings them forward with their trail while everyone else dims.
+    function applyEmphasis() {
+        $('fam-map').classList.toggle('fam-has-selection', !!selected);
+        for (const p of model.people) {
+            const l = layers.get(p.id);
+            if (!l) continue;
+            const dead = l.state === 'dead';
+            const on = p.id === selected || p.id === hovered;
+            const dim = !!selected && !on;
+            l.trail.setStyle({
+                weight: on ? 4 : 2.5,
+                opacity: dim ? 0.12 : on ? (dead ? 0.6 : 1) : (dead ? 0.28 : 0.75),
+                dashArray: dead ? '4 5' : null,
+            });
+            if (on && map.hasLayer(l.trail)) l.trail.bringToFront();
+            l.marker.setZIndexOffset(p.id === selected ? 2000 : p.id === hovered ? 1000 : 0);
+            const el = l.marker.getElement();
+            if (el) {
+                el.classList.toggle('fam-hover', p.id === hovered);
+                el.classList.toggle('fam-selected', p.id === selected);
+                el.classList.toggle('fam-dimmed', dim);
+            }
+        }
+        document.querySelectorAll('#fam-legend .fam-legend-item').forEach(row => {
+            row.classList.toggle('is-hover', row.dataset.id === hovered);
+            row.classList.toggle('is-selected', row.dataset.id === selected);
+        });
+        const chip = $('fam-selected-chip');
+        const p = selected && model.people.find(x => x.id === selected);
+        chip.hidden = !p;
+        if (p) {
+            $('fam-selected-name').textContent = p.fullName;
+            chip.style.setProperty('--c', p.color);
+        }
+    }
+
+    function setHover(id) {
+        if (hovered === id) return;
+        hovered = id;
+        applyEmphasis();
+    }
+
+    // Picks a person (null lets go). From the legend it also switches them on,
+    // moves the slider to their birth if they aren't born yet, brings their pin
+    // into view and opens its popup.
+    function selectPerson(id, { fly = true, popup = true } = {}) {
+        if (!id || (id === selected && popup)) {
+            selected = null;
+            map.closePopup();
+            applyEmphasis();
+            return;
+        }
+        const p = model.people.find(x => x.id === id);
+        if (!p) return;
+        selected = id;
+        if (hidden.has(id)) { hidden.delete(id); buildLegend(); }
+        if (current < p.birthStep) setStep(p.birthStep, { animate: true });
+        else render(false);
+        const l = layers.get(id);
+        const ll = l.ll || (map.hasLayer(l.marker) ? l.marker.getLatLng() : null);
+        $('fam-legend').querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
+        if (!ll) return;
+        const inView = map.getBounds().pad(-0.1).contains(ll);
+        if (fly && !inView) {
+            map.flyTo(ll, Math.max(map.getZoom(), 4), { duration: reducedMotion ? 0 : 0.8 });
+            if (popup) map.once('moveend', () => l.marker.openPopup());
+        } else if (popup) {
+            l.marker.openPopup();
+        }
     }
 
     function hide(l) {
@@ -652,28 +736,47 @@
             all.onclick = () => {
                 const anyOn = list.some(p => !hidden.has(p.id));
                 list.forEach(p => (anyOn ? hidden.add(p.id) : hidden.delete(p.id)));
+                if (selected && hidden.has(selected)) { selected = null; map.closePopup(); }
                 buildLegend();
                 render(false);
             };
             h.appendChild(all);
             sec.appendChild(h);
             for (const p of list) {
-                const lab = document.createElement('label');
-                lab.className = 'fam-legend-item';
+                // Row = show/hide checkbox + a button that picks the person.
+                const row = document.createElement('div');
+                row.className = 'fam-legend-item';
+                row.dataset.id = p.id;
+                row.style.setProperty('--c', p.color);
+                row.classList.toggle('is-off', hidden.has(p.id));
+                row.onmouseenter = () => setHover(p.id);
+                row.onmouseleave = () => setHover(null);
                 const cb = document.createElement('input');
                 cb.type = 'checkbox';
                 cb.checked = !hidden.has(p.id);
-                cb.onchange = () => { cb.checked ? hidden.delete(p.id) : hidden.add(p.id); render(false); };
+                cb.setAttribute('aria-label', `Show ${p.fullName}`);
+                cb.onchange = () => {
+                    cb.checked ? hidden.delete(p.id) : hidden.add(p.id);
+                    row.classList.toggle('is-off', !cb.checked);
+                    if (!cb.checked && selected === p.id) { selected = null; map.closePopup(); }
+                    render(false);
+                };
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'fam-legend-name';
+                btn.title = `Show ${p.fullName} on the map`;
                 const sw = document.createElement('span');
                 sw.className = `fam-swatch fam-${p.shape}`;
-                sw.style.setProperty('--c', p.color);
                 const name = document.createElement('span');
+                name.className = 'fam-legend-label';
                 name.textContent = p.fullName;
                 const yrs = document.createElement('span');
                 yrs.className = 'fam-dim';
-                yrs.textContent = ` ${p.bornR.first.slice(0, 4)}${p.diedR ? `–${p.diedR.first.slice(0, 4)}` : ''}`;
-                lab.append(cb, sw, name, yrs);
-                sec.appendChild(lab);
+                yrs.textContent = `${p.bornR.first.slice(0, 4)}${p.diedR ? `–${p.diedR.first.slice(0, 4)}` : ''}`;
+                btn.append(sw, name, yrs);
+                btn.onclick = () => selectPerson(p.id);
+                row.append(cb, btn);
+                sec.appendChild(row);
             }
             box.appendChild(sec);
         }
