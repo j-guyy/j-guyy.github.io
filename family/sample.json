@@ -1,0 +1,160 @@
+{
+    "format": "family-timeline",
+    "version": 1,
+    "_note": "Made-up people for testing the Family Timeline page (/family/?demo). Not a real family.",
+    "places": [
+        { "id": "burlington", "name": "Burlington", "region": "VT", "country": "USA", "lat": 44.4759, "lng": -73.2121 },
+        { "id": "albany", "name": "Albany", "region": "NY", "country": "USA", "lat": 42.6526, "lng": -73.7562 },
+        { "id": "boston", "name": "Boston", "region": "MA", "country": "USA", "lat": 42.3601, "lng": -71.0589 },
+        { "id": "pittsburgh", "name": "Pittsburgh", "region": "PA", "country": "USA", "lat": 40.4406, "lng": -79.9959 },
+        { "id": "chicago", "name": "Chicago", "region": "IL", "country": "USA", "lat": 41.8781, "lng": -87.6298 },
+        { "id": "denver", "name": "Denver", "region": "CO", "country": "USA", "lat": 39.7392, "lng": -104.9903 },
+        { "id": "aspen", "name": "Aspen", "region": "CO", "country": "USA", "lat": 39.1911, "lng": -106.8175 },
+        { "id": "seattle", "name": "Seattle", "region": "WA", "country": "USA", "lat": 47.6062, "lng": -122.3321 },
+        { "id": "austin", "name": "Austin", "region": "TX", "country": "USA", "lat": 30.2672, "lng": -97.7431 },
+        { "id": "san-diego", "name": "San Diego", "region": "CA", "country": "USA", "lat": 32.7157, "lng": -117.1611 },
+        { "id": "fort-sill", "name": "Fort Sill", "region": "OK", "country": "USA", "lat": 34.6501, "lng": -98.4023 },
+        { "id": "london", "name": "London", "region": "England", "country": "UK", "lat": 51.5074, "lng": -0.1278 },
+        { "id": "kyoto", "name": "Kyoto", "region": "Kyoto", "country": "Japan", "lat": 35.0116, "lng": 135.7681 }
+    ],
+    "people": [
+        {
+            "id": "walt", "first_name": "Walter", "last_name": "Rivers", "nickname": "Walt", "born": "1937-02-11", "died": "2009-10",
+            "birth_place_id": "burlington", "death_place_id": "albany", "branch": "a",
+            "bio": "Made-up grandfather on side A.",
+            "parents": [],
+            "residences": [
+                { "place_id": "burlington", "start": "1937-02-11" },
+                { "place_id": "albany", "start": "1959-04", "note": "Moved for work at the rail yard" }
+            ],
+            "trips": [{ "place_id": "fort-sill", "start": "1956-01", "end": "1957-12", "title": "Army service", "note": "Artillery training" }],
+            "events": [
+                { "date": "1955-06", "type": "graduated", "title": "Graduated from high school" },
+                { "date": "1960-08", "type": "married", "title": "Married June" },
+                { "date": "1999", "type": "retired", "title": "Retired from the railroad" }
+            ]
+        },
+        {
+            "id": "june", "first_name": "June", "last_name": "Rivers", "born": "1939-05-02",
+            "birth_place_id": "pittsburgh", "branch": "a",
+            "parents": [],
+            "residences": [
+                { "place_id": "pittsburgh", "start": "1939-05-02" },
+                { "place_id": "albany", "start": "1960-08" }
+            ],
+            "trips": [],
+            "events": [{ "date": "1960-08", "type": "married", "title": "Married Walter" }]
+        },
+        {
+            "id": "rose", "first_name": "Rose", "last_name": "Hale", "born": "1940", "died": "2018-01-20",
+            "birth_place_id": "chicago", "death_place_id": "denver", "branch": "b",
+            "parents": [],
+            "residences": [
+                { "place_id": "chicago", "start": "1940" },
+                { "place_id": "denver", "start": "1964" }
+            ],
+            "trips": [{ "place_id": "london", "start": "1961-06", "end": "1962-05", "title": "A year in London", "note": "Nursing exchange" }],
+            "events": [{ "date": "1963-09", "type": "married", "title": "Married Frank" }]
+        },
+        {
+            "id": "frank", "first_name": "Frank", "last_name": "Hale", "born": "1938-11", "died": "2001",
+            "birth_place_id": "chicago", "branch": "b",
+            "parents": [],
+            "residences": [
+                { "place_id": "chicago", "start": "1938-11" },
+                { "place_id": "denver", "start": "1964" }
+            ],
+            "trips": [],
+            "events": [{ "date": "1964", "type": "job", "title": "Started at the newspaper" }]
+        },
+        {
+            "id": "tom", "first_name": "Tom", "last_name": "Rivers", "born": "1962-03-14",
+            "birth_place_id": "albany", "branch": "a",
+            "parents": ["walt", "june"],
+            "residences": [
+                { "place_id": "albany", "start": "1962-03-14" },
+                { "place_id": "boston", "start": "1980-09", "note": "College" },
+                { "place_id": "denver", "start": "1985-06" },
+                { "place_id": "seattle", "start": "2003" }
+            ],
+            "trips": [{ "place_id": "aspen", "start": "1986-12", "end": "1987-03", "title": "Ski season", "note": "Lift operator for the winter" }],
+            "events": [
+                { "date": "1984-05", "type": "graduated", "title": "Graduated from college" },
+                { "date": "1987-06", "type": "married", "title": "Married Lena" }
+            ]
+        },
+        {
+            "id": "kate", "first_name": "Kate", "last_name": "Rivers", "born": "1965-07",
+            "birth_place_id": "albany", "branch": "a",
+            "parents": ["walt", "june"],
+            "residences": [
+                { "place_id": "albany", "start": "1965-07" },
+                { "place_id": "austin", "start": "1990" }
+            ],
+            "trips": [],
+            "events": [{ "date": "1990", "type": "job", "title": "Moved for a teaching job" }]
+        },
+        {
+            "id": "lena", "first_name": "Lena", "last_name": "Rivers", "born": "1964-02-29",
+            "birth_place_id": "denver", "branch": "b",
+            "parents": ["rose", "frank"],
+            "residences": [
+                { "place_id": "denver", "start": "1964-02-29" },
+                { "place_id": "seattle", "start": "2003" }
+            ],
+            "trips": [{ "place_id": "kyoto", "start": "2010-04", "end": "2010-04", "title": "Cherry blossom trip" }],
+            "events": [{ "date": "1987-06", "type": "married", "title": "Married Tom" }]
+        },
+        {
+            "id": "mia", "first_name": "Mia", "last_name": "Hale", "born": "1968",
+            "birth_place_id": "denver", "branch": "b",
+            "parents": ["rose", "frank"],
+            "residences": [
+                { "place_id": "denver", "start": "1968" },
+                { "place_id": "san-diego", "start": "1994" }
+            ],
+            "trips": [],
+            "events": []
+        },
+        {
+            "id": "sam", "first_name": "Sam", "last_name": "Hale", "born": "1996-08",
+            "birth_place_id": "san-diego", "branch": "b",
+            "parents": ["mia"],
+            "residences": [{ "place_id": "san-diego", "start": "1996-08" }],
+            "trips": [],
+            "events": []
+        },
+        {
+            "id": "alex", "first_name": "Alex", "last_name": "Rivers", "born": "1988-05-09",
+            "birth_place_id": "denver", "branch": "ab",
+            "parents": ["tom", "lena"],
+            "residences": [
+                { "place_id": "denver", "start": "1988-05-09" },
+                { "place_id": "seattle", "start": "2003" },
+                { "place_id": "boston", "start": "2006-09", "note": "College" },
+                { "place_id": "denver", "start": "2011" }
+            ],
+            "trips": [{ "place_id": "london", "start": "2008-09", "end": "2008-12", "title": "Semester abroad" }],
+            "events": [{ "date": "2010-05", "type": "graduated", "title": "Graduated from college" }]
+        },
+        {
+            "id": "nora", "first_name": "Nora", "last_name": "Rivers", "born": "1991-10",
+            "birth_place_id": "denver", "branch": "ab",
+            "parents": ["tom", "lena"],
+            "residences": [
+                { "place_id": "denver", "start": "1991-10" },
+                { "place_id": "seattle", "start": "2003" }
+            ],
+            "trips": [],
+            "events": []
+        },
+        {
+            "id": "eli", "first_name": "Eli", "last_name": "Rivers", "born": "2019-03",
+            "birth_place_id": "denver", "branch": "ab",
+            "parents": ["alex"],
+            "residences": [{ "place_id": "denver", "start": "2019-03" }],
+            "trips": [],
+            "events": []
+        }
+    ]
+}

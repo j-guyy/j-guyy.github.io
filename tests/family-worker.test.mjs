@@ -332,6 +332,15 @@ test('headers: CORS for the site and localhost only, never cached', async () => 
     assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
 });
 
+test('family/sample.json (the demo data) imports cleanly', async () => {
+    const { call, ownerToken } = setup();
+    const owner = await ownerToken();
+    const sample = JSON.parse(await readFile(new URL('../family/sample.json', import.meta.url), 'utf8'));
+    const r = await call('POST', '/family/import', { token: owner, body: sample });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.summary.people, sample.people.length);
+});
+
 test('user-worker.js never forwards /family', async () => {
     const userSrc = await readFile(new URL('../user-worker.js', import.meta.url), 'utf8');
     assert.match(userSrc, /rest === '\/family' \|\| rest\.startsWith\('\/family\/'\)/);

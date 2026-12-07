@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Private, unlisted page: never indexed, never in the sitemap or robots.txt. -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0a0d0b">
+    <link rel="icon" href="/favicon.ico">
+    <title>Family Timeline</title>
+    <link rel="stylesheet" href="/css/base.css?v=20261110e">
+    <link rel="stylesheet" href="/css/layout.css?v=20261110e">
+    <link rel="stylesheet" href="/css/responsive.css?v=20261110e">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
+    <link href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous" rel="stylesheet" />
+    <link rel="stylesheet" href="/css/map-controls.css">
+    <link rel="stylesheet" href="/css/family.css?v=20261207b">
+</head>
+
+<body class="page family-page">
+    <div class="parallax-background"></div>
+    <div class="parallax-overlay"></div>
+
+    <nav-bar></nav-bar>
+
+    <div class="content">
+        <div class="hero fam-hero">
+            <h1>Family Timeline</h1>
+            <h2 id="fam-subtitle">Where everyone was, year by year</h2>
+        </div>
+
+        <!-- Shown until a session is confirmed -->
+        <div class="section fam-gate" id="fam-gate" hidden>
+            <div id="fam-gate-invite" hidden>
+                <h3>You're invited</h3>
+                <p>Justin has shared the family timeline map with you. Tap below to sign in on this device.</p>
+                <button type="button" class="fam-btn fam-btn-primary" id="fam-redeem">Sign in</button>
+            </div>
+            <div id="fam-gate-signin" hidden>
+                <h3>Private family page</h3>
+                <p id="fam-gate-msg">Sign in with the link Justin sent you.</p>
+            </div>
+            <p class="fam-error" id="fam-gate-error" role="alert" hidden></p>
+
+            <details class="fam-request" id="fam-request">
+                <summary>Request a new link</summary>
+                <form id="fam-request-form">
+                    <label>Your name <input type="text" name="name" maxlength="60" required autocomplete="name"></label>
+                    <label>Note (optional) <input type="text" name="note" maxlength="500" placeholder="e.g. new phone"></label>
+                    <button type="submit" class="fam-btn">Send request</button>
+                </form>
+                <p class="fam-ok" id="fam-request-ok" hidden>Thanks. Justin will send you a new link.</p>
+            </details>
+
+            <details class="fam-owner-login">
+                <summary>Owner sign in</summary>
+                <form id="fam-owner-form">
+                    <label>Admin password <input type="password" name="pw" autocomplete="current-password" required></label>
+                    <button type="submit" class="fam-btn">Sign in</button>
+                </form>
+            </details>
+        </div>
+
+        <!-- The map, once signed in (or in demo mode) -->
+        <div class="section fam-main" id="fam-main" hidden>
+            <div class="fam-bar">
+                <span class="fam-who" id="fam-who"></span>
+                <span class="fam-demo-badge" id="fam-demo-badge" hidden>Demo: made-up people</span>
+                <button type="button" class="fam-btn fam-btn-small" id="fam-signout">Sign out</button>
+            </div>
+
+            <div class="fam-readout">
+                <div class="fam-date" id="fam-date" aria-live="polite"></div>
+                <div class="fam-count" id="fam-count"></div>
+            </div>
+            <div class="fam-slider-wrap">
+                <div class="fam-ticks" id="fam-ticks" aria-hidden="true"></div>
+                <input type="range" id="fam-slider" min="0" max="0" step="1" value="0"
+                    aria-label="Date on the timeline (arrow keys move a month, Shift and arrows a year)">
+                <div class="fam-years" id="fam-years" aria-hidden="true"></div>
+            </div>
+
+            <div class="fam-map-row">
+                <div class="fam-map-wrap">
+                    <div id="fam-map" role="application" aria-label="Map of where family members were on the chosen date"></div>
+                </div>
+                <aside class="fam-legend" id="fam-legend" aria-label="People"></aside>
+            </div>
+        </div>
+
+        <!-- Owner only -->
+        <div class="section fam-admin" id="fam-admin" hidden>
+            <h3>Family Access <span class="fam-badge" id="fam-request-badge" hidden></span></h3>
+            <form class="fam-inline-form" id="fam-invite-form">
+                <label>Add a person <input type="text" name="name" maxlength="60" placeholder="Name" required></label>
+                <button type="submit" class="fam-btn fam-btn-primary">Create invite link</button>
+            </form>
+            <div class="fam-invite-out" id="fam-invite-out" hidden>
+                <p>Invite link for <strong id="fam-invite-name"></strong>. It works once and expires in 7 days.</p>
+                <div class="fam-copy-row">
+                    <input type="text" id="fam-invite-link" readonly aria-label="Invite link">
+                    <button type="button" class="fam-btn" id="fam-invite-copy">Copy</button>
+                </div>
+            </div>
+            <div class="fam-table-wrap">
+                <table class="fam-table">
+                    <thead><tr><th>Name</th><th>Added</th><th>Last seen</th><th>Status</th><th></th></tr></thead>
+                    <tbody id="fam-access-rows"></tbody>
+                </table>
+            </div>
+            <div id="fam-requests"></div>
+
+            <h3>Data</h3>
+            <div class="fam-data-row">
+                <label class="fam-btn fam-file">Import file…<input type="file" id="fam-import" accept="application/json,.json" hidden></label>
+                <button type="button" class="fam-btn" id="fam-export">Export</button>
+                <span class="fam-updated" id="fam-updated"></span>
+            </div>
+            <div class="fam-import-result" id="fam-import-result" role="status"></div>
+            <details class="fam-snapshots">
+                <summary>Snapshots (saved before each import)</summary>
+                <ul id="fam-snapshot-list"></ul>
+            </details>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <script src="/js/fluid-zoom.js?v=20261025b"></script>
+    <script src="/js/map-fixes.js"></script>
+    <script src="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js" integrity="sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F" crossorigin="anonymous"></script>
+    <script src="/js/map-controls.js"></script>
+    <script src="/js/family.js?v=20261207b"></script>
+    <script src="/js/navbar-component.js"></script>
+</body>
+
+</html>
