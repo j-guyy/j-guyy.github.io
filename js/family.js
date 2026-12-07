@@ -624,7 +624,11 @@
     function buildLegend() {
         const box = $('fam-legend');
         box.textContent = '';
-        if (!model.people.length) return;
+        // No people yet: drop the legend column so the map fills the card.
+        box.hidden = !model.people.length;
+        box.parentElement.classList.toggle('fam-no-legend', box.hidden);
+        map?.invalidateSize();
+        if (box.hidden) return;
         const groups = new Map();
         for (const p of model.people) {
             const b = p.branch || '_';

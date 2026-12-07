@@ -13,6 +13,7 @@
     margin: 0 12px 18px;
     color: var(--text, #eef2ef);
 }
+.fam-admin { text-align: left; }
 .family-page h3 { margin: 0 0 10px; font-size: 1.15rem; }
 .family-page h4 { margin: 14px 0 6px; font-size: 0.95rem; }
 .fam-dim { color: var(--text-dim, rgba(238, 242, 239, 0.72)); }
@@ -71,6 +72,7 @@
 
 /* ── Map + legend ── */
 .fam-map-row { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: start; }
+.fam-map-row.fam-no-legend { grid-template-columns: 1fr; }
 .fam-map-wrap { border-radius: var(--radius-sm, 10px); overflow: hidden; }
 #fam-map { height: min(68vh, 640px); min-height: 380px; background: #d4dadc; }
 #fam-map.fam-dark { background: #1b1f22; }
