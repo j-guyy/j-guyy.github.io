@@ -644,11 +644,30 @@
             else out.push(cur);
             prev = cur;
         }
-        for (let k = 1; k < out.length; k++) {
-            while (out[k][1] - out[k - 1][1] > 180) out[k] = [out[k][0], out[k][1] - 360];
-            while (out[k][1] - out[k - 1][1] < -180) out[k] = [out[k][0], out[k][1] + 360];
+        return splitAtAntimeridian(out);
+    }
+
+    // A leg over the Pacific is cut where it crosses 180°, and each piece stays
+    // between -180 and 180, so the trail ends at the pin itself. (Unwrapping
+    // the longitudes instead drew it to a copy of the place a world away, off the map.)
+    function splitAtAntimeridian(pts) {
+        const parts = [];
+        let cur = [];
+        for (const p of pts) {
+            const prev = cur[cur.length - 1];
+            if (prev && Math.abs(p[1] - prev[1]) > 180) {
+                const east = prev[1] > 0;                       // crossing eastward off +180?
+                const p2 = p[1] + (east ? 360 : -360);           // p moved next to prev
+                const edge = east ? 180 : -180;
+                const lat = prev[0] + (p[0] - prev[0]) * ((edge - prev[1]) / (p2 - prev[1]));
+                cur.push([lat, edge]);
+                parts.push(cur);
+                cur = [[lat, -edge]];
+            }
+            cur.push(p);
         }
-        return out;
+        if (cur.length) parts.push(cur);
+        return parts;
     }
 
     function arc(a, b) {
