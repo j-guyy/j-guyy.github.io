@@ -19,6 +19,7 @@ on:
     paths:
       - 'worker.js'
       - 'wrangler.toml'
+      - 'tests/family-worker.test.mjs'
       - '.github/workflows/deploy-worker.yml'
   push:
     branches: [main]
@@ -42,6 +43,8 @@ jobs:
           node-version: '22'
       - name: Syntax check
         run: node --check worker.js
+      - name: Family API tests
+        run: node --test tests/family-worker.test.mjs
       - name: Wrangler dry run
         run: npx --yes wrangler@4.20.0 deploy --dry-run --outdir "$RUNNER_TEMP/worker-dry-run"
 
@@ -71,6 +74,11 @@ jobs:
           fi
       - name: Syntax check
         run: node --check worker.js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Family API tests
+        run: node --test tests/family-worker.test.mjs
       - uses: cloudflare/wrangler-action@da0e0dfe58b7a431659754fdf3f186c529afbe65 # v3.14.1
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

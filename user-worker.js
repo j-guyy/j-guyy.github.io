@@ -18,7 +18,7 @@
 // person can read and change only their own data, and worker.js's admin checks
 // (isAdmin compares the header with env.TRAVEL_PASSWORD) pass for them.
 //
-// Not served here: /mcp and /music (owner-only features of worker.js).
+// Not served here: /mcp, /music and /family (owner-only features of worker.js).
 //
 // KV layout (one namespace, bound as both STRAVA_DATA and STRAVA_KV):
 //   user:<id>         { id, name, tokenHashes: [..], connectedAt }
@@ -110,6 +110,7 @@ function scopedEnv(env, userId, password) {
         TRAVEL_PASSWORD: password || crypto.randomUUID(),
         MUSIC_DB: undefined,
         MUSIC_SYNC_TOKEN: undefined,
+        FAMILY_DB: undefined,
     };
 }
 
@@ -451,7 +452,12 @@ export default {
                 return jsonRes(env, { id: user.id, name: user.name, connectedAt: user.connectedAt });
             }
             if (rest === '/account/delete' && request.method === 'POST') return await handleDeleteAccount(env, id);
-            if (rest === '/mcp' || rest.startsWith('/music/')) return jsonRes(env, { error: 'Not found' }, 404);
+            // /family is the owner's private family map. scopedEnv makes the
+            // caller's own token pass worker.js's isAdmin(), so it must never
+            // be forwarded.
+            if (rest === '/mcp' || rest.startsWith('/music/') || rest === '/family' || rest.startsWith('/family/')) {
+                return jsonRes(env, { error: 'Not found' }, 404);
+            }
 
             // The ride high-point backfill makes one Strava detail call per
             // ride. Strava's rate limits belong to the API app, shared by

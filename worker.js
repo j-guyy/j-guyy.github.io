@@ -5,7 +5,7 @@
 // Music song leaderboard; and an MCP server over all of it at /mcp.
 //
 // Deploy: wrangler deploy
-// Bindings: STRAVA_DATA (KV), STRAVA_KV (KV), MUSIC_DB (D1), CLIENT_ID,
+// Bindings: STRAVA_DATA (KV), STRAVA_KV (KV), MUSIC_DB (D1), FAMILY_DB (D1), CLIENT_ID,
 //           CLIENT_SECRET, TRAVEL_PASSWORD, MUSIC_SYNC_TOKEN, GOOGLE_MAPS_KEY (secrets)
 
 const ALLOWED_ORIGIN = 'https://j-guyy.github.io';
@@ -171,6 +171,12 @@ export default {
             }
         }
 
+        // Family Timeline (private): its own CORS, auth and no-store headers,
+        // and the only code that touches FAMILY_DB. See "Family Timeline".
+        if (path === '/family' || path.startsWith('/family/')) {
+            return await handleFamily(request, env, path);
+        }
+
         if (request.method === 'OPTIONS') {
             return new Response(null, { headers: CORS_HEADERS });
         }
@@ -179,8 +185,10 @@ export default {
             // ── Admin auth check ──
             // Lets the client verify a password at login time without mutating
             // anything. Returns 200 if the header matches, 401 otherwise.
+            // Failed checks are rate-limited per IP (shared with the family
+            // owner login) when FAMILY_DB is bound.
             if (path === '/auth/check' && request.method === 'POST') {
-                return isAdmin(request, env) ? json({ ok: true }) : unauthorized();
+                return await handleAuthCheck(request, env);
             }
 
             // ── Travel data endpoints ──
@@ -4315,6 +4323,668 @@ function achRows(items, byId, geo) {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 const MAPS_KEY_ORIGINS = ['https://j-guyy.github.io', 'http://localhost:8000'];
+
+// ── Family Timeline (private family map, /family/*) ──────────────────────────
+//
+// The data behind the unlisted /family/ page: where each family member lived
+// and travelled, and their life events. Everything here, GET included, needs a
+// session; nothing else in this worker reads FAMILY_DB, and user-worker.js
+// refuses /family/* (it hands invited Strava users an env whose
+// TRAVEL_PASSWORD is their own token, so isAdmin() must never be trusted here
+// on a forwarded request).
+//
+// Sessions: a random bearer token (Authorization: Bearer …), stored only as a
+// SHA-256 hash, ended after FAMILY_SESSION_IDLE_S without use. The owner gets
+// one from the admin password (POST /family/owner-login); a relative gets one
+// by redeeming a one-time invite link (POST /family/redeem, sent by the page's
+// "Sign in" button, so a link preview that only opens the URL can't use it up).
+//
+// Data: the import file is one JSON document (FAMILY_FORMAT), people with their
+// parents, residences, trips and events nested; /family/all and /family/export
+// return the same shape, so an exported file re-imports unchanged. Import
+// replaces the six data tables in one D1 batch (atomic) and never touches
+// access, sessions or link requests. A snapshot of the data before every
+// import or restore is kept (the newest FAMILY_SNAPSHOTS_KEPT), on top of D1
+// Time Travel. Tables are created on first use, so an empty database bound as
+// FAMILY_DB is all the setup needed.
+
+const FAMILY_ORIGINS = ['https://j-guyy.github.io', 'http://localhost:8000'];
+const FAMILY_FORMAT = 'family-timeline';
+const FAMILY_VERSION = 1;
+const FAMILY_SESSION_IDLE_S = 180 * 86400;    // a session unused this long ends
+const FAMILY_TOUCH_S = 3600;                  // last-used is written at most hourly
+const FAMILY_INVITE_TTL_S = 7 * 86400;        // an unused invite link expires
+const FAMILY_SNAPSHOTS_KEPT = 10;
+const FAMILY_IMPORT_MAX_CHARS = 1_500_000;    // under D1's 2 MB value limit
+const FAMILY_MAX_PEOPLE = 500;
+const FAMILY_MAX_PLACES = 3000;
+const FAMILY_MAX_ROWS = 200;                  // residences / trips / events per person
+const FAMILY_EVENT_TYPES = ['school', 'graduated', 'military', 'married', 'job', 'child_born', 'retired', 'other'];
+// Per-IP limits: [max, window seconds]. Failed admin-password checks are
+// shared by /auth/check and /family/owner-login.
+const FAMILY_LIMITS = {
+    admin:   [10, 900],
+    redeem:  [10, 900],
+    request: [5, 3600],
+};
+
+const FAMILY_SCHEMA = [
+    `CREATE TABLE IF NOT EXISTS places (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, region TEXT, country TEXT,
+        lat REAL NOT NULL, lng REAL NOT NULL, sort INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS people (
+        id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, nickname TEXT,
+        born TEXT NOT NULL, died TEXT, birth_place_id TEXT, death_place_id TEXT,
+        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS parents (
+        child_id TEXT NOT NULL, parent_id TEXT NOT NULL, sort INTEGER NOT NULL,
+        PRIMARY KEY (child_id, parent_id))`,
+    `CREATE TABLE IF NOT EXISTS residences (
+        person_id TEXT NOT NULL, place_id TEXT NOT NULL, start_date TEXT NOT NULL,
+        end_date TEXT, note TEXT, sort INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS trips (
+        person_id TEXT NOT NULL, place_id TEXT NOT NULL, start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL, title TEXT, note TEXT, sort INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS events (
+        person_id TEXT NOT NULL, date TEXT NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL,
+        story TEXT, place_id TEXT, sort INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS family_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS access (
+        id TEXT PRIMARY KEY, name TEXT NOT NULL, invite_hash TEXT, invite_expires INTEGER,
+        created INTEGER NOT NULL, last_seen INTEGER, revoked INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE TABLE IF NOT EXISTS sessions (
+        hash TEXT PRIMARY KEY, access_id TEXT NOT NULL, created INTEGER NOT NULL,
+        last_used INTEGER NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS sessions_access ON sessions(access_id)`,
+    `CREATE TABLE IF NOT EXISTS link_requests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, note TEXT, created INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS rate_limits (
+        key TEXT PRIMARY KEY, win_start INTEGER NOT NULL, count INTEGER NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS snapshots (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER NOT NULL, reason TEXT NOT NULL,
+        summary TEXT NOT NULL, data TEXT NOT NULL)`,
+];
+const FAMILY_DATA_TABLES = ['events', 'trips', 'residences', 'parents', 'people', 'places'];
+
+const familySchemaReady = new WeakSet();
+
+async function familyDb(env) {
+    const db = env.FAMILY_DB;
+    if (!db) return null;
+    if (!familySchemaReady.has(db)) {
+        await db.batch(FAMILY_SCHEMA.map(sql => db.prepare(sql)));
+        familySchemaReady.add(db);
+    }
+    return db;
+}
+
+function familyHeaders(request) {
+    const headers = {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Content-Type-Options': 'nosniff',
+        Vary: 'Origin',
+    };
+    const origin = request.headers.get('Origin');
+    if (FAMILY_ORIGINS.includes(origin)) {
+        headers['Access-Control-Allow-Origin'] = origin;
+        headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+        headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Admin-Password';
+        headers['Access-Control-Max-Age'] = '600';
+    }
+    return headers;
+}
+
+function familyJson(request, data, status = 200, extra = {}) {
+    return new Response(JSON.stringify(data), { status, headers: { ...familyHeaders(request), ...extra } });
+}
+
+const familyNow = () => Math.floor(Date.now() / 1000);
+
+async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function randomToken(bytes = 32) {
+    const a = crypto.getRandomValues(new Uint8Array(bytes));
+    let s = '';
+    for (const b of a) s += String.fromCharCode(b);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function randomId() {
+    return [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function readFamilyBody(request, maxChars = 20_000) {
+    const text = await request.text();
+    if (text.length > maxChars) return null;
+    try {
+        const data = JSON.parse(text);
+        return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+    } catch { return null; }
+}
+
+// ── Rate limits (per IP, fixed windows, in D1 so they are consistent) ──
+
+async function familyRateKey(request, kind) {
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    return `${kind}:${(await sha256Hex(ip)).slice(0, 24)}`;
+}
+
+async function familyRateBlocked(db, key, kind) {
+    const [max, win] = FAMILY_LIMITS[kind];
+    const now = familyNow();
+    const row = await db.prepare('SELECT win_start, count FROM rate_limits WHERE key = ?').bind(key).first();
+    return !!row && row.win_start === now - (now % win) && row.count >= max;
+}
+
+async function familyRateHit(db, key, kind) {
+    const [, win] = FAMILY_LIMITS[kind];
+    const now = familyNow();
+    const start = now - (now % win);
+    await db.batch([
+        db.prepare('DELETE FROM rate_limits WHERE win_start < ?').bind(now - 86400),
+        db.prepare(`INSERT INTO rate_limits (key, win_start, count) VALUES (?1, ?2, 1)
+            ON CONFLICT(key) DO UPDATE SET
+                count = CASE WHEN win_start = ?2 THEN count + 1 ELSE 1 END,
+                win_start = ?2`).bind(key, start),
+    ]);
+}
+
+// /auth/check, with failed attempts counted against the shared admin limit.
+async function handleAuthCheck(request, env) {
+    const db = await familyDb(env).catch(() => null);
+    const key = db ? await familyRateKey(request, 'admin') : null;
+    if (db && await familyRateBlocked(db, key, 'admin')) return json({ error: 'Too many attempts' }, 429);
+    if (isAdmin(request, env)) return json({ ok: true });
+    if (db) await familyRateHit(db, key, 'admin');
+    return unauthorized();
+}
+
+// ── Sessions ──
+
+async function familyNewSession(db, accessId) {
+    const token = randomToken();
+    const now = familyNow();
+    await db.prepare('INSERT INTO sessions (hash, access_id, created, last_used) VALUES (?, ?, ?, ?)')
+        .bind(await sha256Hex(token), accessId, now, now).run();
+    return token;
+}
+
+// The caller's session, or null. { accessId, role: 'owner' | 'viewer', name, hash }
+async function familySession(request, db) {
+    const m = (request.headers.get('Authorization') || '').match(/^Bearer ([A-Za-z0-9_-]{20,100})$/);
+    if (!m) return null;
+    const hash = await sha256Hex(m[1]);
+    const row = await db.prepare(`SELECT s.access_id, s.last_used, a.name, a.revoked
+        FROM sessions s LEFT JOIN access a ON a.id = s.access_id WHERE s.hash = ?`).bind(hash).first();
+    if (!row) return null;
+    const now = familyNow();
+    const owner = row.access_id === 'owner';
+    if (now - row.last_used > FAMILY_SESSION_IDLE_S || (!owner && (row.name == null || row.revoked))) {
+        await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(hash).run();
+        return null;
+    }
+    if (now - row.last_used > FAMILY_TOUCH_S) {
+        const stmts = [db.prepare('UPDATE sessions SET last_used = ? WHERE hash = ?').bind(now, hash)];
+        if (!owner) stmts.push(db.prepare('UPDATE access SET last_seen = ? WHERE id = ?').bind(now, row.access_id));
+        await db.batch(stmts);
+    }
+    return { accessId: row.access_id, role: owner ? 'owner' : 'viewer', name: owner ? 'Owner' : row.name, hash };
+}
+
+// ── Router ──
+
+async function handleFamily(request, env, path) {
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: familyHeaders(request) });
+    try {
+        const db = await familyDb(env);
+        if (!db) return familyJson(request, { error: 'Not available' }, 503);
+        const post = request.method === 'POST';
+        const get = request.method === 'GET';
+
+        // Open endpoints: each checks its own credential and is rate-limited.
+        if (path === '/family/owner-login' && post) return await familyOwnerLogin(request, env, db);
+        if (path === '/family/redeem' && post) return await familyRedeem(request, db);
+        if (path === '/family/request' && post) return await familyLinkRequest(request, db);
+
+        const session = await familySession(request, db);
+        if (!session) return familyJson(request, { error: 'Unauthorized' }, 401);
+        const owner = session.role === 'owner';
+        const ownerOnly = () => familyJson(request, { error: 'Owner only' }, 403);
+
+        if (path === '/family/me' && get) return familyJson(request, { name: session.name, role: session.role });
+        if (path === '/family/logout' && post) {
+            await db.prepare('DELETE FROM sessions WHERE hash = ?').bind(session.hash).run();
+            return familyJson(request, { ok: true });
+        }
+        if (path === '/family/all' && get) return familyJson(request, await familyExport(db));
+
+        if (path === '/family/export' && get) {
+            if (!owner) return ownerOnly();
+            const day = new Date().toISOString().slice(0, 10);
+            return familyJson(request, await familyExport(db), 200,
+                { 'Content-Disposition': `attachment; filename="family-${day}.json"` });
+        }
+        if (path === '/family/import' && post) {
+            if (!owner) return ownerOnly();
+            const text = await request.text();
+            if (text.length > FAMILY_IMPORT_MAX_CHARS) return familyJson(request, { error: 'File too large' }, 413);
+            let data;
+            try { data = JSON.parse(text); } catch { return familyJson(request, { error: 'Not valid JSON' }, 400); }
+            return await familyImport(request, db, data, 'import');
+        }
+        if (path === '/family/snapshots' && get) {
+            if (!owner) return ownerOnly();
+            const { results } = await db.prepare(
+                'SELECT id, created, reason, summary FROM snapshots ORDER BY id DESC').all();
+            return familyJson(request, { snapshots: results.map(r => ({ ...r, summary: JSON.parse(r.summary) })) });
+        }
+        if (path === '/family/restore' && post) {
+            if (!owner) return ownerOnly();
+            const body = await readFamilyBody(request);
+            const row = Number.isInteger(body?.id)
+                ? await db.prepare('SELECT data FROM snapshots WHERE id = ?').bind(body.id).first() : null;
+            if (!row) return familyJson(request, { error: 'No such snapshot' }, 404);
+            return await familyImport(request, db, JSON.parse(row.data), 'restore');
+        }
+        if (path === '/family/access' && get) {
+            if (!owner) return ownerOnly();
+            return familyJson(request, await familyAccessList(db));
+        }
+        if (path === '/family/invite' && post) {
+            if (!owner) return ownerOnly();
+            const body = await readFamilyBody(request);
+            const name = familyCleanText(body?.name, 60);
+            if (!name) return familyJson(request, { error: 'A name is required' }, 400);
+            const id = randomId();
+            await db.prepare('INSERT INTO access (id, name, created) VALUES (?, ?, ?)').bind(id, name, familyNow()).run();
+            return familyJson(request, { id, name, invite: await familyIssueInvite(db, id) });
+        }
+        if (path === '/family/new-link' && post) {
+            if (!owner) return ownerOnly();
+            const body = await readFamilyBody(request);
+            const row = await familyAccessRow(db, body?.id);
+            if (!row) return familyJson(request, { error: 'No such person' }, 404);
+            await db.prepare('UPDATE access SET revoked = 0 WHERE id = ?').bind(row.id).run();
+            return familyJson(request, { id: row.id, name: row.name, invite: await familyIssueInvite(db, row.id) });
+        }
+        if (path === '/family/revoke' && post) {
+            if (!owner) return ownerOnly();
+            const body = await readFamilyBody(request);
+            const row = await familyAccessRow(db, body?.id);
+            if (!row) return familyJson(request, { error: 'No such person' }, 404);
+            await db.batch([
+                db.prepare('UPDATE access SET revoked = 1, invite_hash = NULL, invite_expires = NULL WHERE id = ?').bind(row.id),
+                db.prepare('DELETE FROM sessions WHERE access_id = ?').bind(row.id),
+            ]);
+            return familyJson(request, { ok: true });
+        }
+        if (path === '/family/request/dismiss' && post) {
+            if (!owner) return ownerOnly();
+            const body = await readFamilyBody(request);
+            if (!Number.isInteger(body?.id)) return familyJson(request, { error: 'Expected { id }' }, 400);
+            await db.prepare('DELETE FROM link_requests WHERE id = ?').bind(body.id).run();
+            return familyJson(request, { ok: true });
+        }
+        return familyJson(request, { error: 'Not found' }, 404);
+    } catch (err) {
+        console.error(`family failed: ${err.stack || err.message}`);
+        return familyJson(request, { error: 'Server error' }, 500);
+    }
+}
+
+// ── Access: owner login, invites, redemption, link requests ──
+
+async function familyOwnerLogin(request, env, db) {
+    const key = await familyRateKey(request, 'admin');
+    if (await familyRateBlocked(db, key, 'admin')) return familyJson(request, { error: 'Too many attempts' }, 429);
+    if (!secretMatches(request.headers.get('X-Admin-Password'), env.TRAVEL_PASSWORD)) {
+        await familyRateHit(db, key, 'admin');
+        return familyJson(request, { error: 'Unauthorized' }, 401);
+    }
+    return familyJson(request, { token: await familyNewSession(db, 'owner'), name: 'Owner', role: 'owner' });
+}
+
+async function familyIssueInvite(db, id) {
+    const token = randomToken();
+    await db.prepare('UPDATE access SET invite_hash = ?, invite_expires = ? WHERE id = ?')
+        .bind(await sha256Hex(token), familyNow() + FAMILY_INVITE_TTL_S, id).run();
+    return `${id}.${token}`;
+}
+
+async function familyAccessRow(db, id) {
+    if (typeof id !== 'string' || !/^[0-9a-f]{16}$/.test(id)) return null;
+    return await db.prepare('SELECT * FROM access WHERE id = ?').bind(id).first();
+}
+
+// A wrong token, a used, expired or revoked link and an unknown id all get the
+// same answer, after the same work.
+async function familyRedeem(request, db) {
+    const key = await familyRateKey(request, 'redeem');
+    if (await familyRateBlocked(db, key, 'redeem')) return familyJson(request, { error: 'Too many attempts' }, 429);
+    const body = await readFamilyBody(request);
+    const m = typeof body?.invite === 'string' ? body.invite.match(/^([0-9a-f]{16})\.([A-Za-z0-9_-]{20,100})$/) : null;
+    const row = m ? await db.prepare('SELECT * FROM access WHERE id = ?').bind(m[1]).first() : null;
+    const given = await sha256Hex(m ? m[2] : randomToken());
+    const stored = row?.invite_hash || '0'.repeat(64);
+    const ok = secretMatches(given, stored) && !!row && !row.revoked && row.invite_expires > familyNow();
+    if (!ok) {
+        await familyRateHit(db, key, 'redeem');
+        return familyJson(request, { error: 'invalid_link' }, 401);
+    }
+    // Use the link up first, and only if it is still the same link (two taps
+    // at once can't both get a session).
+    const used = await db.prepare('UPDATE access SET invite_hash = NULL, invite_expires = NULL, last_seen = ? WHERE id = ? AND invite_hash = ?')
+        .bind(familyNow(), row.id, stored).run();
+    if (!used.meta?.changes) return familyJson(request, { error: 'invalid_link' }, 401);
+    return familyJson(request, { token: await familyNewSession(db, row.id), name: row.name, role: 'viewer' });
+}
+
+// "Request a new link" on the sign-in screen. Always answers ok, whatever the
+// name, so it says nothing about who has access.
+async function familyLinkRequest(request, db) {
+    const key = await familyRateKey(request, 'request');
+    if (await familyRateBlocked(db, key, 'request')) return familyJson(request, { error: 'Too many requests' }, 429);
+    await familyRateHit(db, key, 'request');
+    const body = await readFamilyBody(request, 4000);
+    const name = familyCleanText(body?.name, 60);
+    if (!name) return familyJson(request, { error: 'A name is required' }, 400);
+    const { count } = await db.prepare('SELECT COUNT(*) AS count FROM link_requests').first();
+    if (count < 200) {
+        await db.prepare('INSERT INTO link_requests (name, note, created) VALUES (?, ?, ?)')
+            .bind(name, familyCleanText(body?.note, 500), familyNow()).run();
+    }
+    return familyJson(request, { ok: true });
+}
+
+async function familyAccessList(db) {
+    const now = familyNow();
+    const [people, requests] = await db.batch([
+        db.prepare(`SELECT a.id, a.name, a.created, a.last_seen, a.revoked, a.invite_expires,
+                (SELECT COUNT(*) FROM sessions s WHERE s.access_id = a.id) AS sessions
+            FROM access a ORDER BY a.created`),
+        db.prepare('SELECT id, name, note, created FROM link_requests ORDER BY id'),
+    ]);
+    return {
+        people: people.results.map(r => ({
+            id: r.id, name: r.name, created: r.created, lastSeen: r.last_seen, revoked: !!r.revoked,
+            sessions: r.sessions, linkPending: !!r.invite_expires && r.invite_expires > now,
+            linkExpires: r.invite_expires,
+        })),
+        requests: requests.results,
+    };
+}
+
+function familyCleanText(v, max) {
+    if (typeof v !== 'string') return null;
+    const s = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '').trim();
+    return s ? s.slice(0, max) : null;
+}
+
+// ── Data: export, validation, import ──
+
+async function familyExport(db) {
+    const q = sql => db.prepare(sql);
+    const [places, people, parents, residences, trips, events, meta] = await db.batch([
+        q('SELECT id, name, region, country, lat, lng FROM places ORDER BY sort'),
+        q('SELECT * FROM people ORDER BY sort'),
+        q('SELECT child_id, parent_id FROM parents ORDER BY child_id, sort'),
+        q('SELECT * FROM residences ORDER BY person_id, sort'),
+        q('SELECT * FROM trips ORDER BY person_id, sort'),
+        q('SELECT * FROM events ORDER BY person_id, sort'),
+        q("SELECT value FROM family_meta WHERE key = 'updated'"),
+    ]);
+    const byPerson = new Map(people.results.map(p => [p.id, {
+        ...familyCompact({
+            id: p.id, first_name: p.first_name, last_name: p.last_name, nickname: p.nickname,
+            born: p.born, died: p.died, birth_place_id: p.birth_place_id, death_place_id: p.death_place_id,
+            branch: p.branch, color: p.color, bio: p.bio,
+        }),
+        parents: [], residences: [], trips: [], events: [],
+    }]));
+    for (const r of parents.results) byPerson.get(r.child_id)?.parents.push(r.parent_id);
+    for (const r of residences.results) {
+        byPerson.get(r.person_id)?.residences.push(familyCompact({ place_id: r.place_id, start: r.start_date, end: r.end_date, note: r.note }));
+    }
+    for (const r of trips.results) {
+        byPerson.get(r.person_id)?.trips.push(familyCompact({ place_id: r.place_id, start: r.start_date, end: r.end_date, title: r.title, note: r.note }));
+    }
+    for (const r of events.results) {
+        byPerson.get(r.person_id)?.events.push(familyCompact({ date: r.date, type: r.type, title: r.title, story: r.story, place_id: r.place_id }));
+    }
+    return {
+        format: FAMILY_FORMAT,
+        version: FAMILY_VERSION,
+        updated: meta.results[0]?.value || null,
+        places: places.results.map(p => familyCompact(p)),
+        people: [...byPerson.values()],
+    };
+}
+
+function familyCompact(obj) {
+    const out = {};
+    for (const [k, v] of Object.entries(obj)) if (v !== null && v !== undefined && v !== '') out[k] = v;
+    return out;
+}
+
+const FAMILY_DATE_RE = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/;
+
+// A date as text ("1962", "1962-06", "1962-06-15") → its first and last day.
+function familyDateRange(s) {
+    const m = typeof s === 'string' ? s.match(FAMILY_DATE_RE) : null;
+    if (!m) return null;
+    const y = +m[1], mo = m[2] ? +m[2] : null, d = m[3] ? +m[3] : null;
+    if (y < 1000 || (mo !== null && (mo < 1 || mo > 12))) return null;
+    const pad = n => String(n).padStart(2, '0');
+    const monthDays = mo ? new Date(Date.UTC(y, mo, 0)).getUTCDate() : null;
+    if (d !== null && (d < 1 || d > monthDays)) return null;
+    if (d !== null) return { first: s, last: s };
+    if (mo !== null) return { first: `${m[1]}-${pad(mo)}-01`, last: `${m[1]}-${pad(mo)}-${pad(monthDays)}` };
+    return { first: `${m[1]}-01-01`, last: `${m[1]}-12-31` };
+}
+
+// Checks an import file. Returns { errors } or { data } with the cleaned rows.
+function validateFamily(input) {
+    const errors = [];
+    const err = (msg) => { if (errors.length < 50) errors.push(msg); };
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return { errors: ['Expected a JSON object'] };
+    if (input.format !== FAMILY_FORMAT || input.version !== FAMILY_VERSION) {
+        return { errors: [`Expected "format": "${FAMILY_FORMAT}" and "version": ${FAMILY_VERSION}`] };
+    }
+    if (!Array.isArray(input.places) || !Array.isArray(input.people)) return { errors: ['Expected "places" and "people" arrays'] };
+    if (input.places.length > FAMILY_MAX_PLACES) err(`At most ${FAMILY_MAX_PLACES} places`);
+    if (input.people.length > FAMILY_MAX_PEOPLE) err(`At most ${FAMILY_MAX_PEOPLE} people`);
+    if (errors.length) return { errors };
+
+    const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+    const text = (v, max) => (v === undefined || v === null ? null : typeof v === 'string' ? v.trim().slice(0, max) || null : undefined);
+
+    const places = [];
+    const placeIds = new Set();
+    input.places.forEach((p, i) => {
+        const where = `places[${i}]${typeof p?.id === 'string' ? ` (${p.id})` : ''}`;
+        if (!p || typeof p !== 'object') return err(`${where}: expected an object`);
+        if (typeof p.id !== 'string' || !ID_RE.test(p.id)) return err(`${where}: id must be lowercase letters, digits, - or _`);
+        if (placeIds.has(p.id)) return err(`${where}: duplicate id`);
+        placeIds.add(p.id);
+        const name = text(p.name, 120);
+        if (!name) err(`${where}: name is required`);
+        if (!(Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lng) && Math.abs(p.lng) <= 180)) {
+            err(`${where}: lat and lng must be numbers`);
+        }
+        const region = text(p.region, 80), country = text(p.country, 80);
+        if (region === undefined || country === undefined) err(`${where}: region and country must be text`);
+        places.push({ id: p.id, name, region, country, lat: p.lat, lng: p.lng });
+    });
+    const placeRef = (id, where, field, required) => {
+        if (id === undefined || id === null) { if (required) err(`${where}: ${field} is required`); return null; }
+        if (!placeIds.has(id)) err(`${where}: ${field} "${id}" is not in places`);
+        return id;
+    };
+
+    const personIds = new Set();
+    for (const p of input.people) if (p && typeof p.id === 'string') personIds.add(p.id);
+    const seen = new Set();
+    const people = [], parents = [], residences = [], trips = [], events = [];
+    const parentsOf = new Map();
+
+    input.people.forEach((p, i) => {
+        const where = `people[${i}]${typeof p?.id === 'string' ? ` (${p.id})` : ''}`;
+        if (!p || typeof p !== 'object') return err(`${where}: expected an object`);
+        if (typeof p.id !== 'string' || !ID_RE.test(p.id)) return err(`${where}: id must be lowercase letters, digits, - or _`);
+        if (seen.has(p.id)) return err(`${where}: duplicate id`);
+        seen.add(p.id);
+        const first = text(p.first_name, 60);
+        if (!first) err(`${where}: first_name is required`);
+        const born = familyDateRange(p.born);
+        if (!born) err(`${where}: born must be YYYY, YYYY-MM or YYYY-MM-DD`);
+        const died = p.died == null ? null : familyDateRange(p.died);
+        if (p.died != null && !died) err(`${where}: died must be YYYY, YYYY-MM or YYYY-MM-DD`);
+        if (born && died && died.last < born.first) err(`${where}: died before born`);
+        if (p.branch != null && (typeof p.branch !== 'string' || !/^[a-z0-9_-]{1,20}$/.test(p.branch))) err(`${where}: branch must be a short lowercase key`);
+        if (p.color != null && (typeof p.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.color))) err(`${where}: color must look like #1a2b3c`);
+        for (const f of ['last_name', 'nickname', 'bio']) if (text(p[f], 1) === undefined) err(`${where}: ${f} must be text`);
+        if (p.death_place_id != null && p.died == null) err(`${where}: death_place_id without died`);
+        people.push({
+            id: p.id, first_name: first, last_name: text(p.last_name, 60), nickname: text(p.nickname, 60),
+            born: p.born, died: p.died ?? null,
+            birth_place_id: placeRef(p.birth_place_id, where, 'birth_place_id', false),
+            death_place_id: placeRef(p.death_place_id, where, 'death_place_id', false),
+            branch: p.branch ?? null, color: p.color ? p.color.toLowerCase() : null, bio: text(p.bio, 4000),
+        });
+
+        // Dated items must fall within the life (by date ranges, so "1962"
+        // and "1962-03" never disagree).
+        const inLife = (r, label) => {
+            if (born && r.last < born.first) err(`${where}: ${label} is before birth (${p.born})`);
+            if (died && r.first > died.last) err(`${where}: ${label} is after death (${p.died})`);
+        };
+        const list = (name) => {
+            const v = p[name] ?? [];
+            if (!Array.isArray(v)) { err(`${where}: ${name} must be an array`); return []; }
+            if (v.length > FAMILY_MAX_ROWS) { err(`${where}: at most ${FAMILY_MAX_ROWS} ${name}`); return []; }
+            return v;
+        };
+
+        const ps = list('parents');
+        if (ps.length > 2) err(`${where}: at most two parents`);
+        const uniq = new Set();
+        ps.forEach((pid) => {
+            if (pid === p.id) return err(`${where}: a person can't be their own parent`);
+            if (!personIds.has(pid)) return err(`${where}: parent "${pid}" is not in people`);
+            if (uniq.has(pid)) return err(`${where}: parent "${pid}" listed twice`);
+            uniq.add(pid);
+            parents.push({ child_id: p.id, parent_id: pid, sort: uniq.size - 1 });
+        });
+        parentsOf.set(p.id, [...uniq]);
+
+        list('residences').forEach((r, j) => {
+            const w = `${where} residences[${j}]`;
+            if (!r || typeof r !== 'object') return err(`${w}: expected an object`);
+            const s = familyDateRange(r.start), e = r.end == null ? null : familyDateRange(r.end);
+            if (!s) err(`${w}: start must be a date`);
+            if (r.end != null && !e) err(`${w}: end must be a date`);
+            if (s && e && e.last < s.first) err(`${w}: ends before it starts`);
+            if (s) inLife(s, `residences[${j}]`);
+            residences.push({ person_id: p.id, place_id: placeRef(r.place_id, w, 'place_id', true), start_date: r.start ?? null,
+                end_date: r.end ?? null, note: text(r.note, 300), sort: j });
+        });
+        list('trips').forEach((t, j) => {
+            const w = `${where} trips[${j}]`;
+            if (!t || typeof t !== 'object') return err(`${w}: expected an object`);
+            const s = familyDateRange(t.start), e = familyDateRange(t.end);
+            if (!s || !e) err(`${w}: start and end must be dates (a trip needs an end)`);
+            if (s && e && e.last < s.first) err(`${w}: ends before it starts`);
+            if (s) inLife(s, `trips[${j}]`);
+            trips.push({ person_id: p.id, place_id: placeRef(t.place_id, w, 'place_id', true), start_date: t.start ?? null,
+                end_date: t.end ?? null, title: text(t.title, 120), note: text(t.note, 300), sort: j });
+        });
+        list('events').forEach((ev, j) => {
+            const w = `${where} events[${j}]`;
+            if (!ev || typeof ev !== 'object') return err(`${w}: expected an object`);
+            const d = familyDateRange(ev.date);
+            if (!d) err(`${w}: date must be YYYY, YYYY-MM or YYYY-MM-DD`);
+            if (ev.type === 'born' || ev.type === 'died') err(`${w}: births and deaths come from born / died, not events`);
+            else if (!FAMILY_EVENT_TYPES.includes(ev.type)) err(`${w}: type must be one of ${FAMILY_EVENT_TYPES.join(', ')}`);
+            const title = text(ev.title, 160);
+            if (!title) err(`${w}: title is required`);
+            if (d) inLife(d, `events[${j}]`);
+            events.push({ person_id: p.id, date: ev.date ?? null, type: ev.type, title, story: text(ev.story, 4000),
+                place_id: placeRef(ev.place_id, w, 'place_id', false), sort: j });
+        });
+    });
+
+    // No one may be their own ancestor.
+    const state = new Map();   // id → 1 visiting, 2 done
+    const visit = (id) => {
+        if (state.get(id) === 2) return false;
+        if (state.get(id) === 1) return true;
+        state.set(id, 1);
+        const cyc = (parentsOf.get(id) || []).some(visit);
+        state.set(id, 2);
+        return cyc;
+    };
+    for (const id of parentsOf.keys()) if (visit(id)) { err(`people: "${id}" is their own ancestor`); break; }
+
+    if (errors.length) return { errors };
+    return {
+        data: {
+            places: places.map((p, i) => ({ ...p, sort: i })),
+            people: people.map((p, i) => ({ ...p, sort: i })),
+            parents, residences, trips, events,
+        },
+    };
+}
+
+function familySummary(data) {
+    return {
+        people: data.people.length,
+        places: data.places.length,
+        residences: data.residences.length,
+        trips: data.trips.length,
+        events: data.events.length,
+    };
+}
+
+// Replaces the data with a validated file, after saving what was there.
+async function familyImport(request, db, input, reason) {
+    const v = validateFamily(input);
+    if (v.errors) return familyJson(request, { error: 'The file has problems', problems: v.errors }, 400);
+
+    const current = await familyExport(db);
+    const insert = (table, cols, rows) => db.prepare(
+        `INSERT INTO ${table} (${cols.join(', ')}) SELECT ${cols.map(c => `json_extract(value, '$.${c}')`).join(', ')} FROM json_each(?)`,
+    ).bind(JSON.stringify(rows));
+    const now = familyNow();
+    const stmts = [];
+    if (current.people.length || current.places.length) {
+        const curSummary = { people: current.people.length, places: current.places.length };
+        stmts.push(
+            db.prepare('INSERT INTO snapshots (created, reason, summary, data) VALUES (?, ?, ?, ?)')
+                .bind(now, `before ${reason}`, JSON.stringify(curSummary), JSON.stringify(current)),
+            db.prepare(`DELETE FROM snapshots WHERE id NOT IN (SELECT id FROM snapshots ORDER BY id DESC LIMIT ${FAMILY_SNAPSHOTS_KEPT})`),
+        );
+    }
+    for (const t of FAMILY_DATA_TABLES) stmts.push(db.prepare(`DELETE FROM ${t}`));
+    const d = v.data;
+    stmts.push(
+        insert('places', ['id', 'name', 'region', 'country', 'lat', 'lng', 'sort'], d.places),
+        insert('people', ['id', 'first_name', 'last_name', 'nickname', 'born', 'died', 'birth_place_id',
+            'death_place_id', 'branch', 'color', 'bio', 'sort'], d.people),
+        insert('parents', ['child_id', 'parent_id', 'sort'], d.parents),
+        insert('residences', ['person_id', 'place_id', 'start_date', 'end_date', 'note', 'sort'], d.residences),
+        insert('trips', ['person_id', 'place_id', 'start_date', 'end_date', 'title', 'note', 'sort'], d.trips),
+        insert('events', ['person_id', 'date', 'type', 'title', 'story', 'place_id', 'sort'], d.events),
+        db.prepare("INSERT INTO family_meta (key, value) VALUES ('updated', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+            .bind(new Date().toISOString()),
+    );
+    await db.batch(stmts);
+    return familyJson(request, { ok: true, summary: familySummary(d) });
+}
 
 function handleMapsKey(request, env) {
     const origin = request.headers.get('Origin') || '';
