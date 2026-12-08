@@ -31,9 +31,9 @@ const GOAL_SPORTS = [
     // One climbing goal for everything on foot or skis: run and hike vert
     // count here rather than on their own cards, with Nordic and backcountry
     // ski climbing.
-    { key: 'climb', label: 'Foot & Ski Vert', short: 'Foot/ski', icon: '⛰️', note: 'Run, trail run, hike, snowshoe, Nordic and backcountry ski',
+    { key: 'climb', label: 'Foot & Ski Vert', icon: '⛰️', note: 'Run, trail run, hike, snowshoe, Nordic and backcountry ski',
       types: ['Run', 'TrailRun', 'VirtualRun', 'Hike', 'Snowshoe', 'NordicSki', 'BackcountrySki'], metrics: ['vert'] },
-    { key: 'strength', label: 'Strength', icon: '🏋️', types: ['WeightTraining', 'Workout', 'Crossfit'], metrics: ['time'] },
+    { key: 'strength', label: 'Strength', icon: '🏋️', note: 'Weight Training and Workout time on Strava', types: ['WeightTraining', 'Workout', 'Crossfit'], metrics: ['time'] },
 ];
 // Sport type → every goal it counts toward (a run counts for Run and for
 // Foot & Ski Vert).
@@ -404,26 +404,33 @@ function goalHistory(weeks, targets, streaks) {
     </section>`;
 }
 
+// One block per goal: icon + name (+ what counts), then a labelled box for
+// each of its metrics, side by side.
 function goalEditor(targets) {
     const field = (s, k) => {
         const v = targets?.[s.key]?.[k];
-        return `<label class="goal-field"><input type="number" inputmode="decimal" min="0" step="any"
-            name="${s.key}.${k}" value="${v > 0 ? v : ''}" placeholder="–"><span>${GOAL_METRICS[k].unit}</span></label>`;
+        const m = GOAL_METRICS[k];
+        return `<label class="goal-field">
+            <span class="goal-field-label">${m.label}</span>
+            <span class="goal-field-box"><input type="number" inputmode="decimal" min="0" step="any"
+                name="${s.key}.${k}" value="${v > 0 ? v : ''}" placeholder="—"><span class="goal-field-unit">${m.unit}</span></span>
+        </label>`;
     };
-    const rows = GOAL_SPORTS.map(s => `<div class="goal-edit-row">
-        <span class="goal-edit-sport">${s.icon} ${s.short || s.label}</span>
-        ${['time', 'dist', 'vert'].map(k => (s.metrics.includes(k) ? field(s, k) : '<span class="goal-field-none"></span>')).join('')}
-    </div>`).join('');
+    const blocks = GOAL_SPORTS.map(s => `<fieldset class="goal-edit-block">
+        <legend class="goal-edit-title"><span class="goal-card-icon">${s.icon}</span>
+            <span><strong>${s.label}</strong>${s.note ? `<small>${s.note}</small>` : ''}</span></legend>
+        <div class="goal-edit-fields" style="--n:${s.metrics.length}">${s.metrics.map(k => field(s, k)).join('')}</div>
+    </fieldset>`).join('');
     return `<form class="goal-card goal-editor" id="goal-editor">
-        <header class="goal-card-head"><h2>Weekly targets</h2></header>
-        <div class="goal-edit-row goal-edit-head"><span></span><span>Time</span><span>Distance</span><span>Vert</span></div>
-        ${rows}
-        <p class="goal-note">Leave a box empty for no target. A week is hit when every target is met. Ride vert is ride climbing; Foot/ski vert adds up runs, hikes, snowshoes and Nordic and backcountry skis. Strength counts Weight Training and Workout time logged on Strava.</p>
+        <header class="goal-editor-head">
+            <h2>Weekly targets</h2>
+            <p>Leave a box empty for no target. A week counts as hit when every target is met.</p>
+        </header>
+        ${blocks}
+        <button type="button" class="goal-btn ghost goal-suggest" data-goal-action="suggest">↺ Fill from my last ${GOAL_BASE_WEEKS} weeks</button>
         <div class="goal-edit-actions">
-            <button type="button" class="goal-btn ghost" data-goal-action="suggest">Use my last ${GOAL_BASE_WEEKS} weeks</button>
-            <span class="goal-edit-spacer"></span>
             <button type="button" class="goal-btn ghost" data-goal-action="cancel">Cancel</button>
-            <button type="submit" class="goal-btn">Save</button>
+            <button type="submit" class="goal-btn">Save targets</button>
         </div>
     </form>`;
 }
