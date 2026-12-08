@@ -4375,7 +4375,7 @@ const FAMILY_SCHEMA = [
     `CREATE TABLE IF NOT EXISTS people (
         id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, nickname TEXT,
         born TEXT NOT NULL, died TEXT, birth_place_id TEXT, death_place_id TEXT,
-        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL)`,
+        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL, gender TEXT)`,
     `CREATE TABLE IF NOT EXISTS parents (
         child_id TEXT NOT NULL, parent_id TEXT NOT NULL, sort INTEGER NOT NULL,
         PRIMARY KEY (child_id, parent_id))`,
@@ -4406,6 +4406,10 @@ const FAMILY_SCHEMA = [
 ];
 const FAMILY_DATA_TABLES = ['events', 'trips', 'residences', 'parents', 'people', 'places'];
 
+const FAMILY_MIGRATIONS = [
+    'ALTER TABLE people ADD COLUMN gender TEXT',   // optional: female | male | nonbinary (relationship labels)
+];
+const FAMILY_GENDERS = ['female', 'male', 'nonbinary'];
 const familySchemaReady = new WeakSet();
 
 async function familyDb(env) {
@@ -4413,6 +4417,11 @@ async function familyDb(env) {
     if (!db) return null;
     if (!familySchemaReady.has(db)) {
         await db.batch(FAMILY_SCHEMA.map(sql => db.prepare(sql)));
+        // Columns added after the table was first created (CREATE TABLE IF NOT
+        // EXISTS leaves an existing table alone). "duplicate column" = already there.
+        for (const sql of FAMILY_MIGRATIONS) {
+            try { await db.prepare(sql).run(); } catch (e) { if (!/duplicate column/i.test(String(e?.message || e))) throw e; }
+        }
         familySchemaReady.add(db);
     }
     return db;
@@ -4743,7 +4752,7 @@ async function familyExport(db) {
         ...familyCompact({
             id: p.id, first_name: p.first_name, last_name: p.last_name, nickname: p.nickname,
             born: p.born, died: p.died, birth_place_id: p.birth_place_id, death_place_id: p.death_place_id,
-            branch: p.branch, color: p.color, bio: p.bio,
+            branch: p.branch, color: p.color, bio: p.bio, gender: p.gender,
         }),
         parents: [], residences: [], trips: [], events: [],
     }]));
@@ -4851,12 +4860,14 @@ function validateFamily(input) {
         if (p.color != null && (typeof p.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.color))) err(`${where}: color must look like #1a2b3c`);
         for (const f of ['last_name', 'nickname', 'bio']) if (text(p[f], 1) === undefined) err(`${where}: ${f} must be text`);
         if (p.death_place_id != null && p.died == null) err(`${where}: death_place_id without died`);
+        if (p.gender != null && !FAMILY_GENDERS.includes(p.gender)) err(`${where}: gender must be ${FAMILY_GENDERS.join(', ')} or left out`);
         people.push({
             id: p.id, first_name: first, last_name: text(p.last_name, 60), nickname: text(p.nickname, 60),
             born: p.born, died: p.died ?? null,
             birth_place_id: placeRef(p.birth_place_id, where, 'birth_place_id', false),
             death_place_id: placeRef(p.death_place_id, where, 'death_place_id', false),
             branch: p.branch ?? null, color: p.color ? p.color.toLowerCase() : null, bio: text(p.bio, 4000),
+            gender: p.gender ?? null,
         });
 
         // Dated items must fall within the life (by date ranges, so "1962"
@@ -4982,7 +4993,7 @@ async function familyImport(request, db, input, reason) {
     stmts.push(
         insert('places', ['id', 'name', 'region', 'country', 'lat', 'lng', 'sort'], d.places),
         insert('people', ['id', 'first_name', 'last_name', 'nickname', 'born', 'died', 'birth_place_id',
-            'death_place_id', 'branch', 'color', 'bio', 'sort'], d.people),
+            'death_place_id', 'branch', 'color', 'bio', 'gender', 'sort'], d.people),
         insert('parents', ['child_id', 'parent_id', 'sort'], d.parents),
         insert('residences', ['person_id', 'place_id', 'start_date', 'end_date', 'note', 'sort'], d.residences),
         insert('trips', ['person_id', 'place_id', 'start_date', 'end_date', 'title', 'note', 'sort'], d.trips),

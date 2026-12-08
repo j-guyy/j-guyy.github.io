@@ -262,6 +262,29 @@ test('"me" (whose point of view labels take) round-trips, clears, and must name 
     assert.ok(bad.json.problems.some(p => p.startsWith('me:')), JSON.stringify(bad.json));
 });
 
+test('gender: optional, round-trips, rejects other values, and is added to an older people table', async () => {
+    const { d1, call, ownerToken } = setup();
+    // The live database was created before the column existed.
+    d1.db.exec(`CREATE TABLE people (
+        id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, nickname TEXT,
+        born TEXT NOT NULL, died TEXT, birth_place_id TEXT, death_place_id TEXT,
+        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL)`);
+    const owner = await ownerToken();
+    const withGender = structuredClone(SAMPLE);
+    withGender.people[0].gender = 'female';
+    withGender.people[1].gender = 'male';
+    assert.equal((await call('POST', '/family/import', { token: owner, body: withGender })).status, 200);
+    const exp = (await call('GET', '/family/export', { token: owner })).json;
+    assert.deepEqual(exp.people.map(p => p.gender), ['female', 'male']);
+    assert.deepEqual(withoutUpdated(exp), withGender, 'an export with genders matches the import');
+
+    const bad = structuredClone(SAMPLE);
+    bad.people[0].gender = 'F';
+    const r = await call('POST', '/family/import', { token: owner, body: bad });
+    assert.equal(r.status, 400);
+    assert.ok(r.json.problems.some(p => p.includes('gender must be')), JSON.stringify(r.json));
+});
+
 test('import never touches access', async () => {
     const { call, ownerToken } = setup();
     const owner = await ownerToken();

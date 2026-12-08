@@ -337,9 +337,10 @@
     }
 
     // ── Relationship to "me" (the file's top-level "me"), from the parent links ─
-    // No one's sex is in the data, so the labels are neutral ("Grandparent",
-    // "Aunt or uncle"). Someone who shares a child with a relative but no
-    // ancestor (an aunt's husband) is "<relative>'s partner".
+    // A person's optional "gender" (female | male) picks "Grandma" / "Grandpa",
+    // "Aunt" / "Uncle"…; without it (or "nonbinary") the word is neutral
+    // ("Grandparent", "Aunt or uncle"). Someone who shares a child with a
+    // relative but no ancestor (an aunt's husband) is "<relative>'s partner".
     function ancestorsOf(p) {
         const depth = new Map([[p.id, 0]]);
         let frontier = [p];
@@ -359,7 +360,7 @@
             const d = theirs.get(id);
             if (d !== undefined && (!best || u + d < best.u + best.d)) best = { u, d };
         }
-        return best ? kinTerm(best.u, best.d) : '';
+        return best ? kinTerm(best.u, best.d, p.gender) : '';
     }
 
     function relationTo(me, p, byId) {
@@ -375,15 +376,17 @@
         return '';
     }
 
-    // u = generations up from me to the shared ancestor, d = down from it to them.
-    function kinTerm(u, d) {
+    // u = generations up from me to the shared ancestor, d = down from it to them;
+    // g = their gender ("female" | "male"; anything else keeps the neutral word).
+    function kinTerm(u, d, g) {
         const great = (n) => (n <= 0 ? '' : n === 1 ? 'great-' : n === 2 ? 'great-great-' : `${n}× great-`);
         const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-        if (d === 0) return cap(u === 1 ? 'parent' : `${great(u - 2)}grandparent`);
-        if (u === 0) return cap(d === 1 ? 'child' : `${great(d - 2)}grandchild`);
-        if (u === 1 && d === 1) return 'Sibling';
-        if (u === 1) return cap(d === 2 ? 'niece or nephew' : `${great(d - 3)}grandniece or grandnephew`);
-        if (d === 1) return cap(u === 2 ? 'aunt or uncle' : `${great(u - 3)}great-aunt or great-uncle`);
+        const w = (female, male, neutral) => (g === 'female' ? female : g === 'male' ? male : neutral);
+        if (d === 0) return cap(u === 1 ? w('mom', 'dad', 'parent') : `${great(u - 2)}${w('grandma', 'grandpa', 'grandparent')}`);
+        if (u === 0) return cap(d === 1 ? w('daughter', 'son', 'child') : `${great(d - 2)}${w('granddaughter', 'grandson', 'grandchild')}`);
+        if (u === 1 && d === 1) return w('Sister', 'Brother', 'Sibling');
+        if (u === 1) return cap(d === 2 ? w('niece', 'nephew', 'niece or nephew') : `${great(d - 3)}${w('grandniece', 'grandnephew', 'grandniece or grandnephew')}`);
+        if (d === 1) return cap(u === 2 ? w('aunt', 'uncle', 'aunt or uncle') : `${great(u - 3)}${w('great-aunt', 'great-uncle', 'great-aunt or great-uncle')}`);
         const ord = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
         const degree = Math.min(u, d) - 1, removed = Math.abs(u - d);
         const base = degree === 1 ? 'cousin' : `${ord[degree] || `${degree}th`} cousin`;
