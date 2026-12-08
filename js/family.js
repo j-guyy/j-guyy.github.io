@@ -20,6 +20,7 @@
     const INVITE_KEY = 'family_invite';          // sessionStorage: invite waiting for its Sign in tap
     const ADMIN_PW_KEY = 'strava_admin_pw';      // the site-wide owner login (js/strava.js, js/travel-api.js)
     const NAME_ZOOM = 6;                         // first names show from this zoom
+    const CENTER_LNG = -98;   // the map is one world centred on the US (Europe right, Asia left)
     const GLIDE_MS = 450;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -212,7 +213,10 @@
     let model = null;   // { places, people, steps, startYear }
 
     function buildModel(data) {
-        const places = new Map((data.places || []).map(p => [p.id, p]));
+        // One continuous world centred on the US: every place's longitude is moved
+        // into CENTER_LNG ± 180, so Europe sits to the right and Asia / the Pacific to
+        // the left, and nothing wraps round to the other side of the map.
+        const places = new Map((data.places || []).map(p => [p.id, { ...p, lng: toView(p.lng) }]));
         const people = (data.people || []).map(p => ({
             ...p,
             bornR: dateRange(p.born),
@@ -376,7 +380,7 @@
             map = L.map('fam-map', {
                 fullscreenControl: true,
                 fullscreenControlOptions: { position: 'topleft' },
-                worldCopyJump: true,
+                worldCopyJump: false, // pins live at view longitudes (CENTER_LNG ± 180), not -180..180
                 minZoom: 1,
             }).setView([39, -96], 4); // provisional, so pins have elements on the first render; fitToNow() replaces it
 
@@ -631,8 +635,17 @@
         l.anim = requestAnimationFrame(step);
     }
 
-    // Long legs as great-circle arcs, longitudes unwrapped so a leg over the
-    // antimeridian doesn't streak across the map.
+    // Longitude moved into the US-centred view (CENTER_LNG ± 180).
+    function toView(lng) {
+        let x = ((lng - CENTER_LNG) % 360 + 540) % 360 - 180;   // -180..180 around the centre
+        return x + CENTER_LNG;
+    }
+
+    // Each leg runs between the two pins as the map shows them. Long legs follow
+    // the great circle when it stays on this side of the view's edge (the US to
+    // Japan over the Pacific, to Europe over the Atlantic); a leg that would leave
+    // the view (Europe to Japan the short way, across the edge) bows across the
+    // map instead, so a trail never wraps round.
     function trailLatLngs(path) {
         const out = [];
         let prev = null;
@@ -640,34 +653,34 @@
             const pl = model.places.get(s.place);
             if (!pl) continue;
             const cur = [pl.lat, pl.lng];
-            if (prev) out.push(...arc(prev, cur).slice(1));
+            if (prev) out.push(...leg(prev, cur).slice(1));
             else out.push(cur);
             prev = cur;
         }
-        return splitAtAntimeridian(out);
+        return out;
     }
 
-    // A leg over the Pacific is cut where it crosses 180°, and each piece stays
-    // between -180 and 180, so the trail ends at the pin itself. (Unwrapping
-    // the longitudes instead drew it to a copy of the place a world away, off the map.)
-    function splitAtAntimeridian(pts) {
-        const parts = [];
-        let cur = [];
-        for (const p of pts) {
-            const prev = cur[cur.length - 1];
-            if (prev && Math.abs(p[1] - prev[1]) > 180) {
-                const east = prev[1] > 0;                       // crossing eastward off +180?
-                const p2 = p[1] + (east ? 360 : -360);           // p moved next to prev
-                const edge = east ? 180 : -180;
-                const lat = prev[0] + (p[0] - prev[0]) * ((edge - prev[1]) / (p2 - prev[1]));
-                cur.push([lat, edge]);
-                parts.push(cur);
-                cur = [[lat, -edge]];
-            }
-            cur.push(p);
+    function leg(a, b) {
+        const pts = arc(a, b);
+        if (pts.length <= 2) return [a, b];
+        // Unwrap the arc from a's view longitude; it must land on b's.
+        const out = [a];
+        for (let k = 1; k < pts.length; k++) {
+            let lng = pts[k][1];
+            const p = out[k - 1][1];
+            while (lng - p > 180) lng -= 360;
+            while (lng - p < -180) lng += 360;
+            out.push([pts[k][0], lng]);
         }
-        if (cur.length) parts.push(cur);
-        return parts;
+        if (Math.abs(out[out.length - 1][1] - b[1]) < 1e-6) { out[out.length - 1] = b; return out; }
+        // The great circle would cross the edge: bow a curve between the pins instead.
+        const n = pts.length - 1, lift = Math.min(25, Math.abs(b[1] - a[1]) / 8);
+        const bowed = [];
+        for (let k = 0; k <= n; k++) {
+            const f = k / n;
+            bowed.push([a[0] + (b[0] - a[0]) * f + lift * Math.sin(Math.PI * f), a[1] + (b[1] - a[1]) * f]);
+        }
+        return bowed;
     }
 
     function arc(a, b) {
