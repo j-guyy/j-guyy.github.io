@@ -300,3 +300,5 @@
     .fam-speed button { padding: 6px 9px; }
     .fam-caption { top: 8px; font-size: 12px; padding: 6px 10px; }
 }
+.fam-life-bio { margin: -4px 0 12px; max-width: 70ch; color: var(--text-dim); font-size: var(--text-sm); line-height: 1.5; }
+.fam-life-bio[hidden] { display: none; }

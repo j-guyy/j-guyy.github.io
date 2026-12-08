@@ -957,7 +957,11 @@
                 lifeEntries = model.stories.filter(s => s.p === p && s.kind !== 'home');
                 $('fam-life-title').innerHTML = `<span class="fam-swatch fam-${p.shape}" style="--c:${esc(p.color)}"></span> ${esc(p.fullName)}`
                     + `<span class="fam-dim">${p.relation ? ` · ${esc(p.relation)}` : ''} · ${esc(yearOf(p.born))}–${p.died ? esc(yearOf(p.died)) : ''}</span>`;
+                // The bio carries what has no date yet ("worked at the post office").
+                $('fam-life-bio').textContent = p.bio || '';
+                $('fam-life-bio').hidden = !p.bio;
             } else {
+                $('fam-life-bio').hidden = true;
                 const lo = (st.y - 1 - model.startYear) * 12, hi = (st.y + 2 - model.startYear) * 12 - 1;
                 lifeEntries = model.stories.filter(s => s.kind !== 'home' && s.from >= lo && s.from <= hi && !hidden.has(s.p.id));
                 $('fam-life-title').textContent = `Around ${st.y}`;
