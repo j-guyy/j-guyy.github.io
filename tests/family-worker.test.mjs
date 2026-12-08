@@ -246,6 +246,22 @@ test('import, export round trip, snapshots and restore', async () => {
     assert.equal(snaps2.json.snapshots[0].reason, 'before restore');
 });
 
+test('"me" (whose point of view labels take) round-trips, clears, and must name a person', async () => {
+    const { call, ownerToken } = setup();
+    const owner = await ownerToken();
+    const withMe = { ...structuredClone(SAMPLE), me: SAMPLE.people[1].id };
+    assert.equal((await call('POST', '/family/import', { token: owner, body: withMe })).status, 200);
+    assert.equal((await call('GET', '/family/export', { token: owner })).json.me, SAMPLE.people[1].id);
+    assert.equal((await call('GET', '/family/all', { token: owner })).json.me, SAMPLE.people[1].id);
+
+    assert.equal((await call('POST', '/family/import', { token: owner, body: SAMPLE })).status, 200);
+    assert.equal((await call('GET', '/family/export', { token: owner })).json.me, undefined, 'a file without me clears it');
+
+    const bad = await call('POST', '/family/import', { token: owner, body: { ...structuredClone(SAMPLE), me: 'nobody' } });
+    assert.equal(bad.status, 400);
+    assert.ok(bad.json.problems.some(p => p.startsWith('me:')), JSON.stringify(bad.json));
+});
+
 test('import never touches access', async () => {
     const { call, ownerToken } = setup();
     const owner = await ownerToken();

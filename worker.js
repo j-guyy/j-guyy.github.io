@@ -4736,8 +4736,9 @@ async function familyExport(db) {
         q('SELECT * FROM residences ORDER BY person_id, sort'),
         q('SELECT * FROM trips ORDER BY person_id, sort'),
         q('SELECT * FROM events ORDER BY person_id, sort'),
-        q("SELECT value FROM family_meta WHERE key = 'updated'"),
+        q("SELECT key, value FROM family_meta WHERE key IN ('updated', 'me')"),
     ]);
+    const metaOf = (k) => meta.results.find(r => r.key === k)?.value || null;
     const byPerson = new Map(people.results.map(p => [p.id, {
         ...familyCompact({
             id: p.id, first_name: p.first_name, last_name: p.last_name, nickname: p.nickname,
@@ -4759,7 +4760,8 @@ async function familyExport(db) {
     return {
         format: FAMILY_FORMAT,
         version: FAMILY_VERSION,
-        updated: meta.results[0]?.value || null,
+        updated: metaOf('updated'),
+        ...(metaOf('me') ? { me: metaOf('me') } : {}),
         places: places.results.map(p => familyCompact(p)),
         people: [...byPerson.values()],
     };
@@ -4930,9 +4932,15 @@ function validateFamily(input) {
     };
     for (const id of parentsOf.keys()) if (visit(id)) { err(`people: "${id}" is their own ancestor`); break; }
 
+    // "me": whose point of view the page's relationship labels take ("Grandpa", "Aunt").
+    if (input.me !== undefined && input.me !== null && (typeof input.me !== 'string' || !personIds.has(input.me))) {
+        err(`me: "${input.me}" is not in people`);
+    }
+
     if (errors.length) return { errors };
     return {
         data: {
+            me: input.me || null,
             places: places.map((p, i) => ({ ...p, sort: i })),
             people: people.map((p, i) => ({ ...p, sort: i })),
             parents, residences, trips, events,
@@ -4981,7 +4989,9 @@ async function familyImport(request, db, input, reason) {
         insert('events', ['person_id', 'date', 'type', 'title', 'story', 'place_id', 'sort'], d.events),
         db.prepare("INSERT INTO family_meta (key, value) VALUES ('updated', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
             .bind(new Date().toISOString()),
+        db.prepare("DELETE FROM family_meta WHERE key = 'me'"),
     );
+    if (d.me) stmts.push(db.prepare("INSERT INTO family_meta (key, value) VALUES ('me', ?)").bind(d.me));
     await db.batch(stmts);
     return familyJson(request, { ok: true, summary: familySummary(d) });
 }

@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous" />
     <link href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous" rel="stylesheet" />
     <link rel="stylesheet" href="/css/map-controls.css">
-    <link rel="stylesheet" href="/css/family.css?v=20261207d">
+    <link rel="stylesheet" href="/css/family.css?v=20261207g">
 </head>
 
 <body class="page family-page">
@@ -76,6 +76,15 @@
                 <div class="fam-count" id="fam-count"></div>
                 <div class="fam-selected-chip" id="fam-selected-chip" hidden><span class="fam-chip-dot"></span><span id="fam-selected-name"></span><button type="button" id="fam-selected-clear" aria-label="Stop highlighting this person">&times;</button></div>
             </div>
+            <div class="fam-controls">
+                <button type="button" class="fam-btn fam-play-btn" id="fam-play" aria-label="Play"><span class="fam-play-icon" aria-hidden="true">&#9654;</span> <span class="fam-play-label">Play</span></button>
+                <div class="fam-speed" role="group" aria-label="Playback speed">
+                    <button type="button" data-speed="1" aria-pressed="false">1 yr/s</button>
+                    <button type="button" data-speed="2" aria-pressed="true">2 yr/s</button>
+                    <button type="button" data-speed="5" aria-pressed="false">5 yr/s</button>
+                </div>
+                <label class="fam-follow" id="fam-follow-wrap" hidden><input type="checkbox" id="fam-follow"> Follow <span id="fam-follow-name"></span></label>
+            </div>
             <div class="fam-slider-wrap">
                 <div class="fam-ticks" id="fam-ticks" aria-hidden="true"></div>
                 <input type="range" id="fam-slider" min="0" max="0" step="1" value="0"
@@ -86,8 +95,20 @@
             <div class="fam-map-row">
                 <div class="fam-map-wrap">
                     <div id="fam-map" role="application" aria-label="Map of where family members were on the chosen date"></div>
+                    <div class="fam-caption" id="fam-caption" aria-live="polite" hidden></div>
+                    <!-- Phones: the person card as a sheet over the bottom of the map -->
+                    <div class="fam-sheet" id="fam-sheet" hidden>
+                        <button type="button" class="fam-sheet-close" id="fam-sheet-close" aria-label="Close">&times;</button>
+                        <div id="fam-sheet-body"></div>
+                    </div>
                 </div>
                 <aside class="fam-legend" id="fam-legend" aria-label="People"></aside>
+            </div>
+
+            <!-- Under the map: the picked person's life, or what the family was doing around the date -->
+            <div class="fam-life" id="fam-life" hidden>
+                <h3 id="fam-life-title"></h3>
+                <ol class="fam-life-list" id="fam-life-list"></ol>
             </div>
         </div>
 
@@ -132,7 +153,7 @@
     <script src="/js/map-fixes.js"></script>
     <script src="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js" integrity="sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F" crossorigin="anonymous"></script>
     <script src="/js/map-controls.js"></script>
-    <script src="/js/family.js?v=20261207f"></script>
+    <script src="/js/family.js?v=20261207g"></script>
     <script src="/js/navbar-component.js"></script>
 </body>
 

@@ -258,7 +258,136 @@
             p.parentsIn = (p.parents || []).map(id => byId.get(id)).filter(Boolean);
         }
         assignColours(people);
-        return { places, people, byId, steps, startYear, stepOf, updated: data.updated };
+        const me = byId.get(data.me) || null;
+        for (const p of people) p.relation = me ? relationTo(me, p, byId) : '';
+        const stories = buildStories(people, places, stepOf, steps.length - 1);
+        const storiesAt = new Map();     // step → the stories that start in that month (Play's captions)
+        for (const s of stories) {
+            if (!storiesAt.has(s.from)) storiesAt.set(s.from, []);
+            storiesAt.get(s.from).push(s);
+        }
+        return { places, people, byId, steps, startYear, stepOf, updated: data.updated, me, stories, storiesAt };
+    }
+
+    // ── Stories: every dated moment of every life, in one list ──────────────
+    // Feeds the life timeline, the "around this year" list, the card's
+    // "this year" lines and Play's captions. Each entry spans steps [from, to]:
+    // a home until the next one, a trip for its length, an event for a year.
+    const EVENT_TITLES = {
+        school: 'Started school', graduated: 'Graduated', military: 'Military service', married: 'Married',
+        job: 'New job', child_born: 'A child was born', retired: 'Retired', other: '',
+    };
+    const CAPTION_KINDS = new Set(['born', 'move', 'trip', 'event', 'died']);
+
+    function buildStories(people, places, stepOf, lastStep) {
+        const at = (id) => placeLabel(places.get(id));
+        const out = [];
+        for (const p of people) {
+            const end = p.deathStep ?? lastStep;
+            const first = p.first_name || p.fullName;
+            out.push({
+                p, kind: 'born', date: p.born, from: p.birthStep, to: Math.min(end, p.birthStep + 11), place: p.birth_place_id,
+                title: `Born${p.birth_place_id ? ` in ${at(p.birth_place_id)}` : ''}`,
+                line: `${first} is born${p.birth_place_id ? ` in ${at(p.birth_place_id)}` : ''}`,
+            });
+            const homes = p.res.filter(r => r.s).slice().sort((x, y) => (x.s.first < y.s.first ? -1 : x.s.first > y.s.first ? 1 : x.i - y.i));
+            homes.forEach((r, k) => {
+                const from = stepOf(r.s.first);
+                const next = homes[k + 1];
+                const to = r.end ? Math.min(end, stepOf(dateRange(r.end)?.last || r.s.last)) : next ? Math.max(from, stepOf(next.s.first) - 1) : end;
+                // A first home that is the birthplace isn't a move.
+                const isBirthHome = from <= p.birthStep && r.place_id === p.birth_place_id;
+                out.push({
+                    p, kind: isBirthHome ? 'home' : 'move', date: r.start, end: r.end, from: Math.max(from, p.birthStep), to, place: r.place_id,
+                    note: r.note, title: `${isBirthHome ? 'Lived in' : 'Moved to'} ${at(r.place_id)}`,
+                    line: `${first} moves to ${at(r.place_id)}`,
+                });
+            });
+            for (const t of p.trips) {
+                if (!t.s) continue;
+                // "A year in London" needs no ", in London, England" after it.
+                const named = t.title && places.get(t.place_id)?.name && t.title.includes(places.get(t.place_id).name);
+                const where = named ? '' : ` in ${at(t.place_id)}`;
+                out.push({
+                    p, kind: 'trip', date: t.start, end: t.end, from: stepOf(t.s.first), to: t.e ? stepOf(t.e.last) : stepOf(t.s.last), place: t.place_id,
+                    note: t.note, label: t.title || 'Away', title: `${t.title || 'Away'}${where}`,
+                    line: `${first}: ${t.title ? `${t.title.charAt(0).toLowerCase()}${t.title.slice(1)}` : 'away'}${where}`,
+                });
+            }
+            for (const e of p.events || []) {
+                const r = dateRange(e.date);
+                if (!r) continue;
+                const title = e.title || EVENT_TITLES[e.type] || 'Event';
+                out.push({
+                    p, kind: 'event', type: e.type, date: e.date, from: stepOf(r.first), to: Math.min(lastStep, stepOf(r.first) + 11), place: e.place_id,
+                    note: e.story, title: `${title}${e.place_id ? `, ${at(e.place_id)}` : ''}`,
+                    line: `${first}: ${title.charAt(0).toLowerCase()}${title.slice(1)}${e.place_id ? ` in ${at(e.place_id)}` : ''}`,
+                });
+            }
+            if (p.diedR) {
+                out.push({
+                    p, kind: 'died', date: p.died, from: p.deathStep, to: Math.min(lastStep, p.deathStep + 11), place: p.deathPlace,
+                    title: `Died${p.deathPlace ? ` in ${at(p.deathPlace)}` : ''}`,
+                    line: `${first} dies${p.deathPlace ? ` in ${at(p.deathPlace)}` : ''}`,
+                });
+            }
+        }
+        out.sort((a, b) => a.from - b.from || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+        return out;
+    }
+
+    // ── Relationship to "me" (the file's top-level "me"), from the parent links ─
+    // No one's sex is in the data, so the labels are neutral ("Grandparent",
+    // "Aunt or uncle"). Someone who shares a child with a relative but no
+    // ancestor (an aunt's husband) is "<relative>'s partner".
+    function ancestorsOf(p) {
+        const depth = new Map([[p.id, 0]]);
+        let frontier = [p];
+        for (let d = 1; frontier.length && d < 12; d++) {
+            const next = [];
+            for (const x of frontier) for (const par of x.parentsIn) if (!depth.has(par.id)) { depth.set(par.id, d); next.push(par); }
+            frontier = next;
+        }
+        return depth;
+    }
+
+    function bloodRelation(me, p) {
+        if (p === me) return 'You';
+        const mine = ancestorsOf(me), theirs = ancestorsOf(p);
+        let best = null;
+        for (const [id, u] of mine) {
+            const d = theirs.get(id);
+            if (d !== undefined && (!best || u + d < best.u + best.d)) best = { u, d };
+        }
+        return best ? kinTerm(best.u, best.d) : '';
+    }
+
+    function relationTo(me, p, byId) {
+        const blood = bloodRelation(me, p);
+        if (blood) return blood;
+        // Married in: shares a child with a blood relative.
+        for (const c of byId.values()) {
+            if (!c.parentsIn.includes(p)) continue;
+            const other = c.parentsIn.find(x => x !== p);
+            if (other === me) return 'Your partner';
+            if (other && bloodRelation(me, other)) return `${other.first_name || other.fullName}'s partner`;
+        }
+        return '';
+    }
+
+    // u = generations up from me to the shared ancestor, d = down from it to them.
+    function kinTerm(u, d) {
+        const great = (n) => (n <= 0 ? '' : n === 1 ? 'great-' : n === 2 ? 'great-great-' : `${n}× great-`);
+        const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+        if (d === 0) return cap(u === 1 ? 'parent' : `${great(u - 2)}grandparent`);
+        if (u === 0) return cap(d === 1 ? 'child' : `${great(d - 2)}grandchild`);
+        if (u === 1 && d === 1) return 'Sibling';
+        if (u === 1) return cap(d === 2 ? 'niece or nephew' : `${great(d - 3)}grandniece or grandnephew`);
+        if (d === 1) return cap(u === 2 ? 'aunt or uncle' : `${great(u - 3)}great-aunt or great-uncle`);
+        const ord = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
+        const degree = Math.min(u, d) - 1, removed = Math.abs(u - d);
+        const base = degree === 1 ? 'cousin' : `${ord[degree] || `${degree}th`} cousin`;
+        return cap(removed ? `${base}, ${removed === 1 ? 'once' : removed === 2 ? 'twice' : `${removed} times`} removed` : base);
     }
 
     // A trip covering the month wins (the later-starting one if two do);
@@ -351,6 +480,8 @@
         const start = fromHash ? model.stepOf(`${fromHash[1]}-${fromHash[2]}-01`) : model.steps.length - 1;
         setStep(start, { animate: false });
         fitToNow();
+        $('fam-life').hidden = !model.people.length;
+        renderLife(true);
         if (!model.people.length) {
             $('fam-count').textContent = session?.role === 'owner'
                 ? 'No family data yet. Import a file below.' : 'No family data yet.';
@@ -393,7 +524,12 @@
             map.on('click', () => selectPerson(null));
             $('fam-selected-clear').onclick = () => selectPerson(null);
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && selected) selectPerson(null); });
+            map.on('popupclose', (e) => { if (e.popup === cardPopup) cardFor = null; });
+            $('fam-sheet-close').onclick = () => closeCard();
+            wirePlayback();
         }
+        closeCard();
+        pause();
         for (const p of model.people) {
             const icon = L.divIcon({
                 className: 'fam-pin-icon',
@@ -403,8 +539,8 @@
                 iconAnchor: [14, 14],
             });
             const marker = L.marker([0, 0], { icon, keyboard: true, title: p.fullName, riseOnHover: true });
-            marker.bindPopup(() => popupHtml(p), { maxWidth: 260 });
-            marker.on('click', () => selectPerson(p.id, { fly: false, popup: false }));
+            // A click picks the person and opens their card (a popup, or the sheet on phones).
+            marker.on('click', () => selectPerson(p.id, { fly: false }));
             marker.on('mouseover', () => setHover(p.id));
             marker.on('mouseout', () => setHover(null));
             const trail = L.polyline([], { color: p.color, weight: 2.5, opacity: 0.75, interactive: false });
@@ -449,9 +585,10 @@
             years.appendChild(label);
         }
 
-        slider.oninput = () => setStep(+slider.value, { animate: true });
+        slider.oninput = () => { pause(); setStep(+slider.value, { animate: true }); };
         slider.onkeydown = (e) => {
             if (!e.shiftKey) return;
+            pause();
             const d = { ArrowRight: 12, ArrowUp: 12, ArrowLeft: -12, ArrowDown: -12 }[e.key];
             if (!d) return;
             e.preventDefault();
@@ -466,6 +603,9 @@
         const st = model.steps[i];
         $('fam-date').textContent = `${MONTHS[st.mo - 1]} ${st.y}`;
         render(animate);
+        refreshCard();
+        renderLife(false);
+        followSelected();
         clearTimeout(hashTimer);
         hashTimer = setTimeout(() => history.replaceState(null, '', `${location.pathname}${location.search}#${st.key}`), 250);
     }
@@ -575,7 +715,9 @@
         if (p) {
             $('fam-selected-name').textContent = p.fullName;
             chip.style.setProperty('--c', p.color);
+            $('fam-follow-name').textContent = p.first_name || p.fullName;
         }
+        $('fam-follow-wrap').hidden = !p;
     }
 
     function setHover(id) {
@@ -587,29 +729,37 @@
     // Picks a person (null lets go). From the legend it also switches them on,
     // moves the slider to their birth if they aren't born yet, brings their pin
     // into view and opens its popup.
-    function selectPerson(id, { fly = true, popup = true } = {}) {
-        if (!id || (id === selected && popup)) {
+    function selectPerson(id, { fly = true, card = true } = {}) {
+        // Picking the person whose card is open again lets go of them.
+        if (!id || (id === selected && card && cardFor === id)) {
             selected = null;
-            map.closePopup();
+            closeCard();
             applyEmphasis();
+            renderLife(true);
             return;
         }
-        const p = model.people.find(x => x.id === id);
+        const p = model.byId.get(id);
         if (!p) return;
+        const changed = selected !== id;
         selected = id;
         if (hidden.has(id)) { hidden.delete(id); buildLegend(); }
         if (current < p.birthStep) setStep(p.birthStep, { animate: true });
         else render(false);
+        if (changed) renderLife(true);
+        // Bring the legend row into view inside the legend only (never scroll the page).
+        const box = $('fam-legend'), row = box.querySelector(`[data-id="${CSS.escape(id)}"]`);
+        if (row && (row.offsetTop < box.scrollTop || row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight)) {
+            box.scrollTop = row.offsetTop - box.clientHeight / 2;
+        }
         const l = layers.get(id);
         const ll = l.ll || (map.hasLayer(l.marker) ? l.marker.getLatLng() : null);
-        $('fam-legend').querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
-        if (!ll) return;
+        if (!ll) { if (card) openCard(id); return; }
         const inView = map.getBounds().pad(-0.1).contains(ll);
         if (fly && !inView) {
             map.flyTo(ll, Math.max(map.getZoom(), 4), { duration: reducedMotion ? 0 : 0.8 });
-            if (popup) map.once('moveend', () => l.marker.openPopup());
-        } else if (popup) {
-            l.marker.openPopup();
+            if (card) map.once('moveend', () => openCard(id));
+        } else if (card) {
+            openCard(id);
         }
     }
 
@@ -712,28 +862,234 @@
         return pl ? [pl.name, pl.region].filter(Boolean).join(', ') : '';
     }
 
-    function popupHtml(p) {
+    // ── "Right now" card: who, where and what at the slider's date ───────────
+    // A popup on the pin, or a sheet over the bottom of the map on phones.
+    // It follows the slider while open.
+    const isPhone = () => matchMedia('(max-width: 640px)').matches;
+    const yearOf = (d) => String(d || '').slice(0, 4);
+
+    function cardHtml(p) {
         const st = model.steps[current];
+        const l = layers.get(p.id);
         const dead = p.deathStep !== null && current >= p.deathStep;
-        const lines = [`<strong>${esc(p.fullName)}</strong>${p.nickname ? ` <span class="fam-dim">(${esc(p.nickname)})</span>` : ''}`];
+        const pl = model.places.get(l?.place);
+        const head = `<div class="fam-card-head"><span class="fam-swatch fam-${p.shape}" style="--c:${esc(p.color)}"></span>`
+            + `<strong>${esc(p.fullName)}</strong>${p.nickname ? ` <span class="fam-dim">“${esc(p.nickname)}”</span>` : ''}</div>`;
+        const sub = [p.relation, dead ? `${yearOf(p.born)}–${yearOf(p.died)}` : `Age ${ageAt(p, st)}`].filter(Boolean).join(' · ');
+        const lines = [];
+        const mine = model.stories.filter(s => s.p === p);
         if (dead) {
-            lines.push(`Died ${esc(showDate(p.died))}${p.death_place_id ? ` in ${esc(placeLabel(model.places.get(p.death_place_id)))}` : ''}`);
-            return lines.join('<br>');
-        }
-        lines.push(`Age ${ageAt(p, st)}`);
-        const trip = p.trips.find(t => t.place_id === layers.get(p.id).place && t.s.first <= st.last && t.e.last >= st.first);
-        const pl = model.places.get(layers.get(p.id).place);
-        if (trip) {
-            lines.push(`In ${esc(placeLabel(pl))}${trip.title ? `: ${esc(trip.title)}` : ''}`);
-            if (trip.note) lines.push(`<span class="fam-dim">${esc(trip.note)}</span>`);
+            lines.push(`Died ${esc(showDate(p.died))}${p.deathPlace ? ` in <b>${esc(placeLabel(model.places.get(p.deathPlace)))}</b>` : ''}`);
         } else {
-            const since = [...p.path].reverse().find(s => s.i <= current);
-            const sinceText = !since ? '' : since.i === p.birthStep ? ' since birth' : ` since ${model.steps[since.i].y}`;
-            lines.push(`Living in ${esc(placeLabel(pl))}${sinceText}`);
-            const res = [...p.res].reverse().find(r => r.place_id === layers.get(p.id).place && r.s.first <= st.last);
-            if (res?.note) lines.push(`<span class="fam-dim">${esc(res.note)}</span>`);
+            const trip = mine.find(s => s.kind === 'trip' && s.from <= current && s.to >= current && s.place === l?.place);
+            if (trip) {
+                lines.push(`In <b>${esc(placeLabel(pl))}</b>: ${esc(trip.label)}`);
+                if (trip.note) lines.push(`<span class="fam-dim">${esc(trip.note)}</span>`);
+            } else {
+                const since = [...p.path].reverse().find(s => s.i <= current);
+                const sinceText = !since ? '' : since.i === p.birthStep ? ' since birth' : ` since ${model.steps[since.i].y}`;
+                lines.push(`Living in <b>${esc(placeLabel(pl))}</b>${sinceText}`);
+                const home = [...mine].reverse().find(s => (s.kind === 'move' || s.kind === 'home') && s.from <= current && s.place === l?.place);
+                if (home?.note) lines.push(`<span class="fam-dim">${esc(home.note)}</span>`);
+            }
         }
-        return lines.join('<br>');
+        // What they were doing: events within a year either side of the date.
+        const near = mine.filter(s => (s.kind === 'event' || s.kind === 'born') && Math.abs(s.from - current) <= 12);
+        const nearHtml = near.length ? `<ul class="fam-card-events">${near.map(s => `<li><span class="fam-dim">${esc(showDate(s.date))}</span> ${esc(s.title)}`
+            + `${s.note ? `<div class="fam-card-story">${esc(s.note)}</div>` : ''}</li>`).join('')}</ul>` : '';
+        return `<div class="fam-card" style="--c:${esc(p.color)}">${head}${sub ? `<div class="fam-card-sub">${esc(sub)}</div>` : ''}`
+            + `<p>${lines.join('<br>')}</p>${nearHtml}`
+            + `<button type="button" class="fam-link fam-card-life" data-fam-life>Life story ↓</button></div>`;
+    }
+
+    let cardFor = null;      // person id whose card is open
+    let cardPopup = null;    // the desktop popup (reused)
+
+    function openCard(id) {
+        cardFor = id;
+        refreshCard();
+    }
+
+    function closeCard() {
+        cardFor = null;
+        if (cardPopup && map?.hasLayer(cardPopup)) map.closePopup(cardPopup);
+        $('fam-sheet').hidden = true;
+    }
+
+    function refreshCard() {
+        if (!cardFor) return;
+        const p = model.byId.get(cardFor);
+        const l = layers.get(cardFor);
+        if (!p || !l || !map.hasLayer(l.marker)) { closeCard(); return; }
+        if (isPhone()) {
+            if (cardPopup && map.hasLayer(cardPopup)) { const keep = cardFor; map.closePopup(cardPopup); cardFor = keep; }
+            $('fam-sheet-body').innerHTML = cardHtml(p);
+            $('fam-sheet').hidden = false;
+            return;
+        }
+        $('fam-sheet').hidden = true;
+        if (!cardPopup) cardPopup = L.popup({ maxWidth: 300, minWidth: 220, offset: [0, -10], className: 'fam-card-popup' });
+        cardPopup.options.autoPan = !playing;    // never drag the map around while playing
+        cardPopup.setLatLng(l.ll || l.marker.getLatLng()).setContent(cardHtml(p));
+        if (!map.hasLayer(cardPopup)) cardPopup.openOn(map);
+    }
+
+    // ── Life timeline (under the map) ───────────────────────────────────────
+    // With someone picked: every home, trip and event of their life, the ones
+    // covering the date highlighted. Otherwise: what the family was doing in the
+    // years around the date. A click on an entry moves the slider (and the map) there.
+    let lifeKey = null;      // what the list shows: person id, or 'year:<y>'
+    let lifeEntries = [];
+
+    function renderLife(rebuild) {
+        if (!model?.people.length) return;
+        const st = model.steps[current];
+        const key = selected ? selected : `year:${st.y}`;
+        if (rebuild || key !== lifeKey) {
+            lifeKey = key;
+            const list = $('fam-life-list');
+            if (selected) {
+                const p = model.byId.get(selected);
+                // The birthplace as a first home only repeats "Born in"; leave it out.
+                lifeEntries = model.stories.filter(s => s.p === p && s.kind !== 'home');
+                $('fam-life-title').innerHTML = `<span class="fam-swatch fam-${p.shape}" style="--c:${esc(p.color)}"></span> ${esc(p.fullName)}`
+                    + `<span class="fam-dim">${p.relation ? ` · ${esc(p.relation)}` : ''} · ${esc(yearOf(p.born))}–${p.died ? esc(yearOf(p.died)) : ''}</span>`;
+            } else {
+                const lo = (st.y - 1 - model.startYear) * 12, hi = (st.y + 2 - model.startYear) * 12 - 1;
+                lifeEntries = model.stories.filter(s => s.kind !== 'home' && s.from >= lo && s.from <= hi && !hidden.has(s.p.id));
+                $('fam-life-title').textContent = `Around ${st.y}`;
+            }
+            list.innerHTML = lifeEntries.length ? lifeEntries.map((s, k) => `<li class="fam-life-item fam-kind-${s.kind}" data-k="${k}" style="--c:${esc(s.p.color)}">`
+                + `<button type="button"><span class="fam-life-date">${esc(showDate(s.date))}${s.end && s.kind !== 'event' ? `–${esc(showDate(s.end))}` : ''}</span>`
+                + `<span class="fam-life-text"><strong>${esc(selected ? s.title : s.line)}</strong>`
+                + `${s.note ? `<span class="fam-life-note">${esc(s.note)}</span>` : ''}</span></button></li>`).join('')
+                : `<li class="fam-life-empty fam-dim">Nothing recorded for these years.</li>`;
+        }
+        // Highlight what covers the date; dim what hasn't happened yet.
+        const list = $('fam-life-list');
+        let firstNow = null;
+        list.querySelectorAll('.fam-life-item').forEach(li => {
+            const s = lifeEntries[+li.dataset.k];
+            const now = s.from <= current && s.to >= current;
+            li.classList.toggle('is-now', now);
+            li.classList.toggle('is-future', s.from > current);
+            if (now && !firstNow) firstNow = li;
+        });
+        // Keep the highlighted entry in view inside the list (never scroll the page).
+        if (firstNow && (firstNow.offsetTop < list.scrollTop || firstNow.offsetTop + firstNow.offsetHeight > list.scrollTop + list.clientHeight)) {
+            list.scrollTop = firstNow.offsetTop - 8;
+        }
+    }
+
+    function onLifeClick(e) {
+        const li = e.target.closest('.fam-life-item');
+        if (!li) return;
+        const s = lifeEntries[+li.dataset.k];
+        if (!s) return;
+        pause();
+        setStep(Math.max(s.from, s.p.birthStep), { animate: true });
+        if (selected !== s.p.id) { selectPerson(s.p.id); return; }
+        const pl = model.places.get(s.place);
+        if (pl) {
+            const ll = L.latLng(pl.lat, pl.lng);
+            if (!map.getBounds().pad(-0.1).contains(ll)) map.flyTo(ll, Math.max(map.getZoom(), 4), { duration: reducedMotion ? 0 : 0.8 });
+        }
+        openCard(s.p.id);
+    }
+
+    // ── Play, captions, Follow ──────────────────────────────────────────────
+    // Plays from the current date at 1, 2 or 5 years a second. Each birth, move,
+    // trip, event or death holds the date for HOLD_MS with a caption over the map.
+    const HOLD_MS = 1800;
+    let playing = false, speed = 2, playRaf = 0, lastT = 0, acc = 0, holdUntil = 0, captionTimer = 0;
+
+    function wirePlayback() {
+        $('fam-play').onclick = () => (playing ? pause() : play());
+        document.querySelectorAll('.fam-speed button').forEach(b => {
+            b.onclick = () => {
+                speed = +b.dataset.speed;
+                document.querySelectorAll('.fam-speed button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            };
+        });
+        $('fam-follow').onchange = () => followSelected();
+        $('fam-life-list').onclick = onLifeClick;
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-fam-life]')) return;
+            $('fam-life').scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        });
+    }
+
+    function setPlayUi() {
+        const b = $('fam-play');
+        b.querySelector('.fam-play-icon').textContent = playing ? '❚❚' : '▶';
+        b.querySelector('.fam-play-label').textContent = playing ? 'Pause' : 'Play';
+        b.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+        b.classList.toggle('is-playing', playing);
+        // Don't read out every month while playing; the caption says what matters.
+        $('fam-date').setAttribute('aria-live', playing ? 'off' : 'polite');
+    }
+
+    function play() {
+        if (!model?.people.length) return;
+        if (current >= model.steps.length - 1) setStep(0, { animate: false });
+        playing = true;
+        acc = 0;
+        holdUntil = 0;
+        lastT = performance.now();
+        setPlayUi();
+        playRaf = requestAnimationFrame(tick);
+    }
+
+    function pause() {
+        if (!playing) return;
+        playing = false;
+        cancelAnimationFrame(playRaf);
+        setPlayUi();
+        clearTimeout(captionTimer);
+        captionTimer = setTimeout(hideCaption, 2500);
+    }
+
+    function tick(now) {
+        if (!playing) return;
+        const dt = Math.min(100, now - lastT);    // a background tab doesn't leap ahead on return
+        lastT = now;
+        if (now >= holdUntil) {
+            acc += (dt * speed * 12) / 1000;
+            while (acc >= 1) {
+                acc -= 1;
+                if (current >= model.steps.length - 1) { pause(); return; }
+                setStep(current + 1, { animate: true });
+                const caps = (model.storiesAt.get(current) || []).filter(s => CAPTION_KINDS.has(s.kind) && !hidden.has(s.p.id));
+                if (caps.length) {
+                    showCaption(caps);
+                    holdUntil = now + HOLD_MS;
+                    acc = 0;
+                    break;
+                }
+            }
+        }
+        playRaf = requestAnimationFrame(tick);
+    }
+
+    function showCaption(caps) {
+        const st = model.steps[current];
+        const more = caps.length > 3 ? ` · and ${caps.length - 3} more` : '';
+        const el = $('fam-caption');
+        el.innerHTML = `<span class="fam-caption-date">${esc(MONTHS[st.mo - 1])} ${st.y}</span> `
+            + caps.slice(0, 3).map(s => `<span class="fam-caption-item" style="--c:${esc(s.p.color)}">${esc(s.line)}</span>`).join('') + esc(more);
+        el.hidden = false;
+        clearTimeout(captionTimer);
+        captionTimer = setTimeout(hideCaption, HOLD_MS + 2500);
+    }
+
+    function hideCaption() { $('fam-caption').hidden = true; }
+
+    // Follow keeps the picked person's pin in view as the date moves.
+    function followSelected() {
+        if (!selected || !$('fam-follow').checked) return;
+        const l = layers.get(selected);
+        if (!l?.ll || !map.hasLayer(l.marker)) return;
+        map.panInside(l.ll, { padding: [70, 70], animate: !reducedMotion });
     }
 
     // ── Legend ──────────────────────────────────────────────────────────────
@@ -768,7 +1124,7 @@
             all.onclick = () => {
                 const anyOn = list.some(p => !hidden.has(p.id));
                 list.forEach(p => (anyOn ? hidden.add(p.id) : hidden.delete(p.id)));
-                if (selected && hidden.has(selected)) { selected = null; map.closePopup(); }
+                if (selected && hidden.has(selected)) { selected = null; closeCard(); }
                 buildLegend();
                 render(false);
             };
@@ -790,7 +1146,7 @@
                 cb.onchange = () => {
                     cb.checked ? hidden.delete(p.id) : hidden.add(p.id);
                     row.classList.toggle('is-off', !cb.checked);
-                    if (!cb.checked && selected === p.id) { selected = null; map.closePopup(); }
+                    if (!cb.checked && selected === p.id) { selected = null; closeCard(); }
                     render(false);
                 };
                 const btn = document.createElement('button');
