@@ -4653,8 +4653,13 @@ async function loadPolylines() {
 // within a fingertip of a line (ROUTE_TAP_PX on touch screens) and, when
 // several routes are that close, opens the one nearest the finger rather than
 // whichever was drawn last. Fills (polygons sharing the canvas, e.g. the
-// ecoregion map) only win when no route is in reach. Hover keeps Leaflet's
-// own hit test with the same tolerance.
+// ecoregion map) only win when no route is in reach, and a fill whose inside
+// holds the point beats one that only counts it through the tap tolerance on
+// its edge: a narrow patch sitting in another's hole (the 26i sliver through
+// Elizabeth, CO, inside 26j) would otherwise lose every tap to the
+// surrounding polygon drawn after it, or win only when the tap landed more
+// than the tolerance from both edges. Hover keeps Leaflet's own hit test with
+// the same tolerance.
 const ROUTE_TAP_PX = 14;   // touch: about half a fingertip each side of the line
 const ROUTE_CLICK_PX = 4;  // mouse
 const RouteCanvas = L.Canvas.extend({
@@ -4664,16 +4669,20 @@ const RouteCanvas = L.Canvas.extend({
         const map = this._map;
         const point = map.mouseEventToLayerPoint(e);
         const isClick = e.type === 'click' || e.type === 'preclick';
-        let nearest = null, nearestD = Infinity, topFill = null;
+        let nearest = null, nearestD = Infinity, topFill = null, insideFill = null;
         for (let order = this._drawFirst; order; order = order.next) {
             const layer = order.layer;
             if (!layer.options.interactive || !layer._containsPoint(point)) continue;
             if (isClick && map._draggableMoved(layer)) continue;
-            if (layer instanceof L.Polygon || !layer._parts) { topFill = layer; continue; }
+            if (layer instanceof L.Polygon || !layer._parts) {
+                topFill = layer;
+                if (layer instanceof L.Polygon && pointInsideParts(point, layer._parts)) insideFill = layer;
+                continue;
+            }
             const d = distanceToParts(point, layer._parts);
             if (d <= nearestD) { nearest = layer; nearestD = d; }  // ties: drawn last wins
         }
-        const hit = nearest || topFill;
+        const hit = nearest || insideFill || topFill;
         // Let the map's own click handlers know a route took this click (the
         // map fires 'click' after the route does), e.g. Tile Hunter's tile popup.
         if (nearest && isClick) e._routeHit = true;
@@ -4692,6 +4701,19 @@ function distanceToParts(p, parts) {
         }
     }
     return best;
+}
+
+// Even-odd ray cast over a polygon's projected parts (holes included), with no
+// tolerance — Leaflet's Polygon._containsPoint also counts its stroke.
+function pointInsideParts(p, parts) {
+    let inside = false;
+    for (const part of parts) {
+        for (let j = 0, k = part.length - 1; j < part.length; k = j++) {
+            const a = part[j], b = part[k];
+            if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+        }
+    }
+    return inside;
 }
 
 function routeRenderer(options) { return new RouteCanvas(options); }
