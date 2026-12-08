@@ -376,3 +376,11 @@
 
 .app-page .goal-empty { text-align: center; }
 .app-page .goal-empty p { color: var(--app-text-dim); }
+
+.app-page .goal-card-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--app-text-dim);
+}
