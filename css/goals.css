@@ -293,64 +293,87 @@
 }
 
 /* Editor */
-.app-page .goal-edit-row {
-    display: grid;
-    grid-template-columns: 5.4em repeat(3, minmax(0, 1fr));
-    gap: 6px;
+.app-page .goal-editor { padding: 16px 14px 14px; }
+
+.app-page .goal-editor-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--app-text); }
+.app-page .goal-editor-head p { margin: 4px 0 14px; font-size: 0.8rem; line-height: 1.4; color: var(--app-text-dim); }
+
+.app-page .goal-edit-block {
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
+    background: var(--app-surface-2);
+    min-width: 0;
+}
+
+.app-page .goal-edit-title {
+    display: flex;
     align-items: center;
-    margin-bottom: 8px;
+    gap: 10px;
+    float: left;            /* keeps the legend inside the box, not on its border */
+    width: 100%;
+    padding: 0;
+    margin-bottom: 10px;
+}
+.app-page .goal-edit-title + * { clear: both; }
+.app-page .goal-edit-title .goal-card-icon { width: 30px; height: 30px; font-size: 1rem; flex: none; }
+.app-page .goal-edit-title strong { display: block; font-size: 0.95rem; color: var(--app-text); }
+.app-page .goal-edit-title small { display: block; font-size: 0.72rem; color: var(--app-text-dim); line-height: 1.3; }
+
+.app-page .goal-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
 }
 
-.app-page .goal-edit-head span {
-    font-size: 0.75rem;
+.app-page .goal-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app-page .goal-field-label {
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--app-text-dim);
-    text-align: center;
 }
-
-.app-page .goal-edit-sport { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-.app-page .goal-field {
-    position: relative;
-    display: block;
-}
+.app-page .goal-field-box { position: relative; display: block; }
 
 .app-page .goal-field input {
     width: 100%;
     box-sizing: border-box;
-    padding: 9px 22px 9px 8px;
+    padding: 10px 26px 10px 10px;
     border-radius: 10px;
     border: 1px solid var(--app-border);
-    background: var(--app-surface-2);
+    background: var(--app-bg);
     color: var(--app-text);
     font: inherit;
     font-size: 16px; /* no zoom-on-focus on iPhone */
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     -moz-appearance: textfield;
 }
-
+.app-page .goal-field input::placeholder { color: var(--app-text-dim); font-weight: 400; }
 .app-page .goal-field input::-webkit-outer-spin-button,
 .app-page .goal-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.app-page .goal-field input:focus { outline: none; border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--app-accent-soft); }
 
-.app-page .goal-field input:focus { outline: none; border-color: var(--app-accent-border); }
-
-.app-page .goal-field span {
+.app-page .goal-field-unit {
     position: absolute;
-    right: 7px;
+    right: 9px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--app-text-dim);
     pointer-events: none;
 }
 
-.app-page .goal-edit-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
-}
+.app-page .goal-suggest { width: 100%; margin-top: 4px; }
 
-.app-page .goal-edit-spacer { flex: 1; }
-.app-page .goal-edit-actions .goal-btn[data-goal-action="suggest"] { flex-basis: 100%; }
+.app-page .goal-edit-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    margin-top: 8px;
+}
 
 .app-page .goal-btn {
     padding: 10px 16px;
@@ -376,3 +399,11 @@
 
 .app-page .goal-empty { text-align: center; }
 .app-page .goal-empty p { color: var(--app-text-dim); }
+
+.app-page .goal-card-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--app-text-dim);
+}

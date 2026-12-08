@@ -25,13 +25,21 @@ const GOAL_BASE_WEEKS = 12;   // weeks the suggested targets are averaged over
 const GOAL_HISTORY_WEEKS = 12;
 
 const GOAL_SPORTS = [
-    { key: 'run', label: 'Run', icon: '🏃', types: ['Run', 'TrailRun', 'VirtualRun'], metrics: ['time', 'dist', 'vert'] },
+    { key: 'run', label: 'Run', icon: '🏃', types: ['Run', 'TrailRun', 'VirtualRun'], metrics: ['time', 'dist'] },
     { key: 'ride', label: 'Ride', icon: '🚴', types: ['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide', 'Handcycle', 'Velomobile'], metrics: ['time', 'dist', 'vert'] },
-    { key: 'hike', label: 'Hike', icon: '🥾', types: ['Hike', 'Snowshoe'], metrics: ['time', 'dist', 'vert'] },
-    { key: 'strength', label: 'Strength', icon: '🏋️', types: ['WeightTraining', 'Workout', 'Crossfit'], metrics: ['time'] },
+    { key: 'hike', label: 'Hike', icon: '🥾', types: ['Hike', 'Snowshoe'], metrics: ['time', 'dist'] },
+    // One climbing goal for everything on foot or skis: run and hike vert
+    // count here rather than on their own cards, with Nordic and backcountry
+    // ski climbing.
+    { key: 'climb', label: 'Foot & Ski Vert', icon: '⛰️', note: 'Run, trail run, hike, snowshoe, Nordic and backcountry ski',
+      types: ['Run', 'TrailRun', 'VirtualRun', 'Hike', 'Snowshoe', 'NordicSki', 'BackcountrySki'], metrics: ['vert'] },
+    { key: 'strength', label: 'Strength', icon: '🏋️', note: 'Weight Training and Workout time on Strava', types: ['WeightTraining', 'Workout', 'Crossfit'], metrics: ['time'] },
 ];
+// Sport type → every goal it counts toward (a run counts for Run and for
+// Foot & Ski Vert).
 const GOAL_TYPE_SPORT = {};
-for (const s of GOAL_SPORTS) for (const t of s.types) GOAL_TYPE_SPORT[t] = s.key;
+for (const s of GOAL_SPORTS) for (const t of s.types) (GOAL_TYPE_SPORT[t] ||= []).push(s.key);
+const GOAL_TYPE_ICONS = { NordicSki: '⛷️', BackcountrySki: '⛷️' };
 
 // Each metric: its unit, how to read it off an activity, the step suggested
 // targets are rounded to, and how to show a value.
@@ -112,14 +120,16 @@ function goalActivities() {
 function goalWeeklyTotals() {
     const weeks = new Map();
     for (const a of goalActivities()) {
-        const sport = GOAL_TYPE_SPORT[a.t];
-        if (!sport || !a.d) continue;
+        const sports = GOAL_TYPE_SPORT[a.t];
+        if (!sports || !a.d) continue;
         const wk = goalWeekOf(a.d);
         if (!weeks.has(wk)) weeks.set(wk, {});
         const w = weeks.get(wk);
-        const t = w[sport] || (w[sport] = { time: 0, dist: 0, vert: 0, acts: [] });
-        for (const [k, m] of Object.entries(GOAL_METRICS)) t[k] += m.of(a);
-        t.acts.push(a);
+        for (const sport of sports) {
+            const t = w[sport] || (w[sport] = { time: 0, dist: 0, vert: 0, acts: [] });
+            for (const [k, m] of Object.entries(GOAL_METRICS)) t[k] += m.of(a);
+            t.acts.push(a);
+        }
     }
     return weeks;
 }
@@ -201,6 +211,19 @@ function goalStreaks(weeks, targets) {
 
 // ── Load / save ──────────────────────────────────────────────────────────────
 
+// Targets saved before vert moved to Foot & Ski Vert (run.vert / hike.vert)
+// become one climb target, their sum.
+function goalMigrate(t) {
+    if (!t || t.climb) return t;
+    const out = { ...t, climb: {} };
+    const sum = (t.run?.vert || 0) + (t.hike?.vert || 0);
+    if (sum > 0) out.climb.vert = sum;
+    for (const k of ['run', 'hike']) {
+        if (out[k]) { out[k] = { ...out[k] }; delete out[k].vert; }
+    }
+    return out;
+}
+
 function goalHasTargets(t) {
     return Boolean(t) && GOAL_SPORTS.some(s => Object.values(t[s.key] || {}).some(v => v > 0));
 }
@@ -220,6 +243,8 @@ async function loadGoals() {
         if (res.ok) remote = await res.json();
     } catch { /* offline — the local copy stands in */ }
     const local = goalReadLocal();
+    if (remote?.goals) remote.goals = goalMigrate(remote.goals);
+    if (local?.goals) local.goals = goalMigrate(local.goals);
     if (goalHasTargets(remote?.goals) && (!local?.savedAt || (remote.savedAt || 0) >= local.savedAt)) {
         goalState.targets = remote.goals;
         goalState.source = 'saved';
@@ -274,7 +299,8 @@ function goalBar(pct, hit) {
 }
 
 function goalActRow(a) {
-    const sport = GOAL_SPORTS.find(s => s.key === GOAL_TYPE_SPORT[a.t]);
+    const sport = GOAL_SPORTS.find(s => s.key === GOAL_TYPE_SPORT[a.t]?.[0]);
+    const icon = GOAL_TYPE_ICONS[a.t] || sport?.icon;
     const bits = [];
     if (a.di > 0) bits.push(GOAL_METRICS.dist.fmt(GOAL_METRICS.dist.of(a)));
     if (a.m > 0) bits.push(goalHours(a.m / 3600));
@@ -282,7 +308,7 @@ function goalActRow(a) {
     const day = goalParseDate(a.d).toLocaleDateString(undefined, { weekday: 'short' });
     return `<li><a href="https://www.strava.com/activities/${encodeURIComponent(a.i)}" target="_blank" rel="noopener">
         <span class="goal-act-day">${day}</span>
-        <span class="goal-act-name">${sport ? sport.icon + ' ' : ''}${goalEsc(a.n || typeLabel(a.t))}</span>
+        <span class="goal-act-name">${icon ? icon + ' ' : ''}${goalEsc(a.n || typeLabel(a.t))}</span>
         <span class="goal-act-stats">${bits.join(' · ')}</span></a></li>`;
 }
 
@@ -326,7 +352,7 @@ function goalWeekView(weeks, targets) {
         return `<section class="goal-card${r.hit ? ' hit' : ''}">
             <header class="goal-card-head">
                 <span class="goal-card-icon">${s.icon}</span>
-                <h2>${s.label}</h2>
+                <h2>${s.label}${s.note ? `<small class="goal-card-note">${s.note}</small>` : ''}</h2>
                 <span class="goal-card-meta">${r.hit ? '<span class="goal-badge">Hit</span>' : `${Math.round(r.pct * 100)}%`}</span>
             </header>
             ${rows}
@@ -334,7 +360,7 @@ function goalWeekView(weeks, targets) {
         </section>`;
     }).join('');
 
-    const acts = GOAL_SPORTS.flatMap(s => totals[s.key]?.acts || [])
+    const acts = [...new Set(GOAL_SPORTS.flatMap(s => totals[s.key]?.acts || []))]
         .sort((a, b) => (a.d === b.d ? (a.s || 0) - (b.s || 0) : a.d < b.d ? -1 : 1));
     const list = acts.length
         ? `<details class="goal-acts"><summary>Activities counted (${acts.length})</summary><ul>${acts.map(goalActRow).join('')}</ul></details>`
@@ -378,26 +404,33 @@ function goalHistory(weeks, targets, streaks) {
     </section>`;
 }
 
+// One block per goal: icon + name (+ what counts), then a labelled box for
+// each of its metrics, side by side.
 function goalEditor(targets) {
     const field = (s, k) => {
         const v = targets?.[s.key]?.[k];
-        return `<label class="goal-field"><input type="number" inputmode="decimal" min="0" step="any"
-            name="${s.key}.${k}" value="${v > 0 ? v : ''}" placeholder="–"><span>${GOAL_METRICS[k].unit}</span></label>`;
+        const m = GOAL_METRICS[k];
+        return `<label class="goal-field">
+            <span class="goal-field-label">${m.label}</span>
+            <span class="goal-field-box"><input type="number" inputmode="decimal" min="0" step="any"
+                name="${s.key}.${k}" value="${v > 0 ? v : ''}" placeholder="—"><span class="goal-field-unit">${m.unit}</span></span>
+        </label>`;
     };
-    const rows = GOAL_SPORTS.map(s => `<div class="goal-edit-row">
-        <span class="goal-edit-sport">${s.icon} ${s.label}</span>
-        ${['time', 'dist', 'vert'].map(k => (s.metrics.includes(k) ? field(s, k) : '<span class="goal-field-none"></span>')).join('')}
-    </div>`).join('');
+    const blocks = GOAL_SPORTS.map(s => `<fieldset class="goal-edit-block">
+        <legend class="goal-edit-title"><span class="goal-card-icon">${s.icon}</span>
+            <span><strong>${s.label}</strong>${s.note ? `<small>${s.note}</small>` : ''}</span></legend>
+        <div class="goal-edit-fields" style="--n:${s.metrics.length}">${s.metrics.map(k => field(s, k)).join('')}</div>
+    </fieldset>`).join('');
     return `<form class="goal-card goal-editor" id="goal-editor">
-        <header class="goal-card-head"><h2>Weekly targets</h2></header>
-        <div class="goal-edit-row goal-edit-head"><span></span><span>Time</span><span>Distance</span><span>Vert</span></div>
-        ${rows}
-        <p class="goal-note">Leave a box empty for no target. A week is hit when every target is met. Strength counts Weight Training and Workout time logged on Strava.</p>
+        <header class="goal-editor-head">
+            <h2>Weekly targets</h2>
+            <p>Leave a box empty for no target. A week counts as hit when every target is met.</p>
+        </header>
+        ${blocks}
+        <button type="button" class="goal-btn ghost goal-suggest" data-goal-action="suggest">↺ Fill from my last ${GOAL_BASE_WEEKS} weeks</button>
         <div class="goal-edit-actions">
-            <button type="button" class="goal-btn ghost" data-goal-action="suggest">Use my last ${GOAL_BASE_WEEKS} weeks</button>
-            <span class="goal-edit-spacer"></span>
             <button type="button" class="goal-btn ghost" data-goal-action="cancel">Cancel</button>
-            <button type="submit" class="goal-btn">Save</button>
+            <button type="submit" class="goal-btn">Save targets</button>
         </div>
     </form>`;
 }

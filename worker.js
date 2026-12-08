@@ -768,7 +768,7 @@ function cleanTileStats(stats, tileCount) {
 // savedAt }. Sports and metrics are fixed lists (GOAL_SPORTS / GOAL_METRICS in
 // js/goals.js); a target of 0 or missing means no target.
 const GOALS_KEY = 'strava_goals';
-const GOAL_SPORTS = { run: ['time', 'dist', 'vert'], ride: ['time', 'dist', 'vert'], hike: ['time', 'dist', 'vert'], strength: ['time'] };
+const GOAL_SPORTS = { run: ['time', 'dist'], ride: ['time', 'dist', 'vert'], hike: ['time', 'dist'], climb: ['vert'], strength: ['time'] };   // climb = Foot & Ski Vert
 const GOAL_METRICS = { time: 100, dist: 2000, vert: 200000 };   // metric → largest weekly target
 
 async function handleGoalsSave(request, env) {
