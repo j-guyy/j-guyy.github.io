@@ -1,0 +1,521 @@
+// Weekly Goals — the app's #goals screen and its Home card (/app/ only).
+//
+// Weekly targets for time, distance and climbing per sport (run, ride, hike,
+// strength), checked against the activities strava.js already loaded: the GPS
+// ones (`currentSlim`) plus the ones without GPS that the worker keeps beside
+// them (`currentIndoor`: treadmill runs, trainer rides, weight training). Weeks
+// run Monday to Sunday on each activity's local date, as Strava's own weekly
+// totals do.
+//
+// Only the targets are stored (worker KV `strava_goals` via /goals/all and
+// /goals/save, the owner's login; a copy in localStorage `app_weekly_goals`
+// for offline and logged-out use). Until targets are saved the screen suggests
+// some from the last GOAL_BASE_WEEKS full weeks. A week is hit when every
+// target set for it is met; the streak counts hit weeks back from last week,
+// plus this week once it is hit. Past weeks are judged against today's
+// targets, since only the latest set is kept.
+//
+// Strength is time only for now (Strava's Weight Training / Workout
+// activities). Lifting detail (sets, reps, volume) lives in FitNotes; a
+// FitNotes CSV import can later add set-based targets as more GOAL_METRICS on
+// the strength row.
+
+const GOALS_STORE_KEY = 'app_weekly_goals';
+const GOAL_BASE_WEEKS = 12;   // weeks the suggested targets are averaged over
+const GOAL_HISTORY_WEEKS = 12;
+
+const GOAL_SPORTS = [
+    { key: 'run', label: 'Run', icon: '🏃', types: ['Run', 'TrailRun', 'VirtualRun'], metrics: ['time', 'dist', 'vert'] },
+    { key: 'ride', label: 'Ride', icon: '🚴', types: ['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide', 'Handcycle', 'Velomobile'], metrics: ['time', 'dist', 'vert'] },
+    { key: 'hike', label: 'Hike', icon: '🥾', types: ['Hike', 'Snowshoe'], metrics: ['time', 'dist', 'vert'] },
+    { key: 'strength', label: 'Strength', icon: '🏋️', types: ['WeightTraining', 'Workout', 'Crossfit'], metrics: ['time'] },
+];
+const GOAL_TYPE_SPORT = {};
+for (const s of GOAL_SPORTS) for (const t of s.types) GOAL_TYPE_SPORT[t] = s.key;
+
+// Each metric: its unit, how to read it off an activity, the step suggested
+// targets are rounded to, and how to show a value.
+const GOAL_METRICS = {
+    time: { label: 'Time', unit: 'h', of: a => (a.m || 0) / 3600, step: 0.5, fmt: v => goalHours(v) },
+    dist: { label: 'Distance', unit: 'mi', of: a => (a.di || 0) / 1609.344, step: 5, fmt: v => `${goalNum(v, v < 10 ? 1 : 0)} mi` },
+    vert: { label: 'Vert', unit: 'ft', of: a => (a.e || 0) * 3.28084, step: 500, fmt: v => `${goalNum(v, 0)} ft` },
+};
+
+const goalState = {
+    targets: null,      // { run: { time, dist, vert }, … } — what the screen checks against
+    source: 'none',     // 'saved' (worker), 'local' (this device only), 'suggested'
+    week: null,         // Monday (YYYY-MM-DD) of the week shown; null = this week
+    editing: false,
+    loaded: false,
+    saving: false,
+    message: '',
+};
+
+function goalNum(v, digits) {
+    return Number(v).toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function goalHours(h) {
+    const mins = Math.round(h * 60);
+    if (mins < 60) return `${mins} min`;
+    const hh = Math.floor(mins / 60), mm = mins % 60;
+    return mm ? `${hh}h ${String(mm).padStart(2, '0')}m` : `${hh}h`;
+}
+
+function goalEsc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ── Weeks ────────────────────────────────────────────────────────────────────
+
+function goalIsoDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function goalParseDate(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+// Monday of the week holding a local date string.
+function goalWeekOf(dateStr) {
+    const d = goalParseDate(dateStr);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return goalIsoDate(d);
+}
+
+function goalAddDays(dateStr, n) {
+    const d = goalParseDate(dateStr);
+    d.setDate(d.getDate() + n);
+    return goalIsoDate(d);
+}
+
+function goalThisWeek() { return goalWeekOf(goalIsoDate(new Date())); }
+
+function goalWeekLabel(monday) {
+    const a = goalParseDate(monday), b = goalParseDate(goalAddDays(monday, 6));
+    const mo = d => d.toLocaleDateString(undefined, { month: 'short' });
+    return a.getMonth() === b.getMonth()
+        ? `${mo(a)} ${a.getDate()}–${b.getDate()}`
+        : `${mo(a)} ${a.getDate()} – ${mo(b)} ${b.getDate()}`;
+}
+
+// ── Totals ───────────────────────────────────────────────────────────────────
+
+function goalActivities() {
+    const slim = typeof currentSlim !== 'undefined' ? currentSlim : [];
+    const indoor = typeof currentIndoor !== 'undefined' ? currentIndoor : [];
+    return slim.concat(indoor);
+}
+
+// week Monday → { sport → { time, dist, vert, acts: [] } }
+function goalWeeklyTotals() {
+    const weeks = new Map();
+    for (const a of goalActivities()) {
+        const sport = GOAL_TYPE_SPORT[a.t];
+        if (!sport || !a.d) continue;
+        const wk = goalWeekOf(a.d);
+        if (!weeks.has(wk)) weeks.set(wk, {});
+        const w = weeks.get(wk);
+        const t = w[sport] || (w[sport] = { time: 0, dist: 0, vert: 0, acts: [] });
+        for (const [k, m] of Object.entries(GOAL_METRICS)) t[k] += m.of(a);
+        t.acts.push(a);
+    }
+    return weeks;
+}
+
+// Targets from the average of the last GOAL_BASE_WEEKS full weeks, rounded
+// down to each metric's step; a sport done in under a third of those weeks gets
+// no target (a one-off swim shouldn't become a weekly goal).
+function goalSuggest(weeks) {
+    const thisWeek = goalThisWeek();
+    const out = {};
+    for (const s of GOAL_SPORTS) {
+        const sums = { time: 0, dist: 0, vert: 0 };
+        let active = 0;
+        for (let i = 1; i <= GOAL_BASE_WEEKS; i++) {
+            const t = weeks.get(goalAddDays(thisWeek, -7 * i))?.[s.key];
+            if (!t) continue;
+            active++;
+            for (const k of s.metrics) sums[k] += t[k];
+        }
+        const g = {};
+        if (active >= GOAL_BASE_WEEKS / 3) {
+            for (const k of s.metrics) {
+                const step = GOAL_METRICS[k].step;
+                const v = Math.floor(sums[k] / GOAL_BASE_WEEKS / step) * step;
+                if (v > 0) g[k] = v;
+            }
+        }
+        out[s.key] = g;
+    }
+    return out;
+}
+
+// Each target set for a sport, with the week's progress towards it.
+function goalRows(sport, totals, targets) {
+    const g = targets?.[sport.key] || {};
+    return sport.metrics.filter(k => g[k] > 0).map(k => {
+        const done = totals?.[k] || 0;
+        return { key: k, target: g[k], done, pct: Math.min(1, done / g[k]) };
+    });
+}
+
+// A week's outcome: per sport { rows, hit, pct } and overall { hit, met, total }.
+function goalWeekResult(totalsForWeek, targets) {
+    const sports = {};
+    let met = 0, total = 0;
+    for (const s of GOAL_SPORTS) {
+        const rows = goalRows(s, totalsForWeek?.[s.key], targets);
+        if (!rows.length) continue;
+        const hitRows = rows.filter(r => r.done >= r.target).length;
+        met += hitRows;
+        total += rows.length;
+        sports[s.key] = {
+            rows,
+            hit: hitRows === rows.length,
+            pct: rows.reduce((n, r) => n + r.pct, 0) / rows.length,
+        };
+    }
+    return { sports, met, total, hit: total > 0 && met === total };
+}
+
+// Hit weeks in a row back from last week (+ this week once it is hit), and the
+// longest run since the first week with an activity.
+function goalStreaks(weeks, targets) {
+    const thisWeek = goalThisWeek();
+    const keys = [...weeks.keys()].sort();
+    if (!keys.length) return { current: 0, best: 0 };
+    const hitWeek = wk => goalWeekResult(weeks.get(wk), targets).hit;
+
+    let current = hitWeek(thisWeek) ? 1 : 0;
+    for (let wk = goalAddDays(thisWeek, -7); wk >= keys[0] && hitWeek(wk); wk = goalAddDays(wk, -7)) current++;
+
+    let best = 0, run = 0;
+    for (let wk = keys[0]; wk <= thisWeek; wk = goalAddDays(wk, 7)) {
+        run = hitWeek(wk) ? run + 1 : 0;
+        if (run > best) best = run;
+    }
+    return { current, best };
+}
+
+// ── Load / save ──────────────────────────────────────────────────────────────
+
+function goalHasTargets(t) {
+    return Boolean(t) && GOAL_SPORTS.some(s => Object.values(t[s.key] || {}).some(v => v > 0));
+}
+
+function goalReadLocal() {
+    try { return JSON.parse(localStorage.getItem(GOALS_STORE_KEY) || 'null'); } catch { return null; }
+}
+
+function goalWriteLocal(record) {
+    try { localStorage.setItem(GOALS_STORE_KEY, JSON.stringify(record)); } catch { /* storage blocked */ }
+}
+
+async function loadGoals() {
+    let remote = null;
+    try {
+        const res = await fetch(`${WORKER_URL}/goals/all`);
+        if (res.ok) remote = await res.json();
+    } catch { /* offline — the local copy stands in */ }
+    const local = goalReadLocal();
+    if (goalHasTargets(remote?.goals) && (!local?.savedAt || (remote.savedAt || 0) >= local.savedAt)) {
+        goalState.targets = remote.goals;
+        goalState.source = 'saved';
+        goalWriteLocal({ goals: remote.goals, savedAt: remote.savedAt, synced: true });
+    } else if (goalHasTargets(local?.goals)) {
+        goalState.targets = local.goals;
+        goalState.source = local.synced ? 'saved' : 'local';
+    }
+    goalState.loaded = true;
+    renderGoals();
+}
+
+async function saveGoals(targets) {
+    const savedAt = Date.now();
+    goalWriteLocal({ goals: targets, savedAt, synced: false });
+    goalState.targets = targets;
+    goalState.source = 'local';
+    goalState.message = '';
+    if (typeof isLoggedIn === 'function' && isLoggedIn() && typeof adminPost === 'function') {
+        goalState.saving = true;
+        renderGoals();
+        try {
+            const res = await adminPost('/goals/save', { goals: targets });
+            if (res.ok) {
+                const body = await res.json();
+                goalWriteLocal({ goals: body.goals, savedAt: body.savedAt, synced: true });
+                goalState.targets = body.goals;
+                goalState.source = 'saved';
+            } else {
+                goalState.message = `Saved on this phone only (the server answered ${res.status}).`;
+            }
+        } catch {
+            goalState.message = 'Saved on this phone only — it will need saving again online.';
+        }
+        goalState.saving = false;
+    } else {
+        goalState.message = 'Saved on this phone. Log in (Sync now on Home) to keep goals on every device.';
+    }
+    renderGoals();
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+
+function goalTargetsInUse(weeks) {
+    if (goalHasTargets(goalState.targets)) return goalState.targets;
+    return goalSuggest(weeks);
+}
+
+function goalBar(pct, hit) {
+    const w = Math.round(pct * 1000) / 10;
+    return `<div class="goal-track"><div class="goal-fill${hit ? ' hit' : ''}" style="width:${Math.max(w, pct > 0 ? 2 : 0)}%"></div></div>`;
+}
+
+function goalActRow(a) {
+    const sport = GOAL_SPORTS.find(s => s.key === GOAL_TYPE_SPORT[a.t]);
+    const bits = [];
+    if (a.di > 0) bits.push(GOAL_METRICS.dist.fmt(GOAL_METRICS.dist.of(a)));
+    if (a.m > 0) bits.push(goalHours(a.m / 3600));
+    if (a.e > 0) bits.push(GOAL_METRICS.vert.fmt(GOAL_METRICS.vert.of(a)));
+    const day = goalParseDate(a.d).toLocaleDateString(undefined, { weekday: 'short' });
+    return `<li><a href="https://www.strava.com/activities/${encodeURIComponent(a.i)}" target="_blank" rel="noopener">
+        <span class="goal-act-day">${day}</span>
+        <span class="goal-act-name">${sport ? sport.icon + ' ' : ''}${goalEsc(a.n || typeLabel(a.t))}</span>
+        <span class="goal-act-stats">${bits.join(' · ')}</span></a></li>`;
+}
+
+function goalWeekView(weeks, targets) {
+    const thisWeek = goalThisWeek();
+    const wk = goalState.week || thisWeek;
+    const isNow = wk === thisWeek;
+    const result = goalWeekResult(weeks.get(wk), targets);
+    const totals = weeks.get(wk) || {};
+
+    let daysLeft = '';
+    if (isNow) {
+        const today = goalParseDate(goalIsoDate(new Date()));
+        const left = 7 - ((today.getDay() + 6) % 7);   // today counts
+        daysLeft = left === 1 ? 'Last day' : `${left} days left`;
+    }
+
+    const head = `<div class="goal-week-nav">
+        <button type="button" class="goal-nav-btn" data-goal-week="${goalAddDays(wk, -7)}" aria-label="Previous week">‹</button>
+        <div class="goal-week-title">
+            <strong>${isNow ? 'This week' : goalWeekLabel(wk)}</strong>
+            <small>${isNow ? `${goalWeekLabel(wk)} · ${daysLeft}` : (result.hit ? 'All goals hit' : `${result.met} of ${result.total} goals hit`)}</small>
+        </div>
+        <button type="button" class="goal-nav-btn" data-goal-week="${goalAddDays(wk, 7)}" aria-label="Next week"${isNow ? ' disabled' : ''}>›</button>
+    </div>`;
+
+    const cards = GOAL_SPORTS.map(s => {
+        const r = result.sports[s.key];
+        if (!r) return '';
+        const rows = r.rows.map(row => {
+            const m = GOAL_METRICS[row.key];
+            const left = row.target - row.done;
+            const note = left <= 0 ? '<span class="goal-row-done">Done ✓</span>' : `${m.fmt(left)} to go`;
+            return `<div class="goal-row">
+                <div class="goal-row-top"><span>${m.label}</span><span class="goal-row-val"><strong>${m.fmt(row.done)}</strong> / ${m.fmt(row.target)}</span></div>
+                ${goalBar(row.pct, row.done >= row.target)}
+                <div class="goal-row-note">${note}</div>
+            </div>`;
+        }).join('');
+        const n = totals[s.key]?.acts.length || 0;
+        return `<section class="goal-card${r.hit ? ' hit' : ''}">
+            <header class="goal-card-head">
+                <span class="goal-card-icon">${s.icon}</span>
+                <h2>${s.label}</h2>
+                <span class="goal-card-meta">${r.hit ? '<span class="goal-badge">Hit</span>' : `${Math.round(r.pct * 100)}%`}</span>
+            </header>
+            ${rows}
+            <p class="goal-card-count">${n === 1 ? '1 activity' : `${n} activities`}</p>
+        </section>`;
+    }).join('');
+
+    const acts = GOAL_SPORTS.flatMap(s => totals[s.key]?.acts || [])
+        .sort((a, b) => (a.d === b.d ? (a.s || 0) - (b.s || 0) : a.d < b.d ? -1 : 1));
+    const list = acts.length
+        ? `<details class="goal-acts"><summary>Activities counted (${acts.length})</summary><ul>${acts.map(goalActRow).join('')}</ul></details>`
+        : '';
+
+    return head + cards + list;
+}
+
+function goalHistory(weeks, targets, streaks) {
+    const thisWeek = goalThisWeek();
+    const shown = goalState.week || thisWeek;
+    const cols = [];
+    for (let i = GOAL_HISTORY_WEEKS - 1; i >= 0; i--) cols.push(goalAddDays(thisWeek, -7 * i));
+    const results = cols.map(wk => goalWeekResult(weeks.get(wk), targets));
+    const sports = GOAL_SPORTS.filter(s => results.some(r => r.sports[s.key]));
+
+    const cell = (wk, pct, hit, isNow) => {
+        const lvl = hit ? 'hit' : pct >= 0.75 ? 'l3' : pct >= 0.5 ? 'l2' : pct > 0 ? 'l1' : 'l0';
+        return `<button type="button" class="goal-cell ${lvl}${isNow ? ' now' : ''}${wk === shown ? ' shown' : ''}" data-goal-week="${wk}" aria-label="${goalWeekLabel(wk)}: ${Math.round(pct * 100)}%"></button>`;
+    };
+    const rows = sports.map(s => `<div class="goal-hist-row"><span class="goal-hist-label" title="${s.label}">${s.icon}</span>
+        ${cols.map((wk, i) => {
+            const r = results[i].sports[s.key];
+            return cell(wk, r ? r.pct : 0, r?.hit, wk === thisWeek);
+        }).join('')}</div>`).join('');
+    const all = `<div class="goal-hist-row goal-hist-all"><span class="goal-hist-label">All</span>
+        ${cols.map((wk, i) => cell(wk, results[i].total ? results[i].met / results[i].total : 0, results[i].hit, wk === thisWeek)).join('')}</div>`;
+    const first = goalParseDate(cols[0]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+    return `<section class="goal-card goal-history">
+        <header class="goal-card-head"><h2>Last ${GOAL_HISTORY_WEEKS} weeks</h2>
+            <span class="goal-card-meta">${results.filter(r => r.hit).length} hit</span></header>
+        <div class="goal-streaks">
+            <div><strong>${streaks.current}</strong><span>week streak${streaks.current >= 2 ? ' 🔥' : ''}</span></div>
+            <div><strong>${streaks.best}</strong><span>best streak</span></div>
+        </div>
+        <div class="goal-hist">${rows}${all}
+            <div class="goal-hist-axis"><span>${first}</span><span>This week</span></div>
+        </div>
+        <p class="goal-note">Each square is a week: green when every goal was hit, brighter the closer it got. Tap one to see that week.</p>
+    </section>`;
+}
+
+function goalEditor(targets) {
+    const field = (s, k) => {
+        const v = targets?.[s.key]?.[k];
+        return `<label class="goal-field"><input type="number" inputmode="decimal" min="0" step="any"
+            name="${s.key}.${k}" value="${v > 0 ? v : ''}" placeholder="–"><span>${GOAL_METRICS[k].unit}</span></label>`;
+    };
+    const rows = GOAL_SPORTS.map(s => `<div class="goal-edit-row">
+        <span class="goal-edit-sport">${s.icon} ${s.label}</span>
+        ${['time', 'dist', 'vert'].map(k => (s.metrics.includes(k) ? field(s, k) : '<span class="goal-field-none"></span>')).join('')}
+    </div>`).join('');
+    return `<form class="goal-card goal-editor" id="goal-editor">
+        <header class="goal-card-head"><h2>Weekly targets</h2></header>
+        <div class="goal-edit-row goal-edit-head"><span></span><span>Time</span><span>Distance</span><span>Vert</span></div>
+        ${rows}
+        <p class="goal-note">Leave a box empty for no target. A week is hit when every target is met. Strength counts Weight Training and Workout time logged on Strava.</p>
+        <div class="goal-edit-actions">
+            <button type="button" class="goal-btn ghost" data-goal-action="suggest">Use my last ${GOAL_BASE_WEEKS} weeks</button>
+            <span class="goal-edit-spacer"></span>
+            <button type="button" class="goal-btn ghost" data-goal-action="cancel">Cancel</button>
+            <button type="submit" class="goal-btn">Save</button>
+        </div>
+    </form>`;
+}
+
+function renderGoals() {
+    renderGoalsHomeCard();
+    const root = document.getElementById('goals-root');
+    if (!root) return;
+    const acts = goalActivities();
+    if (!acts.length || !goalState.loaded) {
+        root.innerHTML = '<p class="goal-loading">Loading activities…</p>';
+        return;
+    }
+    const weeks = goalWeeklyTotals();
+    const targets = goalTargetsInUse(weeks);
+
+    if (goalState.editing) {
+        root.innerHTML = goalEditor(targets);
+        return;
+    }
+    if (!goalHasTargets(targets)) {
+        root.innerHTML = `<section class="goal-card goal-empty"><p>No weekly targets yet.</p>
+            <button type="button" class="goal-btn" data-goal-action="edit">Set goals</button></section>`;
+        return;
+    }
+
+    const banner = goalState.source === 'suggested' || !goalHasTargets(goalState.targets)
+        ? `<div class="goal-banner">These targets are suggested from your last ${GOAL_BASE_WEEKS} weeks. <button type="button" class="goal-link" data-goal-action="edit">Edit</button> or <button type="button" class="goal-link" data-goal-action="keep">keep them</button>.</div>`
+        : goalState.message ? `<div class="goal-banner">${goalEsc(goalState.message)}</div>` : '';
+
+    root.innerHTML = banner
+        + goalWeekView(weeks, targets)
+        + goalHistory(weeks, targets, goalStreaks(weeks, targets))
+        + `<div class="goal-footer"><button type="button" class="goal-btn ghost" data-goal-action="edit"${goalState.saving ? ' disabled' : ''}>${goalState.saving ? 'Saving…' : 'Edit goals'}</button></div>`;
+}
+
+// Home: one wide card under Dashboard / Activity Map with a mini bar per sport.
+function renderGoalsHomeCard() {
+    const el = document.getElementById('home-goals');
+    if (!el) return;
+    const acts = goalActivities();
+    if (!acts.length || !goalState.loaded) return;
+    const weeks = goalWeeklyTotals();
+    const targets = goalTargetsInUse(weeks);
+    const result = goalWeekResult(weeks.get(goalThisWeek()), targets);
+    const sports = GOAL_SPORTS.filter(s => result.sports[s.key]);
+    const meta = document.getElementById('home-goals-meta');
+    const bars = document.getElementById('home-goals-bars');
+    if (!sports.length) {
+        if (meta) meta.textContent = 'Set your targets';
+        if (bars) bars.innerHTML = '';
+        return;
+    }
+    if (meta) meta.textContent = result.hit ? 'All goals hit ✓' : `${result.met} of ${result.total} goals hit`;
+    if (bars) {
+        bars.innerHTML = sports.map(s => {
+            const r = result.sports[s.key];
+            return `<span class="home-goal"><span class="home-goal-icon">${s.icon}</span>${goalBar(r.pct, r.hit)}</span>`;
+        }).join('');
+    }
+}
+
+// ── Events ───────────────────────────────────────────────────────────────────
+
+function goalReadEditor(form) {
+    const out = {};
+    for (const s of GOAL_SPORTS) {
+        const g = {};
+        for (const k of s.metrics) {
+            const v = Number(form.elements[`${s.key}.${k}`]?.value);
+            if (v > 0) g[k] = Math.round(v * 10) / 10;
+        }
+        out[s.key] = g;
+    }
+    return out;
+}
+
+document.addEventListener('click', e => {
+    const wkBtn = e.target.closest('[data-goal-week]');
+    if (wkBtn && wkBtn.closest('#goals-root')) {
+        const wk = wkBtn.dataset.goalWeek;
+        goalState.week = wk >= goalThisWeek() ? null : wk;
+        goalState.message = '';
+        renderGoals();
+        return;
+    }
+    const act = e.target.closest('[data-goal-action]');
+    if (!act || !act.closest('#goals-root')) return;
+    const action = act.dataset.goalAction;
+    if (action === 'edit') { goalState.editing = true; renderGoals(); window.scrollTo(0, 0); }
+    else if (action === 'cancel') { goalState.editing = false; renderGoals(); }
+    else if (action === 'keep') saveGoals(goalSuggest(goalWeeklyTotals()));
+    else if (action === 'suggest') {
+        const form = document.getElementById('goal-editor');
+        const s = goalSuggest(goalWeeklyTotals());
+        for (const sp of GOAL_SPORTS) {
+            for (const k of sp.metrics) {
+                const input = form?.elements[`${sp.key}.${k}`];
+                if (input) input.value = s[sp.key]?.[k] > 0 ? s[sp.key][k] : '';
+            }
+        }
+    }
+});
+
+document.addEventListener('submit', e => {
+    if (e.target.id !== 'goal-editor') return;
+    e.preventDefault();
+    const targets = goalReadEditor(e.target);
+    goalState.editing = false;
+    saveGoals(targets);
+});
+
+// Re-render on every load and after a sync (strava.js fires 'stravaload').
+document.addEventListener('stravaload', e => {
+    if (e.detail?.state === 'loaded') renderGoals();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('goals-root')) return;
+    loadGoals();
+});
