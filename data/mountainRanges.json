@@ -60,7 +60,7 @@
                 "Sedgwick Peak",
                 "Haystack Mountain",
                 "Snow Peak",
-                "Petticoat Peak"
+                "Mount Putnam"
             ],
             "elevation": "2,826m (Bonneville Peak)",
             "highPoint": {
@@ -189,53 +189,44 @@
                 "lat": 43.0934,
                 "lng": -111.3116,
                 "elevM": 2988,
-                "elevFt": 9803,
-                "outside": true
+                "elevFt": 9803
             },
             "polygon": [
                 [
-                    43.29794801740647,
-                    -111.14593505859376
+                    43.47,
+                    -111.4
                 ],
                 [
-                    43.147841585228726,
-                    -111.03057861328126
+                    43.4,
+                    -111.26
                 ],
                 [
-                    43.12980397869853,
-                    -110.88500976562501
+                    43.27,
+                    -111.12
                 ],
                 [
-                    43.1438336880708,
-                    -110.74768066406251
+                    43.12,
+                    -111.05
                 ],
                 [
-                    43.29394997589908,
-                    -110.73669433593751
+                    42.95,
+                    -111.05
                 ],
                 [
-                    43.395817917985966,
-                    -110.79437255859376
+                    42.9,
+                    -111.15
                 ],
                 [
-                    43.48755216856808,
-                    -110.95367431640626
+                    42.97,
+                    -111.3
                 ],
                 [
-                    43.56521789692485,
-                    -111.11846923828126
+                    43.07,
+                    -111.36
                 ],
                 [
-                    43.553275832114664,
-                    -111.25030517578126
-                ],
-                [
-                    43.511459966224606,
-                    -111.34094238281251
-                ],
-                [
-                    43.4137768680399,
-                    -111.29974365234376
+                    43.28,
+                    -111.46
                 ]
             ]
         },
@@ -369,63 +360,76 @@
             "lng": -115.7,
             "description": "A large, forested range of the Idaho batholith northeast of Boise, spanning parts of Boise and Sawtooth national forests between the Payette and South Fork Boise rivers. Bogus Basin ski area on Shafer Butte overlooks Boise, and Steel Mountain is the highest point in Boise National Forest.",
             "peaks": [
+                "Two Point Mountain",
                 "Steel Mountain",
                 "Trinity Mountain",
                 "Bald Mountain",
                 "Shafer Butte"
             ],
-            "elevation": "2,966m (Steel Mountain)",
+            "elevation": "3,086m (Two Point Mountain)",
             "highPoint": {
-                "name": "Steel Mountain",
-                "lat": 43.7468,
-                "lng": -115.3176,
-                "elevM": 2966,
-                "elevFt": 9730
+                "name": "Two Point Mountain",
+                "lat": 43.737,
+                "lng": -114.977,
+                "elevM": 3086,
+                "elevFt": 10124
             },
             "polygon": [
                 [
-                    43.8372509082031,
-                    -116.22436523437501
+                    43.837,
+                    -116.224
                 ],
                 [
-                    44.08635201108055,
-                    -116.09802246093751
+                    44.086,
+                    -116.098
                 ],
                 [
-                    44.04490769435366,
-                    -115.88104248046876
+                    44.045,
+                    -115.881
                 ],
                 [
-                    44.16915359270317,
-                    -115.22735595703126
+                    44.169,
+                    -115.227
                 ],
                 [
-                    43.61495102209688,
-                    -115.17791748046875
+                    43.86,
+                    -115.02
                 ],
                 [
-                    43.606996483663224,
-                    -115.26580810546876
+                    43.84,
+                    -114.93
                 ],
                 [
-                    43.415771978286045,
-                    -115.31799316406251
+                    43.62,
+                    -114.93
                 ],
                 [
-                    43.33791397478761,
-                    -115.46356201171876
+                    43.615,
+                    -115.178
                 ],
                 [
-                    43.261956181120176,
-                    -115.59814453125001
+                    43.607,
+                    -115.266
                 ],
                 [
-                    43.497514901391675,
-                    -116.026611328125
+                    43.416,
+                    -115.318
                 ],
                 [
-                    43.70635259304132,
-                    -116.27655029296876
+                    43.338,
+                    -115.464
+                ],
+                [
+                    43.262,
+                    -115.598
+                ],
+                [
+                    43.498,
+                    -116.027
+                ],
+                [
+                    43.706,
+                    -116.277
                 ]
             ]
         },
@@ -572,52 +576,44 @@
             },
             "polygon": [
                 [
-                    43.367871191298256,
-                    -114.68627929687501
+                    43.368,
+                    -114.686
                 ],
                 [
-                    43.335916301245945,
-                    -114.41436767578125
+                    43.336,
+                    -114.414
                 ],
                 [
-                    43.41178169206332,
-                    -114.24682617187501
+                    43.412,
+                    -114.247
                 ],
                 [
-                    43.5632277171604,
-                    -114.34295654296876
+                    43.563,
+                    -114.343
                 ],
                 [
-                    43.783736225985066,
-                    -114.41986083984376
+                    43.784,
+                    -114.42
                 ],
                 [
-                    43.78968466964764,
-                    -114.59014892578126
+                    43.79,
+                    -114.59
                 ],
                 [
-                    43.87686049852405,
-                    -114.78515625000001
+                    43.89,
+                    -114.8
                 ],
                 [
-                    44.220353544901755,
-                    -114.97741699218751
+                    43.85,
+                    -114.93
                 ],
                 [
-                    44.18097291458786,
-                    -115.21087646484376
+                    43.62,
+                    -114.93
                 ],
                 [
-                    43.92633548460662,
-                    -115.19989013671875
-                ],
-                [
-                    43.60960668255508,
-                    -115.16006469726564
-                ],
-                [
-                    43.59866794905615,
-                    -114.88265991210938
+                    43.599,
+                    -114.883
                 ]
             ]
         },
@@ -629,7 +625,7 @@
             "peaks": [
                 "Baldy Mountain",
                 "Wellen Peak",
-                "Little Joe Butte",
+                "Little Joe Peak",
                 "Centennial Mountain",
                 "Bowery Peak"
             ],
@@ -747,7 +743,7 @@
             "peaks": [
                 "Cloud Peak",
                 "Black Tooth Mountain",
-                "Mather Peak",
+                "Mather Peaks",
                 "Bomber Mountain",
                 "Medicine Mountain"
             ],
@@ -1421,66 +1417,74 @@
                 "Round Mountain",
                 "East Point"
             ],
-            "elevation": "2,077m (Mount Pisgah)",
+            "elevation": "2,111m (Lookout Mountain)",
             "highPoint": {
-                "name": "Mount Pisgah",
-                "lat": 44.457,
-                "lng": -120.2365,
-                "elevM": 2077,
-                "elevFt": 6816
+                "name": "Lookout Mountain",
+                "lat": 44.327,
+                "lng": -120.373,
+                "elevM": 2111,
+                "elevFt": 6926
             },
             "polygon": [
                 [
-                    44.29731578761873,
-                    -120.64361572265626
+                    44.297,
+                    -120.644
                 ],
                 [
-                    44.37331837172586,
-                    -120.46096801757814
+                    44.28,
+                    -120.45
                 ],
                 [
-                    44.40374087939006,
-                    -120.23025512695314
+                    44.3,
+                    -120.3
                 ],
                 [
-                    44.41943663204893,
-                    -120.09841918945314
+                    44.35,
+                    -120.1
                 ],
                 [
-                    44.540935887162206,
-                    -120.07919311523439
+                    44.39,
+                    -119.98
                 ],
                 [
-                    44.57714068464411,
-                    -120.22888183593751
+                    44.47,
+                    -119.98
                 ],
                 [
-                    44.56050884546326,
-                    -120.40191650390626
+                    44.541,
+                    -120.079
                 ],
                 [
-                    44.562465779264905,
-                    -120.59005737304689
+                    44.577,
+                    -120.229
                 ],
                 [
-                    44.56442264724291,
-                    -120.76858520507814
+                    44.561,
+                    -120.402
                 ],
                 [
-                    44.54582974382958,
-                    -120.89218139648439
+                    44.562,
+                    -120.59
                 ],
                 [
-                    44.45767738166654,
-                    -121.00341796875001
+                    44.564,
+                    -120.769
                 ],
                 [
-                    44.38215234161188,
-                    -120.96496582031251
+                    44.546,
+                    -120.892
                 ],
                 [
-                    44.30063297916526,
-                    -120.84411621093751
+                    44.458,
+                    -121.003
+                ],
+                [
+                    44.382,
+                    -120.965
+                ],
+                [
+                    44.301,
+                    -120.844
                 ]
             ]
         },
@@ -2584,7 +2588,7 @@
             "description": "A low eastern continuation of the Big Snowy Mountains in Fergus and Golden Valley counties, central Montana, south of Lewistown. The range is a gentle, partly forested limestone uplift of ranch and public land; Bold Butte is its named landmark near the centre.",
             "peaks": [
                 "Little Snowy high point (unnamed)",
-                "Bold Butte"
+                "Bald Butte"
             ],
             "elevation": "1,908m (Little Snowy high point (unnamed))",
             "highPoint": {
@@ -2592,41 +2596,40 @@
                 "lat": 46.7523,
                 "lng": -109.1728,
                 "elevM": 1908,
-                "elevFt": 6260,
-                "outside": true
+                "elevFt": 6260
             },
             "polygon": [
                 [
-                    46.74809488145624,
-                    -109.12994384765626
+                    46.735,
+                    -109.205
                 ],
                 [
-                    46.699141248131745,
-                    -109.12719726562501
+                    46.7,
+                    -109.13
                 ],
                 [
-                    46.7386841710552,
-                    -108.99261474609376
+                    46.739,
+                    -108.993
                 ],
                 [
-                    46.74774200946235,
-                    -108.86077880859376
+                    46.748,
+                    -108.861
                 ],
                 [
-                    46.80417214550562,
-                    -108.87588500976564
+                    46.804,
+                    -108.876
                 ],
                 [
-                    46.81075180952776,
-                    -108.97338867187501
+                    46.811,
+                    -108.973
                 ],
                 [
-                    46.81921019496049,
-                    -109.09835815429689
+                    46.819,
+                    -109.098
                 ],
                 [
-                    46.77878590214896,
-                    -109.16427612304689
+                    46.79,
+                    -109.2
                 ]
             ]
         },
@@ -2638,52 +2641,52 @@
             "peaks": [
                 "Greathouse Peak",
                 "Old Baldy",
-                "Knife Blade Ridge"
+                "Lost Peak"
             ],
             "elevation": "2,646m (Greathouse Peak)",
             "highPoint": {
                 "name": "Greathouse Peak",
-                "lat": 46.7533,
-                "lng": -109.3145,
+                "lat": 46.7684,
+                "lng": -109.3568,
                 "elevM": 2646,
                 "elevFt": 8681
             },
             "polygon": [
                 [
-                    46.69537374405214,
-                    -109.57763671875
+                    46.695,
+                    -109.578
                 ],
                 [
-                    46.65202855325517,
-                    -109.39910888671876
+                    46.652,
+                    -109.399
                 ],
                 [
-                    46.64637226962827,
-                    -109.13818359375001
+                    46.646,
+                    -109.215
                 ],
                 [
-                    46.74809488145624,
-                    -109.13818359375001
+                    46.735,
+                    -109.215
                 ],
                 [
-                    46.81016437224757,
-                    -109.22607421875001
+                    46.81,
+                    -109.226
                 ],
                 [
-                    46.860895283700835,
-                    -109.34967041015626
+                    46.861,
+                    -109.35
                 ],
                 [
-                    46.86840690122077,
-                    -109.55017089843751
+                    46.868,
+                    -109.55
                 ],
                 [
-                    46.845868895404294,
-                    -109.69299316406251
+                    46.846,
+                    -109.693
                 ],
                 [
-                    46.74621287079468,
-                    -109.70397949218751
+                    46.746,
+                    -109.704
                 ]
             ]
         },
@@ -3005,7 +3008,7 @@
             "peaks": [
                 "Sheep Point",
                 "Targhee Peak",
-                "Sawtell Peak",
+                "Coffin Mountain",
                 "Lionhead"
             ],
             "elevation": "3,234m (Sheep Point)",
@@ -3390,8 +3393,7 @@
             "description": "A northeast-trending range between Dillon and Sheridan, Montana, bounded by the Beaverhead River on the northwest and the Ruby River and Ruby Reservoir on the east. Mostly BLM land, about 26,600 acres are in the Ruby Mountains Wilderness Study Area; Ruby Peak rises at its northeast end.",
             "peaks": [
                 "Ruby Peak",
-                "Benson Peak",
-                "Timber Hill"
+                "Benson Peak"
             ],
             "elevation": "2,862m (Ruby Peak)",
             "highPoint": {
@@ -3637,8 +3639,8 @@
                 "Red Mountain",
                 "Scapegoat Mountain",
                 "Flint Mountain",
-                "Pentagon Mountain",
-                "Silvertip Mountain"
+                "Evans Peak",
+                "Caribou Peak"
             ],
             "elevation": "2,869m (Red Mountain)",
             "highPoint": {
@@ -3884,8 +3886,7 @@
             "lng": -113.8,
             "description": "A small ridge straddling the Alberta–Montana border between Upper Waterton Lake and the Belly River, in Waterton Lakes National Park and the northeast corner of Glacier National Park. Named for Lt. Charles William Wilson, secretary to the British Boundary Commission of 1858–1862, it is part of the Waterton-Glacier International Peace Park.",
             "peaks": [
-                "Mount Boswell",
-                "Vimy Peak"
+                "Mount Boswell"
             ],
             "elevation": "2,454m (Mount Boswell)",
             "highPoint": {
@@ -3897,28 +3898,28 @@
             },
             "polygon": [
                 [
-                    48.883456897746534,
-                    -113.85955810546876
+                    48.975,
+                    -113.89
                 ],
                 [
-                    48.97007612894399,
-                    -113.66729736328126
+                    48.99,
+                    -113.815
                 ],
                 [
-                    49.06194446579895,
-                    -113.69476318359375
+                    49.04,
+                    -113.8
                 ],
                 [
-                    49.07094204034674,
-                    -113.81011962890626
+                    49.065,
+                    -113.84
                 ],
                 [
-                    49.04574472581079,
-                    -113.90625
+                    49.05,
+                    -113.905
                 ],
                 [
-                    48.97007612894399,
-                    -113.89251708984376
+                    49,
+                    -113.915
                 ]
             ]
         },
@@ -3928,96 +3929,100 @@
             "lng": -113.6,
             "description": "The eastern of Glacier National Park's main ranges, carrying the Continental Divide from Canada south through the park and the Bob Marshall country of Montana; its eastern front rises abruptly from the plains near the Blackfeet Reservation. Built of Belt Supergroup sedimentary rock pushed east over younger rock on the Lewis Overthrust, it holds most of the park's glaciers, Going-to-the-Sun Road and Logan Pass.",
             "peaks": [
+                "Mount Cleveland",
                 "Mount Stimson",
                 "Mount Jackson",
                 "Mount Siyeh",
-                "Mount Merritt",
-                "Mount Cleveland"
+                "Mount Merritt"
             ],
-            "elevation": "3,093m (Mount Stimson)",
+            "elevation": "3,191m (Mount Cleveland)",
             "highPoint": {
-                "name": "Mount Stimson",
-                "lat": 48.5141,
-                "lng": -113.6105,
-                "elevM": 3093,
-                "elevFt": 10147
+                "name": "Mount Cleveland",
+                "lat": 48.9249,
+                "lng": -113.8482,
+                "elevM": 3191,
+                "elevFt": 10469
             },
             "polygon": [
                 [
-                    48.23141960795808,
-                    -113.55331420898439
+                    48.231,
+                    -113.553
                 ],
                 [
-                    48.30180930979307,
-                    -113.36791992187501
+                    48.302,
+                    -113.368
                 ],
                 [
-                    48.42042910976937,
-                    -113.21136474609376
+                    48.42,
+                    -113.211
                 ],
                 [
-                    48.545137270285004,
-                    -113.26354980468751
+                    48.545,
+                    -113.264
                 ],
                 [
-                    48.677700539973316,
-                    -113.35556030273438
+                    48.678,
+                    -113.356
                 ],
                 [
-                    48.74113486206067,
-                    -113.43109130859376
+                    48.741,
+                    -113.431
                 ],
                 [
-                    48.865053537403895,
-                    -113.4393310546875
+                    48.865,
+                    -113.439
                 ],
                 [
-                    48.95260648469636,
-                    -113.51348876953126
+                    48.953,
+                    -113.513
                 ],
                 [
-                    48.97694960134608,
-                    -113.64807128906251
+                    48.977,
+                    -113.648
                 ],
                 [
-                    48.92013050976881,
-                    -113.75656127929688
+                    48.99,
+                    -113.76
                 ],
                 [
-                    48.87318346383355,
-                    -113.8623046875
+                    48.95,
+                    -113.885
                 ],
                 [
-                    48.83071261748071,
-                    -113.82934570312501
+                    48.873,
+                    -113.862
                 ],
                 [
-                    48.7664862017254,
-                    -113.73046875000001
+                    48.831,
+                    -113.829
                 ],
                 [
-                    48.53604485763882,
-                    -113.97903442382814
+                    48.766,
+                    -113.73
                 ],
                 [
-                    48.50056884190992,
-                    -113.97216796875001
+                    48.536,
+                    -113.979
                 ],
                 [
-                    48.48964814639347,
-                    -113.84994506835939
+                    48.501,
+                    -113.972
                 ],
                 [
-                    48.43318707596843,
-                    -113.79776000976564
+                    48.49,
+                    -113.85
                 ],
                 [
-                    48.42134049928159,
-                    -113.71810913085939
+                    48.433,
+                    -113.798
                 ],
                 [
-                    48.36115373791316,
-                    -113.64257812500001
+                    48.421,
+                    -113.718
+                ],
+                [
+                    48.361,
+                    -113.643
                 ]
             ]
         },
@@ -4220,13 +4225,13 @@
                 "Huckleberry Mountain",
                 "Apgar Mountain"
             ],
-            "elevation": "2,018m (Apgar Mountains High Point (Point 6651))",
+            "elevation": "2,027m (Apgar Mountains High Point (Point 6651))",
             "highPoint": {
                 "name": "Apgar Mountains High Point (Point 6651)",
                 "lat": 48.5585,
                 "lng": -114.0825,
-                "elevM": 2018,
-                "elevFt": 6622
+                "elevM": 2027,
+                "elevFt": 6651
             },
             "polygon": [
                 [
@@ -4458,7 +4463,7 @@
                 "Black Mountain",
                 "Nevada Mountain",
                 "Granite Butte",
-                "Ogden Mountain"
+                "Greenhorn Mountain"
             ],
             "elevation": "2,539m (Black Mountain)",
             "highPoint": {
@@ -5194,7 +5199,6 @@
             "peaks": [
                 "Mount Ovington",
                 "Mount Crysdale",
-                "Mount St. Patrick",
                 "Mount Petrie"
             ],
             "elevation": "2,941m (Mount Ovington)",
@@ -5207,80 +5211,76 @@
             },
             "polygon": [
                 [
-                    56.00874711616218,
-                    -122.06909179687501
+                    56.009,
+                    -122.069
                 ],
                 [
-                    55.54533838466941,
-                    -121.46484375000001
+                    55.545,
+                    -121.465
                 ],
                 [
-                    54.89990810740343,
-                    -120.65185546875001
+                    54.9,
+                    -120.652
                 ],
                 [
-                    54.49995387002701,
-                    -119.94873046875001
+                    54.5,
+                    -119.949
                 ],
                 [
-                    54.26642713402112,
-                    -119.8443603515625
+                    54.266,
+                    -119.844
                 ],
                 [
-                    54.05414824295584,
-                    -120.02014160156251
+                    54.12,
+                    -120
                 ],
                 [
-                    53.834296345318855,
-                    -120.34423828125001
+                    54.1,
+                    -120.4
                 ],
                 [
-                    53.966992799394525,
-                    -120.70678710937501
+                    54.1,
+                    -120.85
                 ],
                 [
-                    53.934666666896575,
-                    -120.88806152343751
+                    54.218,
+                    -121.393
                 ],
                 [
-                    54.21827752650301,
-                    -121.3934326171875
+                    54.646,
+                    -122.311
                 ],
                 [
-                    54.646426015040895,
-                    -122.31079101562501
+                    55.305,
+                    -123.135
                 ],
                 [
-                    55.30531027744615,
-                    -123.13476562500001
+                    55.923,
+                    -123.827
                 ],
                 [
-                    55.922662175940374,
-                    -123.82690429687501
+                    56.004,
+                    -123.739
                 ],
                 [
-                    56.00356438337238,
-                    -123.73901367187501
+                    55.962,
+                    -123.162
                 ],
                 [
-                    55.96207748876014,
-                    -123.16223144531251
+                    56.05,
+                    -123.041
                 ],
                 [
-                    56.04960874944313,
-                    -123.04138183593751
+                    56.066,
+                    -122.753
                 ],
                 [
-                    56.066477927418944,
-                    -122.75299072265626
+                    56.122,
+                    -122.566
                 ],
                 [
-                    56.12163456624755,
-                    -122.56622314453126
-                ],
-                [
-                    56.066477927418944,
-                    -122.25311279296876
+                    56.066,
+                    -122.253
                 ]
             ]
         },
@@ -5405,18 +5405,18 @@
             "lng": -127.6,
             "description": "An interior range of northwestern British Columbia between the Coast Mountains' Kitimat Ranges and the Bulkley River, reaching from the Nass River south to the Nechako Reservoir. It includes the Bulkley, Tahtsa, Nass and Kispiox ranges. Hudson Bay Mountain's ski area overlooks Smithers, the Seven Sisters rise near Kitwanga, and the Tseax Cone volcano lies in the Nass Ranges.",
             "peaks": [
+                "Howson Peak",
                 "Weeskinisht Peak (Seven Sisters Peaks)",
                 "Hudson Bay Mountain",
-                "Brian Boru Peak",
-                "Howson Peak"
+                "Brian Boru Peak"
             ],
-            "elevation": "2,747m (Weeskinisht Peak (Seven Sisters Peaks))",
+            "elevation": "2,759m (Howson Peak)",
             "highPoint": {
-                "name": "Weeskinisht Peak (Seven Sisters Peaks)",
-                "lat": 54.9681,
-                "lng": -128.2319,
-                "elevM": 2747,
-                "elevFt": 9012
+                "name": "Howson Peak",
+                "lat": 54.4183,
+                "lng": -127.7439,
+                "elevM": 2759,
+                "elevFt": 9052
             },
             "polygon": [
                 [
@@ -5667,94 +5667,110 @@
                 "Tacostadia Mountain",
                 "Maitland Volcano"
             ],
-            "elevation": "2,345m (Tsatia Mountain)",
+            "elevation": "2,588m (Shedin Peak)",
             "highPoint": {
-                "name": "Tsatia Mountain",
-                "lat": 57.569,
-                "lng": -129.952,
-                "elevM": 2345,
-                "elevFt": 7694
+                "name": "Shedin Peak",
+                "lat": 55.939,
+                "lng": -127.48,
+                "elevM": 2588,
+                "elevFt": 8491
             },
             "polygon": [
                 [
-                    55.66945311123119,
-                    -128.04016113281253
+                    55.669,
+                    -128.04
                 ],
                 [
-                    55.922662175940374,
-                    -127.79296875000001
+                    55.55,
+                    -127.881
                 ],
                 [
-                    56.25059861320861,
-                    -127.73254394531251
+                    55.263,
+                    -127.463
                 ],
                 [
-                    56.30549144544153,
-                    -127.34802246093751
+                    55.3,
+                    -127.05
                 ],
                 [
-                    56.53942247679321,
-                    -127.60620117187501
+                    55.6,
+                    -126.8
                 ],
                 [
-                    56.83507624899611,
-                    -128.10607910156253
+                    55.95,
+                    -126.7
                 ],
                 [
-                    57.152257805606894,
-                    -128.36425781250003
+                    56.3,
+                    -127.04
                 ],
                 [
-                    57.327633266650075,
-                    -128.90808105468753
+                    56.36,
+                    -127.4
                 ],
                 [
-                    57.493320689094,
-                    -129.29260253906253
+                    56.539,
+                    -127.606
                 ],
                 [
-                    57.83122705739691,
-                    -129.68261718750003
+                    56.835,
+                    -128.106
                 ],
                 [
-                    57.71991914978884,
-                    -130.02868652343753
+                    57.152,
+                    -128.364
                 ],
                 [
-                    57.3602381788109,
-                    -130.25939941406253
+                    57.328,
+                    -128.908
                 ],
                 [
-                    56.97604695166558,
-                    -130.24291992187503
+                    57.493,
+                    -129.293
                 ],
                 [
-                    56.90712777958819,
-                    -130.19897460937503
+                    57.831,
+                    -129.683
                 ],
                 [
-                    56.844090284097234,
-                    -129.97375488281253
+                    57.72,
+                    -130.029
                 ],
                 [
-                    56.723724589130605,
-                    -129.90783691406253
+                    57.36,
+                    -130.259
                 ],
                 [
-                    56.61204220477141,
-                    -129.68261718750003
+                    56.976,
+                    -130.243
                 ],
                 [
-                    56.33290832278987,
-                    -129.30908203125003
+                    56.907,
+                    -130.199
                 ],
                 [
-                    56.054785304709924,
-                    -129.32556152343753
+                    56.844,
+                    -129.974
                 ],
                 [
-                    55.762281583657895,
-                    -128.64440917968753
+                    56.724,
+                    -129.908
+                ],
+                [
+                    56.612,
+                    -129.683
+                ],
+                [
+                    56.333,
+                    -129.309
+                ],
+                [
+                    56.055,
+                    -129.326
+                ],
+                [
+                    55.762,
+                    -128.644
                 ]
             ]
         },
@@ -6232,7 +6248,6 @@
                 "Bloody Dick Peak",
                 "Painter Peak",
                 "Harrison Peak",
-                "Tash Peak",
                 "Browns Peak"
             ],
             "elevation": "2,993m (Bloody Dick Peak)",
@@ -6357,13 +6372,13 @@
                 "Timber Butte",
                 "Graphite Mountain"
             ],
-            "elevation": "2,953m (Ellis Peak)",
+            "elevation": "2,956m (Ellis Peak)",
             "highPoint": {
                 "name": "Ellis Peak",
                 "lat": 44.7488,
                 "lng": -112.9992,
-                "elevM": 2953,
-                "elevFt": 9688
+                "elevM": 2956,
+                "elevFt": 9699
             },
             "polygon": [
                 [
@@ -6684,7 +6699,7 @@
                 "Congdon Peak",
                 "Dome Shaped Mountain",
                 "Skalkaho Mountain",
-                "Quigg Peak"
+                "Signal Rock"
             ],
             "elevation": "2,743m (Kent Peak)",
             "highPoint": {
@@ -6870,7 +6885,7 @@
                 "East Saint Marys Peak",
                 "Gray Wolf Peak",
                 "Mount Calowahcan",
-                "Glacier Peak"
+                "Lowary Peak"
             ],
             "elevation": "2,986m (McDonald Peak)",
             "highPoint": {
@@ -7413,7 +7428,7 @@
             "description": "A volcanic range in Owyhee County, southwestern Idaho, extending into Malheur County, Oregon, south of the Snake River. Its silver and gold lodes made Silver City and De Lamar boomtowns in the 1860s; open-pit mining returned in the 1970s, and the Oregon end includes Mahogany Mountain and the Lake Owyhee volcanic field.",
             "peaks": [
                 "Hayden Peak",
-                "Cinnabar Mountain",
+                "Turntable Mountain",
                 "War Eagle Mountain",
                 "Quicksilver Mountain"
             ],
@@ -7489,36 +7504,40 @@
             },
             "polygon": [
                 [
-                    43.78770192086576,
-                    -114.42810058593751
+                    43.788,
+                    -114.428
                 ],
                 [
-                    43.95797789836312,
-                    -114.04632568359376
+                    43.86,
+                    -114.15
                 ],
                 [
-                    44.171123644193784,
-                    -113.93371582031251
+                    43.958,
+                    -114.046
                 ],
                 [
-                    44.30689827409332,
-                    -114.07379150390626
+                    44.05,
+                    -114.1
                 ],
                 [
-                    44.242001671556025,
-                    -114.30999755859375
+                    44,
+                    -114.35
                 ],
                 [
-                    44.21838513854364,
-                    -114.92797851562501
+                    43.97,
+                    -114.55
                 ],
                 [
-                    43.89665542666573,
-                    -114.77142333984376
+                    43.92,
+                    -114.72
                 ],
                 [
-                    43.795632521357085,
-                    -114.59014892578126
+                    43.87,
+                    -114.76
+                ],
+                [
+                    43.796,
+                    -114.59
                 ]
             ]
         },
@@ -7853,48 +7872,24 @@
             },
             "polygon": [
                 [
-                    41.041038066743404,
-                    -109.22332763671876
+                    41.04,
+                    -109.22
                 ],
                 [
-                    40.96369683166984,
-                    -109.25354003906251
+                    41,
+                    -109.22
                 ],
                 [
-                    40.92220353537061,
-                    -109.20547485351564
+                    41,
+                    -109.07
                 ],
                 [
-                    40.89210459571837,
-                    -109.07638549804689
+                    41.06,
+                    -109.08
                 ],
                 [
-                    40.85472133696971,
-                    -108.93356323242189
-                ],
-                [
-                    40.767411659594146,
-                    -108.8360595703125
-                ],
-                [
-                    40.793408690380836,
-                    -108.71795654296876
-                ],
-                [
-                    40.93672915438307,
-                    -108.75366210937501
-                ],
-                [
-                    41.04556949333525,
-                    -108.83468627929688
-                ],
-                [
-                    41.10005163093046,
-                    -109.03518676757814
-                ],
-                [
-                    41.08763212467916,
-                    -109.16976928710939
+                    41.08,
+                    -109.16
                 ]
             ]
         },
@@ -7962,7 +7957,7 @@
             "name": "Sierra Madre",
             "lat": 41,
             "lng": -106.8,
-            "description": "The Wyoming continuation of Colorado's Park Range, straddling the Continental Divide in Carbon County between Encampment and Baggs, within Medicine Bow National Forest. Wyoming Highway 70 crosses it at Battle Pass, and the range holds the Huston Park and Encampment River wilderness areas and the historic Grand Encampment copper district.",
+            "description": "The Wyoming continuation of Colorado's Park Range, straddling the Continental Divide in Carbon County between Encampment and Baggs, within Medicine Bow National Forest. Wyoming Highway 70 crosses it at Battle Pass, and the range holds the Huston Park and Encampment River wilderness areas and the historic Grand Encampment copper district. Bridger Peak is its highest point in Wyoming; the range's overall top, Buck Mountain (11,396 ft), stands just south of the state line, where this map counts it with the Park Range.",
             "peaks": [
                 "Bridger Peak",
                 "Quartzite Peak",
@@ -7980,48 +7975,44 @@
             },
             "polygon": [
                 [
-                    40.842255560201416,
-                    -106.80358886718751
+                    40.9,
+                    -107.02
                 ],
                 [
-                    40.84848874172131,
-                    -106.59896850585939
+                    40.9,
+                    -106.93
                 ],
                 [
-                    40.92012818627274,
-                    -106.52481079101562
+                    41,
+                    -106.92
                 ],
                 [
-                    41.10354419401677,
-                    -106.62506103515626
+                    41,
+                    -106.72
                 ],
                 [
-                    41.18007518656913,
-                    -106.79534912109376
+                    41.12,
+                    -106.72
                 ],
                 [
-                    41.203843652179366,
-                    -106.91757202148439
+                    41.28,
+                    -106.85
                 ],
                 [
-                    41.17800795566535,
-                    -107.13729858398439
+                    41.32,
+                    -107
                 ],
                 [
-                    41.111822120152084,
-                    -107.17163085937501
+                    41.28,
+                    -107.17
                 ],
                 [
-                    40.99687269742144,
-                    -107.0562744140625
+                    41.18,
+                    -107.22
                 ],
                 [
-                    40.89314271824592,
-                    -106.93817138671876
-                ],
-                [
-                    40.84017770274876,
-                    -106.86538696289062
+                    41,
+                    -107.15
                 ]
             ]
         },
@@ -8234,48 +8225,40 @@
             },
             "polygon": [
                 [
-                    43.53336713099814,
-                    -108.85253906250001
+                    43.533,
+                    -108.853
                 ],
                 [
-                    43.44569074415532,
-                    -108.54766845703126
+                    43.446,
+                    -108.548
                 ],
                 [
-                    43.40380033085787,
-                    -108.21258544921876
+                    43.4,
+                    -108.2
                 ],
                 [
-                    43.37984993730841,
-                    -107.83630371093751
+                    43.55,
+                    -108.18
                 ],
                 [
-                    43.45167272252616,
-                    -107.76763916015626
+                    43.72,
+                    -108.2
                 ],
                 [
-                    43.57118804172471,
-                    -107.86376953125001
+                    43.708,
+                    -108.424
                 ],
                 [
-                    43.72818887413058,
-                    -108.04504394531251
+                    43.7,
+                    -108.718
                 ],
                 [
-                    43.70833803832912,
-                    -108.42407226562501
+                    43.663,
+                    -108.785
                 ],
                 [
-                    43.700395862593545,
-                    -108.71795654296876
-                ],
-                [
-                    43.663277069564266,
-                    -108.78524780273439
-                ],
-                [
-                    43.589716596758905,
-                    -108.88137817382814
+                    43.59,
+                    -108.881
                 ]
             ]
         },
@@ -8294,8 +8277,8 @@
             "elevation": "3,571m (Doubletop Peak)",
             "highPoint": {
                 "name": "Doubletop Peak",
-                "lat": 43.3486,
-                "lng": -110.2869,
+                "lat": 43.3485,
+                "lng": -110.2896,
                 "elevM": 3571,
                 "elevFt": 11717
             },
@@ -8425,8 +8408,7 @@
             "lng": -107.3,
             "description": "A short, steep range of granite and upturned Paleozoic limestone in northern Carbon County, central Wyoming, between Muddy Gap and the Seminoe Mountains, south of the Sweetwater River valley. Its core is the Ferris Mountains Wilderness Study Area managed by the Bureau of Land Management.",
             "peaks": [
-                "Ferris Mountains High Point",
-                "Bear Mountain"
+                "Ferris Mountains High Point"
             ],
             "elevation": "3,059m (Ferris Mountains High Point)",
             "highPoint": {
@@ -8549,7 +8531,7 @@
             "peaks": [
                 "Warren Peak (Bear Lodge Mountain)",
                 "Sheep Nose Mountain",
-                "Sundance Mountain"
+                "Ragged Top"
             ],
             "elevation": "2,024m (Warren Peak (Bear Lodge Mountain))",
             "highPoint": {
@@ -9516,64 +9498,76 @@
             },
             "polygon": [
                 [
-                    38.83623112969468,
-                    -113.609619140625
+                    38.836,
+                    -113.61
                 ],
                 [
-                    38.80413249103831,
-                    -113.49426269531251
+                    38.804,
+                    -113.494
                 ],
                 [
-                    38.85548336726369,
-                    -113.38989257812501
+                    38.855,
+                    -113.39
                 ],
                 [
-                    38.99437256207055,
-                    -113.38165283203126
+                    38.994,
+                    -113.382
                 ],
                 [
-                    39.07970763477322,
-                    -113.46679687500001
+                    39.08,
+                    -113.467
                 ],
                 [
-                    39.19687502193724,
-                    -113.54644775390625
+                    39.197,
+                    -113.546
                 ],
                 [
-                    39.37969117433663,
-                    -113.62609863281251
+                    39.38,
+                    -113.626
                 ],
                 [
-                    39.54932399080502,
-                    -113.65631103515626
+                    39.549,
+                    -113.656
                 ],
                 [
-                    39.67416315003325,
-                    -113.72497558593751
+                    39.674,
+                    -113.725
                 ],
                 [
-                    39.68050488864195,
-                    -113.81286621093751
+                    39.681,
+                    -113.813
                 ],
                 [
-                    39.58108409984565,
-                    -113.87054443359376
+                    39.581,
+                    -113.871
                 ],
                 [
-                    39.45607710884308,
-                    -113.87054443359376
+                    39.456,
+                    -113.871
                 ],
                 [
-                    39.264955385198405,
-                    -113.85131835937501
+                    39.3,
+                    -113.84
                 ],
                 [
-                    39.09463067549315,
-                    -113.7359619140625
+                    39.27,
+                    -113.7
                 ],
                 [
-                    38.92603032348315,
-                    -113.70574951171876
+                    39.215,
+                    -113.675
+                ],
+                [
+                    39.15,
+                    -113.695
+                ],
+                [
+                    39.095,
+                    -113.715
+                ],
+                [
+                    38.926,
+                    -113.706
                 ]
             ]
         },
@@ -9790,18 +9784,19 @@
             "lng": -112,
             "description": "A low, 28-mile range of rounded, juniper-covered knolls in central Utah, straddling the borders of Juab, Millard, Sanpete and Sevier counties between Scipio and the Sevier River valley near Gunnison. Bald Knoll, at the southern end, is the highest point.",
             "peaks": [
+                "Stevens Benchmark",
                 "Bald Knoll",
                 "Three Knolls",
                 "Indian Knoll",
                 "Dairy Knoll"
             ],
-            "elevation": "2,037m (Bald Knoll)",
+            "elevation": "2,571m (Stevens Benchmark)",
             "highPoint": {
-                "name": "Bald Knoll",
-                "lat": 39.0033,
-                "lng": -111.9652,
-                "elevM": 2037,
-                "elevFt": 6682
+                "name": "Stevens Benchmark",
+                "lat": 39.0603,
+                "lng": -111.9976,
+                "elevM": 2571,
+                "elevFt": 8436
             },
             "polygon": [
                 [
@@ -10880,7 +10875,7 @@
             "peaks": [
                 "Griffin Top",
                 "Barney Top",
-                "Mud Springs Point",
+                "Griffin Point",
                 "Powell Point"
             ],
             "elevation": "3,291m (Griffin Top)",
@@ -11016,13 +11011,13 @@
                 "Headlight Mountain",
                 "Poison Mountain"
             ],
-            "elevation": "2,196m (Cricket Mountains High Point)",
+            "elevation": "2,204m (Cricket Mountains High Point)",
             "highPoint": {
                 "name": "Cricket Mountains High Point",
                 "lat": 38.8929,
                 "lng": -113.0092,
-                "elevM": 2196,
-                "elevFt": 7204
+                "elevM": 2204,
+                "elevFt": 7231
             },
             "polygon": [
                 [
@@ -11124,18 +11119,18 @@
             "lng": -114.3,
             "description": "A rugged volcanic range in southeastern Lincoln County, Nevada, southeast of Caliente between Meadow Valley Wash and the Utah line. Much of it is in the Clover Mountains Wilderness, with colourful rhyolite spires, canyons and perennial streams, ponderosa pine and aspen, and Mojave influences such as Joshua trees on its southern edge.",
             "peaks": [
-                "Ella Mountain",
+                "Elly Mountain",
                 "Sawmill Mountain",
                 "Jacks Mountain",
                 "Fife Mountain"
             ],
-            "elevation": "2,253m (Ella Mountain)",
+            "elevation": "2,280m (Elly Mountain)",
             "highPoint": {
-                "name": "Ella Mountain",
+                "name": "Elly Mountain",
                 "lat": 37.4591,
                 "lng": -114.468,
-                "elevM": 2253,
-                "elevFt": 7392
+                "elevM": 2280,
+                "elevFt": 7479
             },
             "polygon": [
                 [
@@ -11350,41 +11345,48 @@
                 "lat": 37.4753,
                 "lng": -113.9116,
                 "elevM": 2291,
-                "elevFt": 7516,
-                "outside": true
+                "elevFt": 7516
             },
             "polygon": [
                 [
-                    37.25588292856077,
-                    -113.90762329101564
+                    37.256,
+                    -113.908
                 ],
                 [
-                    37.3061467697869,
-                    -113.75656127929688
+                    37.306,
+                    -113.757
                 ],
                 [
-                    37.37602321228454,
-                    -113.65905761718751
+                    37.376,
+                    -113.659
                 ],
                 [
-                    37.48943369807407,
-                    -113.63296508789064
+                    37.489,
+                    -113.633
                 ],
                 [
-                    37.55260718846393,
-                    -113.69888305664064
+                    37.53,
+                    -113.64
                 ],
                 [
-                    37.50645768213012,
-                    -113.77647399902345
+                    37.56,
+                    -113.7
                 ],
                 [
-                    37.417617918711876,
-                    -113.86299133300781
+                    37.56,
+                    -113.85
                 ],
                 [
-                    37.3061467697869,
-                    -114.03533935546876
+                    37.53,
+                    -113.98
+                ],
+                [
+                    37.45,
+                    -114.03
+                ],
+                [
+                    37.306,
+                    -114.035
                 ]
             ]
         },
@@ -11396,7 +11398,7 @@
             "peaks": [
                 "West Mountain Peak",
                 "Jarvis Peak",
-                "Tahoari Peak"
+                "Tahoari"
             ],
             "elevation": "2,342m (West Mountain Peak)",
             "highPoint": {
@@ -12258,101 +12260,6 @@
             ]
         },
         {
-            "name": "Continental Mountains",
-            "lat": 39.5,
-            "lng": -105.8,
-            "description": "A USGS-named stretch of the Front Range crest in Clear Creek County centred on Grays Peak, the highest point on the Continental Divide in North America, south of I-70 between Loveland Pass and Georgetown. Its 14ers — Grays, Torreys, Mount Blue Sky and Bierstadt — are among Colorado's most climbed, reached from Stevens Gulch, Guanella Pass and the Mount Blue Sky road.",
-            "peaks": [
-                "Grays Peak",
-                "Torreys Peak",
-                "Mount Blue Sky",
-                "Mount Bierstadt",
-                "Mount Edwards"
-            ],
-            "elevation": "4,352m (Grays Peak)",
-            "highPoint": {
-                "name": "Grays Peak",
-                "lat": 39.6339,
-                "lng": -105.8175,
-                "elevM": 4352,
-                "elevFt": 14278
-            },
-            "polygon": [
-                [
-                    39.85282948915942,
-                    -105.74752807617189
-                ],
-                [
-                    39.84933714459665,
-                    -105.63697814941408
-                ],
-                [
-                    39.80345892691414,
-                    -105.55870056152345
-                ],
-                [
-                    39.713195235836636,
-                    -105.55114746093751
-                ],
-                [
-                    39.66953859855014,
-                    -105.57861328125001
-                ],
-                [
-                    39.610317001114836,
-                    -105.59234619140625
-                ],
-                [
-                    39.57010204091117,
-                    -105.62530517578126
-                ],
-                [
-                    39.45992071505938,
-                    -105.70770263671876
-                ],
-                [
-                    39.356997989081975,
-                    -105.83404541015626
-                ],
-                [
-                    39.26455666920438,
-                    -105.95901489257814
-                ],
-                [
-                    39.24009775278025,
-                    -106.01669311523438
-                ],
-                [
-                    39.35912164077546,
-                    -106.05789184570312
-                ],
-                [
-                    39.44719624154272,
-                    -106.02355957031251
-                ],
-                [
-                    39.54680902749028,
-                    -106.02905273437501
-                ],
-                [
-                    39.60714298454368,
-                    -106.02767944335939
-                ],
-                [
-                    39.65050861556158,
-                    -105.99884033203126
-                ],
-                [
-                    39.69384706191196,
-                    -105.86425781250001
-                ],
-                [
-                    39.78044236972201,
-                    -105.79421997070314
-                ]
-            ]
-        },
-        {
             "name": "Rampart Range",
             "lat": 39.2,
             "lng": -105,
@@ -12697,8 +12604,7 @@
             "lng": -113.4,
             "description": "A narrow 20-mile range in west-central Juab County, Utah, south of the Great Salt Lake Desert. Fish Springs National Wildlife Refuge, a spring-fed marsh and former Pony Express station site, lies along its northeast base; George H. Hansen Peak has over 3,600 ft of prominence.",
             "peaks": [
-                "George H. Hansen Peak",
-                "The Honeycombs"
+                "George H. Hansen Peak"
             ],
             "elevation": "2,598m (George H. Hansen Peak)",
             "highPoint": {
@@ -12846,41 +12752,48 @@
                 "lat": 39.2293,
                 "lng": -113.723,
                 "elevM": 2482,
-                "elevFt": 8144,
-                "outside": true
+                "elevFt": 8144
             },
             "polygon": [
                 [
-                    39.057983640140826,
-                    -113.91448974609376
+                    39.058,
+                    -113.914
                 ],
                 [
-                    39.04945214555135,
-                    -113.82110595703125
+                    39.049,
+                    -113.821
                 ],
                 [
-                    39.08463791709379,
-                    -113.76480102539064
+                    39.085,
+                    -113.765
                 ],
                 [
-                    39.1955446697901,
-                    -113.75244140625001
+                    39.15,
+                    -113.715
                 ],
                 [
-                    39.242357901670495,
-                    -113.79432678222658
+                    39.215,
+                    -113.695
                 ],
                 [
-                    39.24023070473079,
-                    -113.8561248779297
+                    39.26,
+                    -113.72
                 ],
                 [
-                    39.13292313203703,
-                    -113.94126892089845
+                    39.26,
+                    -113.8
                 ],
                 [
-                    39.09169961310462,
-                    -113.94332885742189
+                    39.24,
+                    -113.856
+                ],
+                [
+                    39.133,
+                    -113.941
+                ],
+                [
+                    39.092,
+                    -113.943
                 ]
             ]
         },
@@ -13390,7 +13303,7 @@
             "description": "A long, gently tilted Laramide uplift running about 100 miles northwest from near Ridgway toward Grand Junction, west of the Uncompahgre River valley and Montrose. Largely in Uncompahgre National Forest and crossed by the Divide Road, it exposes Precambrian rock in Unaweep Canyon and the Dominguez-Escalante area, and is known for hunting, aspen forests and ponderosa parkland.",
             "peaks": [
                 "Horsefly Peak",
-                "Reade Hill",
+                "Coyote Knob",
                 "Uncompahgre Butte"
             ],
             "elevation": "3,156m (Horsefly Peak)",
@@ -13472,7 +13385,7 @@
             "peaks": [
                 "Piñon Mesa high point",
                 "Haystack Peaks",
-                "Black Ridge"
+                "Oak Hill"
             ],
             "elevation": "2,954m (Piñon Mesa high point (unnamed))",
             "highPoint": {
@@ -13546,7 +13459,7 @@
                 "Ute Peak",
                 "Black Mountain",
                 "Horse Mountain",
-                "Hermano Mountain"
+                "The Knees (Hermano Mountain)"
             ],
             "elevation": "3,043m (Ute Peak)",
             "highPoint": {
@@ -13934,7 +13847,7 @@
                 "West Elk Peak",
                 "Mount Gunnison",
                 "Mount Lamborn",
-                "The Castles"
+                "East Beckwith Mountain"
             ],
             "elevation": "3,975m (West Elk Peak)",
             "highPoint": {
@@ -14180,7 +14093,7 @@
                 "Hyannis Peak",
                 "Sheep Mountain",
                 "Haystack Mountain",
-                "Rabbit Ears Peak"
+                "Whiteley Peak"
             ],
             "elevation": "3,749m (Parkview Mountain)",
             "highPoint": {
@@ -14239,7 +14152,7 @@
                 "Big Agnes Mountain",
                 "Lost Ranger Peak",
                 "Mount Ethel",
-                "Hahns Peak"
+                "Mount Werner"
             ],
             "elevation": "3,714m (Mount Zirkel)",
             "highPoint": {
@@ -14251,48 +14164,32 @@
             },
             "polygon": [
                 [
-                    40.83719066854113,
-                    -106.88186645507814
+                    40.837,
+                    -106.882
                 ],
                 [
-                    40.95656702665609,
-                    -106.91757202148439
+                    41,
+                    -106.92
                 ],
                 [
-                    41.14039880964587,
-                    -107.33779907226564
+                    41,
+                    -106.55
                 ],
                 [
-                    41.347948493443546,
-                    -107.16888427734376
+                    40.946,
+                    -106.566
                 ],
                 [
-                    41.275742324160106,
-                    -106.95190429687501
+                    40.624,
+                    -106.558
                 ],
                 [
-                    41.143501411390766,
-                    -106.66625976562501
+                    40.394,
+                    -106.584
                 ],
                 [
-                    41.05760862509863,
-                    -106.50833129882814
-                ],
-                [
-                    40.94567638358319,
-                    -106.56600952148438
-                ],
-                [
-                    40.62437645591559,
-                    -106.55776977539064
-                ],
-                [
-                    40.39362664052989,
-                    -106.58386230468751
-                ],
-                [
-                    40.384212768155045,
-                    -106.83105468750001
+                    40.384,
+                    -106.831
                 ]
             ]
         },
@@ -14444,17 +14341,17 @@
             "lng": -106,
             "description": "A long ridge running north from near the Eisenhower Tunnel and Silverthorne to Ute Pass, between the Blue River valley (Gore Range to the west) and the Williams Fork valley. Its southern end is protected as the Ptarmigan Peak Wilderness (designated 1993) in White River and Arapaho national forests, with gentle tundra summits above Dillon Reservoir.",
             "peaks": [
+                "Coon Hill",
                 "Ptarmigan Peak",
-                "Ute Peak",
-                "Coon Hill"
+                "Ute Peak"
             ],
-            "elevation": "3,811m (Ptarmigan Peak)",
+            "elevation": "3,888m (Coon Hill)",
             "highPoint": {
-                "name": "Ptarmigan Peak",
-                "lat": 39.6908,
-                "lng": -106.0261,
-                "elevM": 3811,
-                "elevFt": 12504
+                "name": "Coon Hill",
+                "lat": 39.6888,
+                "lng": -105.9457,
+                "elevM": 3888,
+                "elevFt": 12757
             },
             "polygon": [
                 [
@@ -14504,6 +14401,14 @@
                 [
                     39.70824314819603,
                     -106.01394653320312
+                ],
+                [
+                    39.703,
+                    -105.935
+                ],
+                [
+                    39.685,
+                    -105.927
                 ]
             ]
         },
@@ -14529,60 +14434,52 @@
             },
             "polygon": [
                 [
-                    39.999215966720165,
-                    -106.14166259765625
+                    39.999,
+                    -106.142
                 ],
                 [
-                    40.04864272291728,
-                    -106.1224365234375
+                    40.049,
+                    -106.122
                 ],
                 [
-                    40.056001090767424,
-                    -106.06338500976564
+                    40.056,
+                    -106.063
                 ],
                 [
-                    39.998163944585805,
-                    -105.92742919921876
+                    39.998,
+                    -105.927
                 ],
                 [
-                    39.9665957444875,
-                    -105.84915161132814
+                    39.967,
+                    -105.849
                 ],
                 [
-                    39.929747745342944,
-                    -105.79902648925783
+                    39.93,
+                    -105.799
                 ],
                 [
-                    39.86706060290204,
-                    -105.74958801269533
+                    39.867,
+                    -105.75
                 ],
                 [
-                    39.787961519016065,
-                    -105.79559326171876
+                    39.78,
+                    -105.82
                 ],
                 [
-                    39.690280594818034,
-                    -105.89859008789064
+                    39.775,
+                    -105.9
                 ],
                 [
-                    39.65434146406167,
-                    -106.01806640625001
+                    39.76,
+                    -106.02
                 ],
                 [
-                    39.71352536237346,
-                    -106.01531982421875
+                    39.792,
+                    -106.037
                 ],
                 [
-                    39.74943369178247,
-                    -106.01806640625001
-                ],
-                [
-                    39.791654835253425,
-                    -106.03729248046875
-                ],
-                [
-                    39.94343646197423,
-                    -106.09909057617188
+                    39.943,
+                    -106.099
                 ]
             ]
         },
@@ -15026,7 +14923,7 @@
             "peaks": [
                 "Cathey Peak",
                 "Sacramento Peak",
-                "Benson Ridge"
+                "Alamo Peak"
             ],
             "elevation": "2,940m (Cathey Peak)",
             "highPoint": {
@@ -15038,80 +14935,68 @@
             },
             "polygon": [
                 [
-                    33.050112271849656,
-                    -105.94116210937501
+                    33.05,
+                    -105.941
                 ],
                 [
-                    33.22030778968541,
-                    -106.01394653320312
+                    33.22,
+                    -105.9
                 ],
                 [
-                    33.49216199827286,
-                    -106.01394653320312
+                    33.3,
+                    -105.7
                 ],
                 [
-                    33.597462845626424,
-                    -105.89584350585939
+                    33.33,
+                    -105.4
                 ],
                 [
-                    33.59174327144985,
-                    -105.69122314453126
+                    33.3,
+                    -104.95
                 ],
                 [
-                    33.5184992376561,
-                    -105.40283203125001
+                    32.938,
+                    -104.911
                 ],
                 [
-                    33.36953127791294,
-                    -105.17211914062501
+                    32.661,
+                    -105.073
                 ],
                 [
-                    33.343148788082694,
-                    -104.88922119140625
+                    32.628,
+                    -105.146
                 ],
                 [
-                    32.93838636388491,
-                    -104.91119384765625
+                    32.582,
+                    -105.173
                 ],
                 [
-                    32.66134422267952,
-                    -105.07324218750001
+                    32.323,
+                    -105.141
                 ],
                 [
-                    32.62780989050403,
-                    -105.14602661132812
+                    32.17,
+                    -105.142
                 ],
                 [
-                    32.58153501413734,
-                    -105.17349243164064
+                    32.339,
+                    -105.395
                 ],
                 [
-                    32.32311510197487,
-                    -105.14053344726564
+                    32.462,
+                    -105.574
                 ],
                 [
-                    32.16980038880356,
-                    -105.14190673828126
+                    32.52,
+                    -105.78
                 ],
                 [
-                    32.33936056505929,
-                    -105.39459228515626
+                    32.657,
+                    -105.892
                 ],
                 [
-                    32.462267257639176,
-                    -105.57449340820314
-                ],
-                [
-                    32.520183997176844,
-                    -105.78048706054688
-                ],
-                [
-                    32.65671954513891,
-                    -105.89172363281251
-                ],
-                [
-                    32.828827094089085,
-                    -105.95352172851564
+                    32.829,
+                    -105.954
                 ]
             ]
         }

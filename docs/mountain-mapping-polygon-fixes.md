@@ -1,68 +1,58 @@
-# Mountain Mapping: proposed polygon fixes
+# Mountain Mapping: polygon follow-ups
 
-Follow-up to the range-data research for `mountain-mapping.html` (`data/mountainRanges.json`). Every range now has a researched `highPoint`, `peaks` and `description`. The research also showed that some of the hand-drawn polygons are in the wrong place, too large, or overlap a neighbouring range. This file lists the changes proposed for a separate PR. Edit polygons with `polygon-editor.html`; its export keeps `highPoint`.
+Follow-up to the range-data research for `mountain-mapping.html` (`data/mountainRanges.json`). The first polygon pass is done: every range's `highPoint` now lies inside its own polygon, and no range shows a neighbour's summit as its own. What's left needs a decision or more research. Edit polygons with `polygon-editor.html`; its export keeps `highPoint`.
 
-**How the high points were chosen.** For each range the research took the highest summit inside our polygon (checked by ray-cast point-in-polygon). Where the range's own, commonly cited high point lies outside the polygon, the real summit was kept and is flagged `"outside": true`. The popup then says "outside the drawn outline". Fixing a polygon below means:
+## Done in the first polygon pass
 
-1. Redraw the polygon.
-2. Check that the listed high point falls inside it, then drop `"outside": true`.
-3. Where a fix changes which summit is highest inside the polygon, update `highPoint`, `elevation` and the first entry of `peaks`.
+- **Moved or extended so the range's real high point is inside:**
+  - Caribou Range: moved southwest of Palisades Reservoir.
+  - Bull Valley Mountains, Conger Range: extended (Confusion Range trimmed to make room for Conger).
+  - Little Snowy Mountains: extended west (Big Snowy Mountains trimmed).
+- **Extended, and the high point switched to the true one:**
+  - Lewis Range → Mount Cleveland.
+  - Skeena Mountains → Shedin Peak.
+  - Ochoco Mountains → Lookout Mountain.
+  - Boise Mountains → Two Point Mountain (Smoky Mountains trimmed).
+- **Trimmed so they stop covering a neighbour:**
+  - Wilson Range: now just the ridge around Mount Boswell.
+  - Sierra Madre and Park Range: split at the Wyoming line.
+  - Tepee Mountains: the Colorado part removed.
+  - Smoky Mountains: the Sawtooth lobe removed.
+  - Boulder Mountains (ID): the White Clouds removed.
+  - Vasquez Mountains: south of Jones Pass removed.
+  - Hart Ranges: the Continental Ranges tip removed.
+  - Owl Creek Mountains: east of Wind River Canyon removed.
+  - Sacramento Mountains: Sierra Blanca excluded, so Cathey Peak stays the high point.
 
-Coordinates are `lat, lng`. Elevations are in feet.
+## Done after the peak review
 
-## 1. Range high point outside the polygon (`"outside": true` today)
+Reviewers checked every listed peak and high point against GNIS, Wikipedia, SummitPost, PeakVisor, Lists of John and BC Geographical Names (751 of 828 peaks confirmed in their range; 57 more are GNIS summits inside the outline that no source assigns to a range, and were kept).
 
-| Range | High point (should be inside) | Where it is | Proposed change |
-|---|---|---|---|
-| Caribou Range | Caribou Mountain, 9,803 ft (43.0934, -111.3116) | About 20 km away. The polygon sits **northeast** of Palisades Reservoir and covers the Snake River Range (Mount Baird ~10,025 ft, Palisades Peak); the Caribou Range is **southwest** of the reservoir | Move the polygon to about 42.95–43.45 N, 111.05–111.55 W, taking in Big Elk Mountain, Poker Peak and Black Mountain. Consider adding a **Snake River Range** entry for the current outline |
-| Bull Valley Mountains | Lost Peak, 7,516 ft (37.4753, -113.9116) | About 7 km northwest; the polygon covers only the southeast half of the range. Gutz Peak (7,447 ft) is also outside | Extend west/northwest to about -114.0 at 37.5 N |
-| Conger Range | Conger Mountain, 8,144 ft (39.2293, -113.7230) | About 4 km east of the east edge (-113.75); the polygon covers the low hills to the west | Move the east edge to about -113.70 |
-| Little Snowy Mountains | Unnamed high point, 6,260 ft (46.7523, -109.1728) | About 2.3 km west of the edge; the highest ground inside is only ~5,940 ft | Extend west |
+- **Dropped:** Continental Mountains — no database knows a range by that name, and its peaks are the Front Range's.
+- **High points corrected:** Hazelton → Howson Peak; Williams Fork → Coon Hill (polygon extended east to it); Valley Mountains → Stevens Benchmark (8,436 ft); Big Snowy (Greathouse Peak's position), Gros Ventre (Doubletop's position); elevations for Clover (Elly Mountain, 7,479 ft), Cricket, Tendoy, Apgar.
+- **Tepee Mountains:** trimmed at the Utah line. Bender Mountain (~8,990 ft) is on the north rim of Browns Park, the eastern end of the Uinta uplift, not in the Tepees.
+- **Sierra Madre:** kept split at the Wyoming line; the description notes that the range's overall top, Buck Mountain (11,396 ft), is counted with the Park Range here.
+- **Peaks replaced or dropped:** ridges, cliffs, spires and duplicate names (Black Ridge, The Castles, Reade Hill, Benson Ridge, Knife Blade Ridge, Mud Springs Point, Cinnabar Mountain, Tash Peak), peaks of neighbouring ranges (Rabbit Ears Peak, Hahns Peak in the Park Range, Sawtell, Petticoat, Quigg, Sundance Mountain, Vimy, The Honeycombs, Pentagon, Silvertip, Bear Mountain (Ferris), Timber Hill, Ogden Mountain, Mount St. Patrick), and misspelt names (Little Joe Peak, Bald Butte, Tahoari, Mather Peaks, Elly Mountain, The Knees).
 
-## 2. Range high point outside the polygon (a lower summit is shown instead)
+## Still open
 
-These ranges show the highest summit inside the polygon. After the fix, switch `highPoint` to the true one.
-
-| Range | Shown now | True high point | Proposed change |
-|---|---|---|---|
-| Lewis Range | Mount Stimson, 10,147 ft | **Mount Cleveland**, 10,469 ft (48.9249, -113.8482), ~4 km outside the northwest edge | Extend northwest to include Cleveland (and take it out of the Wilson Range, see section 3) |
-| Skeena Mountains | Tsatia Mountain, 7,694 ft (PeakVisor only) | **Shedin Peak**, ~8,470 ft / 2,579–2,588 m (55.939, -127.480), ~19 km outside; Shelagyote and Motase are also outside | Extend east to about -126.9 and south to about 55.2 to take in the Atna, Sicintine and Babine ranges |
-| Ochoco Mountains | Mount Pisgah, 6,816 ft | **Lookout Mountain**, 6,926 ft (44.327, -120.373), ~6 km south; Spanish Peak (6,871 ft) is also outside to the east | Extend south and east |
-| Boise Mountains | Steel Mountain, 9,730 ft | **Two Point Mountain**, 10,124 ft (43.737, -114.977), ~17 km east | Extend east |
-| Williams Fork Mountains | Ptarmigan Peak, 12,504 ft | **Coon Hill**, 12,757 ft (~39.689, -105.945), ~6 km east; it currently falls inside the **Vasquez** polygon | Optional: extend east to Coon Hill and trim Vasquez to match. Peakbagger treats this area as a separate "South Williams Fork Mountains" with Ptarmigan as its high point, so keeping Ptarmigan is defensible |
-| Goose Creek Mountains | Judd Mountain, 7,884 ft (low confidence) | Unclear. The GNIS range point (41.626, -114.125) is ~7 km southwest of the polygon, and the polygon holds a higher Twin Peaks (~8,412 ft, 41.926, -113.864) that probably belongs to the Albion / Grouse Creek area | Re-check the range's extent, likely shift the polygon southwest, then re-pick the high point |
-
-## 3. Polygon takes in a neighbouring range
-
-These ranges show their own high point correctly. The polygon also covers a neighbour's (sometimes higher) summits, so shrink or trim it.
-
-| Range | What it overlaps | Proposed change |
+| Range | Issue | Options |
 |---|---|---|
-| Wilson Range | Mount Cleveland (Glacier NP's highest), Kaina Mountain, Miche Wabun Peak, Sofa Mountain, all Lewis Range | Shrink to the small border ridge around Mount Boswell: about 48.97–49.05 N, 113.80–113.90 W |
-| Sierra Madre | Southern half reaches into Colorado's Park Range (Mount Zirkel Wilderness, summits to ~12,000 ft) | Shift north. The range runs to ~41.4 N, and Bridger Peak (41.1865, -107.0320) is only 0.4 km inside the north edge today |
-| Tepee Mountains | Reaches far southeast into Moffat County, CO: Cold Spring Mountain, Diamond Peak (~9,666 ft), Pine Mountain, Bender Mountain | Shrink to about 40.97–41.06 N, 109.08–109.22 W |
-| Smoky Mountains | Northwest lobe covers the southern Sawtooths (Mount Cramer, Decker, Thompson, Snowyside) | Trim the northwest lobe |
-| Boulder Mountains (ID) | White Cloud Peaks (Castle Peak 11,815 ft, 44.040, -114.587), which are higher than Ryan Peak | Trim the north / northwest part, or add a **White Cloud Mountains** entry |
-| Blue Mountains | Wallowa Mountains (Sacajawea Peak 9,838 ft), which have their own entry | Trim the Wallowa area out |
-| Grass Mountains (ID) | Patrick Butte, Bruin Mountain, Hard Butte, Granite Mountain, usually assigned to neighbouring ranges | Shrink to the range as Lists of John / Idaho Climbing Guide define it, around Peak 8180 |
-| Vasquez Mountains | Southern lobe, south of Jones Pass / Woods Creek, holds Front Range divide peaks (Pettingell Peak 13,559 ft, The Citadel, Hagar Mountain) and Coon Hill | Trim the south end |
-| Continental Mountains | An obscure GNIS name for part of the Front Range. The polygon overlaps the Front Range polygon and holds Grays, Torreys, Mount Blue Sky and Bierstadt | Decide whether to keep it. Either drop the entry or shrink it to a distinct sub-area |
-| Hart Ranges | South tip takes in Mount Sir Alexander and Mount Ida (Continental Ranges) | Trim the south end to about 54.1 N |
-| Owl Creek Mountains | East end, east of Wind River Canyon (~108.2 W), covers the Bridger Mountains (Copper Mountain, Guffy Peak) | Trim the east end, or add a **Bridger Mountains (WY)** entry |
-| Sacramento Mountains | North end (to 33.6 N) includes Sierra Blanca (11,981 ft), usually treated as its own range | Either trim north of the Rio Ruidoso and keep Cathey Peak (9,645 ft), or keep the broad definition and switch the high point to Sierra Blanca (33.3743, -105.8087) |
+| Goose Creek Mountains | Low confidence. The GNIS range point (41.626, -114.125) is ~7 km southwest of the polygon. Lists of John's "Goose Creek Mountains HP" (8,687 ft, 41.9265, -113.8062) falls inside the Albion Mountains polygon, so the two sources disagree on where one range ends | Re-research the extent, likely shift southwest, then re-pick the high point |
+| Wilson Range | No database names a high point; after dropping Vimy Peak only Mount Boswell is listed | Find more peaks, or fold it into the Lewis Range |
+| Grass Mountains (ID) | The polygon is larger than the range as Lists of John / Idaho Climbing Guide define it: Patrick Butte, Bruin Mountain, Hard Butte and Granite Mountain are inside | Shrink around Peak 8180 once the range's extent is confirmed |
+| Blue Mountains | Drawn as the umbrella range, so it contains the Wallowa, Elkhorn, Strawberry, Greenhorn, Aldrich, Ochoco and Maury polygons | Keep it as the umbrella (current), or trim it to the Blues proper |
+| Rampart Range | Thunder Butte (9,837 ft), which some lists name as the high point, is ~5 km west of the polygon (~39.17, -105.20) | Extend west only if Thunder Butte should count |
+| Dry Range | The highest ground inside (unnamed, ~6,530 ft) sits on the west edge and may belong to the Big Belt foothills | Trimming the west edge makes the 6,176 ft summit at 46.8136, -111.2241 the high point |
+| Tunp Range | The high point shown, Lake Mountain (9,401 ft), is at the polygon's northern tip and may belong to the Salt River / Wyoming ranges | Trim the north tip if confirmed |
 
-## 4. Smaller edge cases (no change needed unless redrawing nearby)
+## Possible new entries
 
-- **St. Joe Mountains**: Stevens Peak (6,838 ft) is ~3.3 km beyond the east end, but it sits on the Bitterroot crest and isn't usually counted. Latour Peak is correct.
-- **Rampart Range**: Thunder Butte (9,837 ft), which some lists name as the high point, is ~5 km west of the polygon (~39.17, -105.20). Devils Head is shown. Extend west only if Thunder Butte should count.
-- **Dry Range**: the highest ground inside (unnamed, ~6,530 ft) sits on the west edge and may belong to the Big Belt foothills. Trimming the west edge would make the 6,176 ft summit at 46.8136, -111.2241 the high point.
-- **Tunp Range**: the high point shown, Lake Mountain (9,401 ft), is at the polygon's northern tip and may belong to the Salt River / Wyoming ranges.
-- **West Elk Mountains**: also includes Ruby Range summits (Mount Owen, Purple Peak). They are lower than West Elk Peak, so there's no effect.
+The trims left these ranges without a polygon of their own:
 
-## Checklist for the polygon PR
+- **Snake River Range**: the old Caribou outline, northeast of Palisades Reservoir, high point Mount Baird (~10,025 ft).
+- **White Cloud Mountains**: the area cut from Boulder Mountains (ID), high point Castle Peak (11,815 ft).
+- **Bridger Mountains (WY)**: the area cut from Owl Creek, east of Wind River Canyon.
+- **Sierra Blanca**: the area cut from the Sacramentos (11,981 ft).
 
-- [ ] Redraw the polygons in sections 1–3 in `polygon-editor.html`.
-- [ ] Re-run the point-in-polygon check for every `highPoint`, and clear `"outside": true` where it now falls inside.
-- [ ] Update `highPoint` / `elevation` / `peaks[0]` for section 2 ranges whose true high point is now inside.
-- [ ] Decide on the new entries suggested above (Snake River Range, White Cloud Mountains, Bridger Mountains (WY)) and on Continental Mountains.
-- [ ] Delete this file once done.
+Each would need the same research as the rest: high point, peaks and description.

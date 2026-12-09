@@ -55,6 +55,9 @@ class MountainRangeMapper {
         ];
 
         const rangeBounds = L.latLngBounds([]);
+        // High-point markers clutter the whole-Rockies view, so they appear
+        // only once the map is zoomed in to range level.
+        const summits = L.layerGroup();
         allRanges.forEach(range => {
             const color = this.getRegionColor(range);
             if (range.polygon) rangeBounds.extend(range.polygon);
@@ -93,9 +96,18 @@ class MountainRangeMapper {
                 L.marker([hp.lat, hp.lng], {
                     icon: L.divIcon({ className: 'range-summit-icon', html: '▲', iconSize: [14, 14], iconAnchor: [7, 9] }),
                     title: `${hp.name} (${range.name})`
-                }).addTo(map).bindPopup(this.createPopupContent(range));
+                }).addTo(summits).bindPopup(this.createPopupContent(range));
             }
         });
+
+        const SUMMIT_MIN_ZOOM = 6;
+        const toggleSummits = () => {
+            const show = map.getZoom() >= SUMMIT_MIN_ZOOM;
+            if (show && !map.hasLayer(summits)) summits.addTo(map);
+            else if (!show && map.hasLayer(summits)) map.removeLayer(summits);
+        };
+        map.on('zoomend', toggleSummits);
+        toggleSummits();
 
         // The fixed zoom-4 view is wider than a phone screen; zoom out until
         // every range fits (a desktop-width map already shows them all).
