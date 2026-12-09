@@ -86,6 +86,15 @@ class MountainRangeMapper {
                 const popupContent = this.createPopupContent(range);
                 marker.bindPopup(popupContent);
             }
+
+            // Summit marker on the range's high point
+            const hp = range.highPoint;
+            if (hp && hp.lat != null) {
+                L.marker([hp.lat, hp.lng], {
+                    icon: L.divIcon({ className: 'range-summit-icon', html: '▲', iconSize: [14, 14], iconAnchor: [7, 9] }),
+                    title: `${hp.name} (${range.name})`
+                }).addTo(map).bindPopup(this.createPopupContent(range));
+            }
         });
 
         // The fixed zoom-4 view is wider than a phone screen; zoom out until
@@ -104,10 +113,14 @@ class MountainRangeMapper {
     }
 
     createPopupContent(range) {
+        const hp = range.highPoint;
+        const highest = hp
+            ? `${hp.name} — ${hp.elevFt.toLocaleString('en-US')} ft (${hp.elevM.toLocaleString('en-US')} m)${hp.outside ? ' <em>(outside the drawn outline)</em>' : ''}`
+            : range.elevation;
         return `
             <div class="mountain-popup">
                 <h3>${range.name}</h3>
-                <p><strong>Highest Point:</strong> ${range.elevation}</p>
+                <p><strong>Highest Point:</strong> ${highest}</p>
                 <p><strong>Description:</strong> ${range.description}</p>
                 <p><strong>Notable Peaks:</strong></p>
                 <ul>
@@ -143,6 +156,14 @@ style.textContent = `
         font-size: 0.9em;
     }
     
+    .range-summit-icon {
+        color: #222;
+        font-size: 12px;
+        line-height: 14px;
+        text-align: center;
+        text-shadow: 0 0 2px #fff, 0 0 2px #fff;
+    }
+
     .mountain-popup ul {
         margin: 5px 0;
         padding-left: 20px;
