@@ -60,7 +60,7 @@
                 "Sedgwick Peak",
                 "Haystack Mountain",
                 "Snow Peak",
-                "Petticoat Peak"
+                "Mount Putnam"
             ],
             "elevation": "2,826m (Bonneville Peak)",
             "highPoint": {
@@ -625,7 +625,7 @@
             "peaks": [
                 "Baldy Mountain",
                 "Wellen Peak",
-                "Little Joe Butte",
+                "Little Joe Peak",
                 "Centennial Mountain",
                 "Bowery Peak"
             ],
@@ -743,7 +743,7 @@
             "peaks": [
                 "Cloud Peak",
                 "Black Tooth Mountain",
-                "Mather Peak",
+                "Mather Peaks",
                 "Bomber Mountain",
                 "Medicine Mountain"
             ],
@@ -2588,7 +2588,7 @@
             "description": "A low eastern continuation of the Big Snowy Mountains in Fergus and Golden Valley counties, central Montana, south of Lewistown. The range is a gentle, partly forested limestone uplift of ranch and public land; Bold Butte is its named landmark near the centre.",
             "peaks": [
                 "Little Snowy high point (unnamed)",
-                "Bold Butte"
+                "Bald Butte"
             ],
             "elevation": "1,908m (Little Snowy high point (unnamed))",
             "highPoint": {
@@ -2641,13 +2641,13 @@
             "peaks": [
                 "Greathouse Peak",
                 "Old Baldy",
-                "Knife Blade Ridge"
+                "Lost Peak"
             ],
             "elevation": "2,646m (Greathouse Peak)",
             "highPoint": {
                 "name": "Greathouse Peak",
-                "lat": 46.7533,
-                "lng": -109.3145,
+                "lat": 46.7684,
+                "lng": -109.3568,
                 "elevM": 2646,
                 "elevFt": 8681
             },
@@ -3008,7 +3008,7 @@
             "peaks": [
                 "Sheep Point",
                 "Targhee Peak",
-                "Sawtell Peak",
+                "Coffin Mountain",
                 "Lionhead"
             ],
             "elevation": "3,234m (Sheep Point)",
@@ -3393,8 +3393,7 @@
             "description": "A northeast-trending range between Dillon and Sheridan, Montana, bounded by the Beaverhead River on the northwest and the Ruby River and Ruby Reservoir on the east. Mostly BLM land, about 26,600 acres are in the Ruby Mountains Wilderness Study Area; Ruby Peak rises at its northeast end.",
             "peaks": [
                 "Ruby Peak",
-                "Benson Peak",
-                "Timber Hill"
+                "Benson Peak"
             ],
             "elevation": "2,862m (Ruby Peak)",
             "highPoint": {
@@ -3640,8 +3639,8 @@
                 "Red Mountain",
                 "Scapegoat Mountain",
                 "Flint Mountain",
-                "Pentagon Mountain",
-                "Silvertip Mountain"
+                "Evans Peak",
+                "Caribou Peak"
             ],
             "elevation": "2,869m (Red Mountain)",
             "highPoint": {
@@ -3887,8 +3886,7 @@
             "lng": -113.8,
             "description": "A small ridge straddling the Alberta–Montana border between Upper Waterton Lake and the Belly River, in Waterton Lakes National Park and the northeast corner of Glacier National Park. Named for Lt. Charles William Wilson, secretary to the British Boundary Commission of 1858–1862, it is part of the Waterton-Glacier International Peace Park.",
             "peaks": [
-                "Mount Boswell",
-                "Vimy Peak"
+                "Mount Boswell"
             ],
             "elevation": "2,454m (Mount Boswell)",
             "highPoint": {
@@ -4227,13 +4225,13 @@
                 "Huckleberry Mountain",
                 "Apgar Mountain"
             ],
-            "elevation": "2,018m (Apgar Mountains High Point (Point 6651))",
+            "elevation": "2,027m (Apgar Mountains High Point (Point 6651))",
             "highPoint": {
                 "name": "Apgar Mountains High Point (Point 6651)",
                 "lat": 48.5585,
                 "lng": -114.0825,
-                "elevM": 2018,
-                "elevFt": 6622
+                "elevM": 2027,
+                "elevFt": 6651
             },
             "polygon": [
                 [
@@ -4465,7 +4463,7 @@
                 "Black Mountain",
                 "Nevada Mountain",
                 "Granite Butte",
-                "Ogden Mountain"
+                "Greenhorn Mountain"
             ],
             "elevation": "2,539m (Black Mountain)",
             "highPoint": {
@@ -5201,7 +5199,6 @@
             "peaks": [
                 "Mount Ovington",
                 "Mount Crysdale",
-                "Mount St. Patrick",
                 "Mount Petrie"
             ],
             "elevation": "2,941m (Mount Ovington)",
@@ -5408,18 +5405,18 @@
             "lng": -127.6,
             "description": "An interior range of northwestern British Columbia between the Coast Mountains' Kitimat Ranges and the Bulkley River, reaching from the Nass River south to the Nechako Reservoir. It includes the Bulkley, Tahtsa, Nass and Kispiox ranges. Hudson Bay Mountain's ski area overlooks Smithers, the Seven Sisters rise near Kitwanga, and the Tseax Cone volcano lies in the Nass Ranges.",
             "peaks": [
+                "Howson Peak",
                 "Weeskinisht Peak (Seven Sisters Peaks)",
                 "Hudson Bay Mountain",
-                "Brian Boru Peak",
-                "Howson Peak"
+                "Brian Boru Peak"
             ],
-            "elevation": "2,747m (Weeskinisht Peak (Seven Sisters Peaks))",
+            "elevation": "2,759m (Howson Peak)",
             "highPoint": {
-                "name": "Weeskinisht Peak (Seven Sisters Peaks)",
-                "lat": 54.9681,
-                "lng": -128.2319,
-                "elevM": 2747,
-                "elevFt": 9012
+                "name": "Howson Peak",
+                "lat": 54.4183,
+                "lng": -127.7439,
+                "elevM": 2759,
+                "elevFt": 9052
             },
             "polygon": [
                 [
@@ -6251,7 +6248,6 @@
                 "Bloody Dick Peak",
                 "Painter Peak",
                 "Harrison Peak",
-                "Tash Peak",
                 "Browns Peak"
             ],
             "elevation": "2,993m (Bloody Dick Peak)",
@@ -6376,13 +6372,13 @@
                 "Timber Butte",
                 "Graphite Mountain"
             ],
-            "elevation": "2,953m (Ellis Peak)",
+            "elevation": "2,956m (Ellis Peak)",
             "highPoint": {
                 "name": "Ellis Peak",
                 "lat": 44.7488,
                 "lng": -112.9992,
-                "elevM": 2953,
-                "elevFt": 9688
+                "elevM": 2956,
+                "elevFt": 9699
             },
             "polygon": [
                 [
@@ -6703,7 +6699,7 @@
                 "Congdon Peak",
                 "Dome Shaped Mountain",
                 "Skalkaho Mountain",
-                "Quigg Peak"
+                "Signal Rock"
             ],
             "elevation": "2,743m (Kent Peak)",
             "highPoint": {
@@ -6889,7 +6885,7 @@
                 "East Saint Marys Peak",
                 "Gray Wolf Peak",
                 "Mount Calowahcan",
-                "Glacier Peak"
+                "Lowary Peak"
             ],
             "elevation": "2,986m (McDonald Peak)",
             "highPoint": {
@@ -7432,7 +7428,7 @@
             "description": "A volcanic range in Owyhee County, southwestern Idaho, extending into Malheur County, Oregon, south of the Snake River. Its silver and gold lodes made Silver City and De Lamar boomtowns in the 1860s; open-pit mining returned in the 1970s, and the Oregon end includes Mahogany Mountain and the Lake Owyhee volcanic field.",
             "peaks": [
                 "Hayden Peak",
-                "Cinnabar Mountain",
+                "Turntable Mountain",
                 "War Eagle Mountain",
                 "Quicksilver Mountain"
             ],
@@ -7880,15 +7876,11 @@
                     -109.22
                 ],
                 [
-                    40.97,
+                    41,
                     -109.22
                 ],
                 [
-                    40.96,
-                    -109.12
-                ],
-                [
-                    40.99,
+                    41,
                     -109.07
                 ],
                 [
@@ -7965,7 +7957,7 @@
             "name": "Sierra Madre",
             "lat": 41,
             "lng": -106.8,
-            "description": "The Wyoming continuation of Colorado's Park Range, straddling the Continental Divide in Carbon County between Encampment and Baggs, within Medicine Bow National Forest. Wyoming Highway 70 crosses it at Battle Pass, and the range holds the Huston Park and Encampment River wilderness areas and the historic Grand Encampment copper district.",
+            "description": "The Wyoming continuation of Colorado's Park Range, straddling the Continental Divide in Carbon County between Encampment and Baggs, within Medicine Bow National Forest. Wyoming Highway 70 crosses it at Battle Pass, and the range holds the Huston Park and Encampment River wilderness areas and the historic Grand Encampment copper district. Bridger Peak is its highest point in Wyoming; the range's overall top, Buck Mountain (11,396 ft), stands just south of the state line, where this map counts it with the Park Range.",
             "peaks": [
                 "Bridger Peak",
                 "Quartzite Peak",
@@ -8285,8 +8277,8 @@
             "elevation": "3,571m (Doubletop Peak)",
             "highPoint": {
                 "name": "Doubletop Peak",
-                "lat": 43.3486,
-                "lng": -110.2869,
+                "lat": 43.3485,
+                "lng": -110.2896,
                 "elevM": 3571,
                 "elevFt": 11717
             },
@@ -8416,8 +8408,7 @@
             "lng": -107.3,
             "description": "A short, steep range of granite and upturned Paleozoic limestone in northern Carbon County, central Wyoming, between Muddy Gap and the Seminoe Mountains, south of the Sweetwater River valley. Its core is the Ferris Mountains Wilderness Study Area managed by the Bureau of Land Management.",
             "peaks": [
-                "Ferris Mountains High Point",
-                "Bear Mountain"
+                "Ferris Mountains High Point"
             ],
             "elevation": "3,059m (Ferris Mountains High Point)",
             "highPoint": {
@@ -8540,7 +8531,7 @@
             "peaks": [
                 "Warren Peak (Bear Lodge Mountain)",
                 "Sheep Nose Mountain",
-                "Sundance Mountain"
+                "Ragged Top"
             ],
             "elevation": "2,024m (Warren Peak (Bear Lodge Mountain))",
             "highPoint": {
@@ -9793,18 +9784,19 @@
             "lng": -112,
             "description": "A low, 28-mile range of rounded, juniper-covered knolls in central Utah, straddling the borders of Juab, Millard, Sanpete and Sevier counties between Scipio and the Sevier River valley near Gunnison. Bald Knoll, at the southern end, is the highest point.",
             "peaks": [
+                "Stevens Benchmark",
                 "Bald Knoll",
                 "Three Knolls",
                 "Indian Knoll",
                 "Dairy Knoll"
             ],
-            "elevation": "2,037m (Bald Knoll)",
+            "elevation": "2,571m (Stevens Benchmark)",
             "highPoint": {
-                "name": "Bald Knoll",
-                "lat": 39.0033,
-                "lng": -111.9652,
-                "elevM": 2037,
-                "elevFt": 6682
+                "name": "Stevens Benchmark",
+                "lat": 39.0603,
+                "lng": -111.9976,
+                "elevM": 2571,
+                "elevFt": 8436
             },
             "polygon": [
                 [
@@ -10883,7 +10875,7 @@
             "peaks": [
                 "Griffin Top",
                 "Barney Top",
-                "Mud Springs Point",
+                "Griffin Point",
                 "Powell Point"
             ],
             "elevation": "3,291m (Griffin Top)",
@@ -11019,13 +11011,13 @@
                 "Headlight Mountain",
                 "Poison Mountain"
             ],
-            "elevation": "2,196m (Cricket Mountains High Point)",
+            "elevation": "2,204m (Cricket Mountains High Point)",
             "highPoint": {
                 "name": "Cricket Mountains High Point",
                 "lat": 38.8929,
                 "lng": -113.0092,
-                "elevM": 2196,
-                "elevFt": 7204
+                "elevM": 2204,
+                "elevFt": 7231
             },
             "polygon": [
                 [
@@ -11127,18 +11119,18 @@
             "lng": -114.3,
             "description": "A rugged volcanic range in southeastern Lincoln County, Nevada, southeast of Caliente between Meadow Valley Wash and the Utah line. Much of it is in the Clover Mountains Wilderness, with colourful rhyolite spires, canyons and perennial streams, ponderosa pine and aspen, and Mojave influences such as Joshua trees on its southern edge.",
             "peaks": [
-                "Ella Mountain",
+                "Elly Mountain",
                 "Sawmill Mountain",
                 "Jacks Mountain",
                 "Fife Mountain"
             ],
-            "elevation": "2,253m (Ella Mountain)",
+            "elevation": "2,280m (Elly Mountain)",
             "highPoint": {
-                "name": "Ella Mountain",
+                "name": "Elly Mountain",
                 "lat": 37.4591,
                 "lng": -114.468,
-                "elevM": 2253,
-                "elevFt": 7392
+                "elevM": 2280,
+                "elevFt": 7479
             },
             "polygon": [
                 [
@@ -11406,7 +11398,7 @@
             "peaks": [
                 "West Mountain Peak",
                 "Jarvis Peak",
-                "Tahoari Peak"
+                "Tahoari"
             ],
             "elevation": "2,342m (West Mountain Peak)",
             "highPoint": {
@@ -12268,101 +12260,6 @@
             ]
         },
         {
-            "name": "Continental Mountains",
-            "lat": 39.5,
-            "lng": -105.8,
-            "description": "A USGS-named stretch of the Front Range crest in Clear Creek County centred on Grays Peak, the highest point on the Continental Divide in North America, south of I-70 between Loveland Pass and Georgetown. Its 14ers — Grays, Torreys, Mount Blue Sky and Bierstadt — are among Colorado's most climbed, reached from Stevens Gulch, Guanella Pass and the Mount Blue Sky road.",
-            "peaks": [
-                "Grays Peak",
-                "Torreys Peak",
-                "Mount Blue Sky",
-                "Mount Bierstadt",
-                "Mount Edwards"
-            ],
-            "elevation": "4,352m (Grays Peak)",
-            "highPoint": {
-                "name": "Grays Peak",
-                "lat": 39.6339,
-                "lng": -105.8175,
-                "elevM": 4352,
-                "elevFt": 14278
-            },
-            "polygon": [
-                [
-                    39.85282948915942,
-                    -105.74752807617189
-                ],
-                [
-                    39.84933714459665,
-                    -105.63697814941408
-                ],
-                [
-                    39.80345892691414,
-                    -105.55870056152345
-                ],
-                [
-                    39.713195235836636,
-                    -105.55114746093751
-                ],
-                [
-                    39.66953859855014,
-                    -105.57861328125001
-                ],
-                [
-                    39.610317001114836,
-                    -105.59234619140625
-                ],
-                [
-                    39.57010204091117,
-                    -105.62530517578126
-                ],
-                [
-                    39.45992071505938,
-                    -105.70770263671876
-                ],
-                [
-                    39.356997989081975,
-                    -105.83404541015626
-                ],
-                [
-                    39.26455666920438,
-                    -105.95901489257814
-                ],
-                [
-                    39.24009775278025,
-                    -106.01669311523438
-                ],
-                [
-                    39.35912164077546,
-                    -106.05789184570312
-                ],
-                [
-                    39.44719624154272,
-                    -106.02355957031251
-                ],
-                [
-                    39.54680902749028,
-                    -106.02905273437501
-                ],
-                [
-                    39.60714298454368,
-                    -106.02767944335939
-                ],
-                [
-                    39.65050861556158,
-                    -105.99884033203126
-                ],
-                [
-                    39.69384706191196,
-                    -105.86425781250001
-                ],
-                [
-                    39.78044236972201,
-                    -105.79421997070314
-                ]
-            ]
-        },
-        {
             "name": "Rampart Range",
             "lat": 39.2,
             "lng": -105,
@@ -12707,8 +12604,7 @@
             "lng": -113.4,
             "description": "A narrow 20-mile range in west-central Juab County, Utah, south of the Great Salt Lake Desert. Fish Springs National Wildlife Refuge, a spring-fed marsh and former Pony Express station site, lies along its northeast base; George H. Hansen Peak has over 3,600 ft of prominence.",
             "peaks": [
-                "George H. Hansen Peak",
-                "The Honeycombs"
+                "George H. Hansen Peak"
             ],
             "elevation": "2,598m (George H. Hansen Peak)",
             "highPoint": {
@@ -13407,7 +13303,7 @@
             "description": "A long, gently tilted Laramide uplift running about 100 miles northwest from near Ridgway toward Grand Junction, west of the Uncompahgre River valley and Montrose. Largely in Uncompahgre National Forest and crossed by the Divide Road, it exposes Precambrian rock in Unaweep Canyon and the Dominguez-Escalante area, and is known for hunting, aspen forests and ponderosa parkland.",
             "peaks": [
                 "Horsefly Peak",
-                "Reade Hill",
+                "Coyote Knob",
                 "Uncompahgre Butte"
             ],
             "elevation": "3,156m (Horsefly Peak)",
@@ -13489,7 +13385,7 @@
             "peaks": [
                 "Piñon Mesa high point",
                 "Haystack Peaks",
-                "Black Ridge"
+                "Oak Hill"
             ],
             "elevation": "2,954m (Piñon Mesa high point (unnamed))",
             "highPoint": {
@@ -13563,7 +13459,7 @@
                 "Ute Peak",
                 "Black Mountain",
                 "Horse Mountain",
-                "Hermano Mountain"
+                "The Knees (Hermano Mountain)"
             ],
             "elevation": "3,043m (Ute Peak)",
             "highPoint": {
@@ -13951,7 +13847,7 @@
                 "West Elk Peak",
                 "Mount Gunnison",
                 "Mount Lamborn",
-                "The Castles"
+                "East Beckwith Mountain"
             ],
             "elevation": "3,975m (West Elk Peak)",
             "highPoint": {
@@ -14197,7 +14093,7 @@
                 "Hyannis Peak",
                 "Sheep Mountain",
                 "Haystack Mountain",
-                "Rabbit Ears Peak"
+                "Whiteley Peak"
             ],
             "elevation": "3,749m (Parkview Mountain)",
             "highPoint": {
@@ -14256,7 +14152,7 @@
                 "Big Agnes Mountain",
                 "Lost Ranger Peak",
                 "Mount Ethel",
-                "Hahns Peak"
+                "Mount Werner"
             ],
             "elevation": "3,714m (Mount Zirkel)",
             "highPoint": {
@@ -14445,17 +14341,17 @@
             "lng": -106,
             "description": "A long ridge running north from near the Eisenhower Tunnel and Silverthorne to Ute Pass, between the Blue River valley (Gore Range to the west) and the Williams Fork valley. Its southern end is protected as the Ptarmigan Peak Wilderness (designated 1993) in White River and Arapaho national forests, with gentle tundra summits above Dillon Reservoir.",
             "peaks": [
+                "Coon Hill",
                 "Ptarmigan Peak",
-                "Ute Peak",
-                "Coon Hill"
+                "Ute Peak"
             ],
-            "elevation": "3,811m (Ptarmigan Peak)",
+            "elevation": "3,888m (Coon Hill)",
             "highPoint": {
-                "name": "Ptarmigan Peak",
-                "lat": 39.6908,
-                "lng": -106.0261,
-                "elevM": 3811,
-                "elevFt": 12504
+                "name": "Coon Hill",
+                "lat": 39.6888,
+                "lng": -105.9457,
+                "elevM": 3888,
+                "elevFt": 12757
             },
             "polygon": [
                 [
@@ -14505,6 +14401,14 @@
                 [
                     39.70824314819603,
                     -106.01394653320312
+                ],
+                [
+                    39.703,
+                    -105.935
+                ],
+                [
+                    39.685,
+                    -105.927
                 ]
             ]
         },
@@ -15019,7 +14923,7 @@
             "peaks": [
                 "Cathey Peak",
                 "Sacramento Peak",
-                "Benson Ridge"
+                "Alamo Peak"
             ],
             "elevation": "2,940m (Cathey Peak)",
             "highPoint": {
