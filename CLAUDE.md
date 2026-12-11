@@ -179,7 +179,7 @@ Base URL: `https://strava-worker.justinguyette.workers.dev`
 
 ### Adding Content
 
-- **New adventure category**: Add entries to `data/adventures.js`, create trip report HTML in `/trip-reports/`
+- **New adventure category**: Add entries to `data/adventures.js`, create trip report HTML in `/trip-reports/`. A trip with several sports is entered once, under the sport that drove it, with the others in `also` (e.g. `also: ['hiking']`); `adventures.html` lists it in those sections too and cards label it "Cycling · Hiking"
 - **New map data**: Add JSON to `/data/`, fetch and render in the relevant JS file
 - **New page**: Create HTML file at root, link `js/navbar-component.js` and use `<nav-bar>` element, add corresponding CSS/JS files as needed. For search engines: give it a `<title>` (search phrase first, "— Justin Guyette" last), a meta description and a `<link rel="canonical">` to its full URL, and add it to `sitemap.xml`; a test / tool / private page gets `<meta name="robots" content="noindex">` instead and stays out of the sitemap. Trip reports also carry an `Article` JSON-LD block (home and About carry the `Person`). `js/navbar-component.js`'s app back bar shows the title up to its first " — " or ": "
 - **New hunter feature**: Add section to `strava.html`, implement in `js/strava.js`, add KV key + endpoints to `worker.js`; give the section an `id`, add it to `HUNTER_SECTIONS` (overview card + deep link) and, if it has a cheap headline number, derive it in the worker's `/summary` and `hunterStatText()`. For the MCP server, add it to `MCP_HUNTERS` in `worker.js` and its names to `scripts/build-hunter-names.py`

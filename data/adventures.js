@@ -1,4 +1,9 @@
 // Adventure data for featured adventures page
+//
+// A trip with more than one sport lives once, in the category of the sport
+// that drove it, and lists the others in `also` (keys of `categories`, e.g.
+// also: ['hiking']): adventures.html shows it in each of those sections too,
+// and cards label it "Cycling · Hiking".
 const adventureData = {
     // Featured adventures - prominently displayed at top of page
     featured: [
@@ -168,6 +173,16 @@ const adventureData = {
                 completed: true,
                 date: '2026',
                 link: 'trip-reports/italy-bike-tour.html'
+            },
+            {
+                id: 'glacier-canadian-rockies',
+                title: 'Glacier to the Canadian Rockies',
+                image: 'images/cycling/glacier-rockies.jpg',
+                category: 'Cycling',
+                also: ['hiking'], // also listed under these categories (keys of `categories`)
+                completed: true,
+                date: '2026',
+                link: 'trip-reports/glacier-canadian-rockies.html'
             },
             {
                 id: 'mt-blue-sky',

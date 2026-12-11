@@ -190,7 +190,7 @@ function renderLatestTrips() {
                  loading="lazy" decoding="async" width="640" height="400"
                  onerror="this.onerror=null;this.src='images/placeholder-adventure.svg'">
             <div class="home-trip-body">
-                <span class="home-trip-category">${escapeHtml(r.category)}</span>
+                <span class="home-trip-category">${escapeHtml([r.category, ...(Array.isArray(r.also) ? r.also.map(c => c.charAt(0).toUpperCase() + c.slice(1)) : [])].join(' · '))}</span>
                 <h3 class="home-trip-title">${escapeHtml(r.title)}</h3>
                 <span class="home-trip-year">${escapeHtml(r.date)}</span>
             </div>
