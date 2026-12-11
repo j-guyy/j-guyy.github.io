@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0d0b">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/connect/icon-192.png">
+    <title>Glacier to the Canadian Rockies: Bike &amp; Hike Road Trip — Trip Report | Justin Guyette</title>
+    <meta name="description" content="A 15-day road trip from Colorado to Glacier, Waterton, Banff, Jasper and Kootenay: Going-to-the-Sun Road and the Icefields Parkway by bike, Crypt Lake and Iceberg Lake on foot, and a proposal at Lake Minnewanka.">
+    <meta property="og:title" content="Glacier to the Canadian Rockies: Bike &amp; Hike Road Trip — Trip Report | Justin Guyette">
+    <meta property="og:description" content="A 15-day road trip from Colorado to Glacier, Waterton, Banff, Jasper and Kootenay: Going-to-the-Sun Road and the Icefields Parkway by bike, Crypt Lake and Iceberg Lake on foot, and a proposal at Lake Minnewanka.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://j-guyy.github.io/trip-reports/glacier-canadian-rockies.html">
+    <meta property="og:image" content="https://j-guyy.github.io/images/cycling/glacier-rockies.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Glacier to the Canadian Rockies: Bike &amp; Hike Road Trip — Trip Report | Justin Guyette">
+    <meta name="twitter:description" content="A 15-day road trip from Colorado to Glacier, Waterton, Banff, Jasper and Kootenay: Going-to-the-Sun Road and the Icefields Parkway by bike, Crypt Lake and Iceberg Lake on foot, and a proposal at Lake Minnewanka.">
+    <meta name="twitter:image" content="https://j-guyy.github.io/images/cycling/glacier-rockies.jpg">
+    <link rel="stylesheet" href="../css/base.css?v=20261110d">
+    <link rel="stylesheet" href="../css/layout.css?v=20261110d">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261110d">
+    <link rel="stylesheet" href="../css/tripreports.css?v=20261110d">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.css" integrity="sha384-JQaqyMC8J0ygnGFuDB9Vjn9x7TwupGxHjwm2wZt4f06IDWA1lLFj6yejevbbJb7X" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="../css/leaflet.css?v=20261203a"/>
+    <link rel="canonical" href="https://j-guyy.github.io/trip-reports/glacier-canadian-rockies.html">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Glacier to the Canadian Rockies: Bike & Hike Road Trip — Trip Report", "description": "A 15-day road trip from Colorado to Glacier, Waterton, Banff, Jasper and Kootenay: Going-to-the-Sun Road and the Icefields Parkway by bike, Crypt Lake and Iceberg Lake on foot, and a proposal at Lake Minnewanka.", "image": "https://j-guyy.github.io/images/cycling/glacier-rockies.jpg", "url": "https://j-guyy.github.io/trip-reports/glacier-canadian-rockies.html", "mainEntityOfPage": "https://j-guyy.github.io/trip-reports/glacier-canadian-rockies.html", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Justin Guyette", "url": "https://j-guyy.github.io/"}}</script>
+    <style>
+        .stage-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .stage-table th, .stage-table td { padding: 0.55rem 0.6rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+        .stage-table th { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+        .stage-table td.num, .stage-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .stage-table tr.leg td { padding-top: 1.1rem; font-weight: 600; border-bottom: none; opacity: 0.85; }
+        .stage-table tfoot td { font-weight: 700; border-bottom: none; }
+        .stage-table tfoot tr + tr td { font-weight: 400; opacity: 0.8; }
+        .stage-table a { color: inherit; }
+        .stage-wrap { overflow-x: auto; }
+        @media (max-width: 600px) { .stage-table .col-date { display: none; } }
+        .trip-photo { margin: 1.25rem 0; }
+        .trip-photo img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); display: block; }
+        .trip-photo figcaption { font-size: 0.85rem; opacity: 0.7; margin-top: 0.4rem; text-align: center; }
+        .photo-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 15px; }
+        .photo-pair:empty { display: none; }
+        #trip-map { aspect-ratio: 4 / 3; border-radius: 8px; }
+        .trip-legend { background: rgba(20, 20, 20, 0.85); color: #eee; padding: 6px 10px; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+        .trip-legend span { display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+    </style>
+</head>
+
+<body class="page tr-background trip-report">
+
+    <nav-bar base-path="../"></nav-bar>
+
+    <div class="content">
+        <!-- Hero: add images/cycling/glacier-rockies.jpg (also the adventures card + share image) -->
+        <div class="hero"
+            style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.65)), url('../images/cycling/glacier-rockies.jpg'); background-size: cover; background-position: center;">
+            <h1>Glacier to the Canadian Rockies</h1>
+            <h2>Two weeks of bikes, bears, glaciers and one big question</h2>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="status-banner">
+            <div class="status-icon">💍</div>
+            <div class="status-text">
+                <span class="status-label">Mission Status</span>
+                <span class="status-value">ENGAGED</span>
+            </div>
+            <div class="status-checkmark">✓</div>
+        </div>
+
+        <!-- Quick Stats (Strava: the trip's rides, hikes and runs, Jun 18 – Jul 2, 2026) -->
+        <div class="section">
+            <div class="climb-data">
+                <div class="stat-item">
+                    <div class="stat-label">Ridden</div>
+                    <div class="stat-value">222 mi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Hiked</div>
+                    <div class="stat-value">64 mi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Elevation Gain</div>
+                    <div class="stat-value">28,698 ft</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">National Parks</div>
+                    <div class="stat-value">5</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Date</div>
+                    <div class="stat-value">Jun – Jul 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Report Section -->
+        <div class="section">
+            <h2>The Adventure</h2>
+            <div class="trip-content">
+                <p>Fifteen days, two countries and five national parks: north from Colorado through Wyoming and
+                    Montana to Glacier, across the border to Waterton, up through Banff and the Icefields Parkway to
+                    Jasper, and back down through Kootenay. We rode the big roads (Going-to-the-Sun, Lake Louise and
+                    Moraine Lake, the Icefields Parkway), hiked whatever the grizzlies left open, soaked in three hot
+                    springs, and somewhere in the middle of it all, I asked Monica to marry me.</p>
+
+                <p>The day before we left, I picked up my gravel bike from REI. I'd had their shop put a mountain
+                    bike rear derailleur on it, with a Wolf Tooth Tanpan to match the cable pull of my drop-bar
+                    shifters. The result: the low end is LOW, and the bike is now great for steep climbing at a high
+                    cadence. This trip was its first real test.</p>
+
+                <h3>Day 1 — Red Grade Road</h3>
+                <p>We drove up to Sheridan and parked in the little town of Big Horn to test the new gearing on Red
+                    Grade Road, a super steep gravel climb into the Bighorns. The bike held up great. The outside of
+                    my knee, not so much. It's been struggling with cycling lately, so we bailed partway up.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/red-grade.jpg" alt="Testing the new gearing on Red Grade Road" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Testing the new gearing on Red Grade Road</figcaption></figure></div>
+
+                <h3>Day 2 — Over the Bighorns to Helena</h3>
+                <p>The Bighorn 100 was running right where we'd planned to hike, so we pivoted and drove straight
+                    for Bighorn Canyon. The drive over the Bighorn Mountains was beautiful, and we pulled off at
+                    overlook after overlook. The canyon was cool, but the water was so silty that we skipped the
+                    swim.</p>
+
+                <p>Next, a stop in an empty field so Monica could test fire her bear spray. We were about to enter
+                    grizzly country, and I needed her ready. In Red Lodge we stretched our legs on the Palisades
+                    Trail: Monica ran while I hiked, until my knee acted up again and I sat down on the trail to wait
+                    for her. Then she called me, sounding distressed, and hung up immediately. I started running
+                    toward her. Turns out her phone had just died. She was not being attacked by a bear.</p>
+
+                <p>Whole Foods in Bozeman for dinner, then we sent it the rest of the way to Helena.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/bighorn-canyon.jpg" alt="Devil Canyon Overlook in Bighorn Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Devil Canyon Overlook in Bighorn Canyon</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/bear-spray.jpg" alt="Bear spray test fire" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Bear spray test fire</figcaption></figure></div>
+
+                <h3>Day 3 — Avalanche Lake, singing</h3>
+                <p>Much less driving. We slept in, reached Kalispell around lunchtime, ate GIGANTIC acai bowls from a
+                    cart, and grabbed poke bowls to save for camp dinner. Then we drove right past our campground and
+                    into Glacier National Park to Avalanche Lake. It was nearly sunset, so we parked right at the
+                    trailhead.</p>
+
+                <p>We were a little spooked: dusk is prime grizzly time, and we'd heard about a fatal grizzly attack
+                    near this trail not long before, the first grizzly death in the park in 20 years. So we sang "99 Bottles of Beer on the Wall" at the top of our
+                    lungs and made it all the way down to one bottle. Zero bears. Back at Apgar Campground, we ate our
+                    poke bowls.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/avalanche-lake.jpg" alt="Avalanche Lake at sunset" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Avalanche Lake at sunset</figcaption></figure></div>
+
+                <h3>Day 4 — Going-to-the-Sun Road, car free</h3>
+                <p>The queen stage. The day before, we'd found out it was the last day Going-to-the-Sun Road would be
+                    closed to cars. Think about how sick that is. We broke down camp, parked by Lake McDonald and
+                    rode up to Logan Pass. It was unbelievably beautiful, with so many e-bikes. The climb itself
+                    wasn't hard: super mellow grades the whole way, and my knee didn't complain until we were pretty
+                    deep into the ride.</p>
+
+                <p>At the top we hiked to Hidden Lake Overlook through the snow in our bike shoes, and Monica had a
+                    moment with a baby mountain goat before its mother nudged it away. The descent was magical, and we
+                    passed most of the e-bikes on the way down.</p>
+
+                <p>With the road still closed to cars, we drove the long way around the park, stopping at a lodge
+                    restaurant where the locals clearly go (tofu, chicken and veggies, plus a chatty, very drunk local).
+                    Just before our campground we spotted a ranger and a few people pulled over: our first grizzly of
+                    the trip, a mother with cubs. Bear count: 1.</p>
+
+                <p>Monica was nervous about camping at Many Glacier, which often goes "hard-sided camping only" (no
+                    tents; cars and RVs only) when the bears are too active. Bear country is a whole process: every
+                    night everything, toiletries included, goes in the bear canister, and the canister goes in the
+                    bear box or the car. So much to think about that you normally wouldn't.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/gtsr-climb.jpg" alt="Climbing Going-to-the-Sun Road with no cars" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing Going-to-the-Sun Road with no cars</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/logan-pass.jpg" alt="Logan Pass" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Logan Pass</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/hidden-lake.jpg" alt="Hidden Lake Overlook, in bike shoes" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Hidden Lake Overlook, in bike shoes</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/mountain-goat.jpg" alt="Monica's baby mountain goat" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica's baby mountain goat</figcaption></figure></div>
+
+                <h3>Day 5 — Iceberg Lake, and into Canada</h3>
+                <p>No grizzly problems overnight. At the trailhead, many trails were closed for bear activity, so we
+                    took a local's recommendation: Iceberg Lake. The clouds hid the mountains, though not in an eerie,
+                    foggy way. Just before the lake we hit a huge line: the park crew was installing the wooden bridge
+                    over the river, which they take out every October and put back every June. I wanted to just walk
+                    through the river. Monica thought that would be rude to everyone in line. We waited.</p>
+
+                <p>Iceberg Lake lived up to its name: chunks of ice were breaking off the walls of the bowl and
+                    floating in the lake. A little kid named Ethan grabbed one and dragged it out of the water. Monica
+                    was PRESSED.</p>
+
+                <p>On the drive north a big cinnamon black bear walked along the road (bear count: 2). Across the
+                    border into Waterton Lakes, Canadian national park #1, we camped at the townsite campground, right in town, which gave Monica some peace
+                    of mind: more developed, fewer bears. Ferry tickets for the morning, then a walk around town buying
+                    gifts.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/iceberg-lake.jpg" alt="Icebergs in Iceberg Lake" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Icebergs in Iceberg Lake</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/waterton.jpg" alt="Waterton townsite" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Waterton townsite</figcaption></figure></div>
+
+                <h3>Day 6 — Crypt Lake</h3>
+                <p>We took the second ferry of the morning, on purpose: let the first boat scare off the bears.
+                    People talked about the catwalk, the tunnel and the ladder like they'd be scary, but they were
+                    child's play. We passed a ton of people and caught up with the first boat. To pass the time we
+                    played "what would you be?" When I asked which country she'd be, Monica said Switzerland, and the
+                    woman we were passing at that moment burst out laughing. She was from Switzerland.</p>
+
+                <p>Crypt Lake was so clear, with a tint of green. On the way down we met an 83-year-old man who'd
+                    wanted to hike to Crypt Lake his whole life, and he was powering through it. Very inspiring. We
+                    were the second group down, which guaranteed us seats on the first boat back.</p>
+
+                <p>Back in town it was acai time. The good smoothie place was supposedly closing within minutes, so
+                    Monica sprinted there (the hours online were wrong; we had plenty of time). A couple our age in
+                    running vests started chatting with us. They were mountain runners from Banff, and they gave us a
+                    ton of beta on trail runs up north. I wish we weren't both injured. Then we drove across the
+                    plains to Calgary, with the front range of the Canadian Rockies alongside, which is unbelievably
+                    cooler than ours. Indian food that took an hour and a half to arrive, a short night ride around
+                    Calgary, and Monica's first five-star hotel.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/crypt-lake-ladder.jpg" alt="The ladder on the way to Crypt Lake" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The ladder on the way to Crypt Lake</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/crypt-lake.jpg" alt="Crypt Lake" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Crypt Lake</figcaption></figure></div>
+
+                <h3>Day 7 — Lake Louise and Moraine Lake by bike</h3>
+                <p>On to Banff, Canadian national park #2. We rode up the Lake Louise and Moraine Lake roads on a perfectly sunny day, with
+                    gorgeous views the whole way, then rolled the Bow Valley Parkway.</p>
+                <!-- TODO: more on this day -->
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/lake-louise.jpg" alt="Lake Louise" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Lake Louise</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/moraine-lake.jpg" alt="Moraine Lake" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Moraine Lake</figcaption></figure></div>
+
+                <h3>Day 8 — Johnston Canyon and the hot springs</h3>
+                <p>Johnston Canyon and the Ink Pots in the morning, then a ride out to the Banff Upper Hot Springs
+                    and back. Another grizzly from the car. Bear count: 3.</p>
+                <!-- TODO: more on this day -->
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/johnston-canyon.jpg" alt="Johnston Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Johnston Canyon</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/ink-pots.jpg" alt="The Ink Pots" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Ink Pots</figcaption></figure></div>
+
+                <h3>Day 9 — Rest day, and the proposal</h3>
+                <p>That morning I told Monica I'd just booked us a dinner reservation for that night. I'd actually
+                    booked it weeks earlier, because it had to be at a very specific time. We lifted and stretched at
+                    a local gym, which felt great. When she asked what to wear, flannel and jeans or a nice top and a
+                    mini skirt, I said "it's a nicer place." Mini skirt. Bingo.</p>
+
+                <p>At dinner I got nervous, but held it together. Then we drove to Lake Minnewanka, where I knew exactly where my photographer was
+                    waiting, but I had to make it look like I was hunting for a viewpoint of a certain mountain. I had
+                    no idea which mountains were around there, so I made one up.</p>
+
+                <p>I spotted the photographer on a peninsula, walked over and made small talk, and asked if she'd
+                    take a photo of us. I threw down my fanny pack while sneaking out the ring, and told Monica to face
+                    the other way for the photo. The moment she did, I got down on one knee. When she turned back
+                    around I opened the box (upside down; I fixed it quickly) and asked her to marry me.</p>
+
+                <p>She froze. A full statue. "What?" Then: "Are you being for real right now?" I slid the ring on
+                    without her ever actually saying yes. I asked, "Can I give you a hug?" She didn't even raise her
+                    arms. Total statue. When I told her the photographer was staged, she laughed, but she was so caught
+                    off guard that she stayed in shock through most of the photo shoot. Eventually she cried, and it
+                    sank in.</p>
+
+                <p>On the way out we passed some bighorn sheep, and she showed them her ring. I slept unbelievably
+                    well that night. She didn't sleep a wink.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/proposal.jpg" alt="The proposal at Lake Minnewanka" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Lake Minnewanka</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/engaged.jpg" alt="Engaged" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Engaged!</figcaption></figure></div>
+
+                <h3>Day 10 — Riding the Icefields Parkway</h3>
+                <p>A woman at a Banff bike shop had tipped us off about Nordegg: a little town east of the Parkway
+                    that's just starting to build up and has hardly any tourists. With rain forecast all night and
+                    first-come, first-served campsites, we booked a private room at the hostel there instead.</p>
+
+                <p>We rode from Lake Louise up to Peyto Lake and back. After being spoiled by a car-free
+                    Going-to-the-Sun Road, the traffic on the Parkway was frustrating, but Peyto Lake was SO
+                    beautiful, and Monica got a great photo of her ring with the lake behind it. A massive meal at the
+                    Lake Louise Village Grill, then the drive toward Nordegg, with a stop at Mistaya Canyon (crazy water
+                    velocity) and a quick sunset hike with big views back to the Rockies. The hostel was waaay out a
+                    dirt road, and we made it just before reception closed. Clean bathrooms and a comfortable bed,
+                    which is a win for a last-minute booking.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/icefields-parkway.jpg" alt="Riding the Icefields Parkway" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Riding the Icefields Parkway</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/peyto-lake.jpg" alt="The ring at Peyto Lake" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The ring at Peyto Lake</figcaption></figure></div>
+
+                <figure class="trip-photo"><img src="../images/cycling/glacier/mistaya-canyon.jpg" alt="Mistaya Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Mistaya Canyon</figcaption></figure>
+
+                <h3>Day 11 — North on the Parkway, and Monica's first glacier</h3>
+                <p>A day of stops. Panther Falls down toward Bridal Veil Falls (Panther was way cooler, and far less
+                    sketchy to reach). Parker Ridge for our first look at a major glacier, which Monica loved. Then into
+                    Jasper, Canadian national park #3, and the toe of the Athabasca Glacier: Monica's first time on a glacier! A guide watched me
+                    steer her away from a snow bridge over a 90-foot crevasse and told me I had good decision making.
+                    Stanley Falls was buggy and not very scenic, but good movement; Sunwapta and Athabasca Falls were
+                    basically pull-offs. Dinner in Jasper, then a last-minute hotel near the park's east entrance to
+                    dodge another night of rain.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/parker-ridge.jpg" alt="The Saskatchewan Glacier from Parker Ridge" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Saskatchewan Glacier from Parker Ridge</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/athabasca-glacier.jpg" alt="Monica's first glacier: the Athabasca" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica's first glacier: the Athabasca</figcaption></figure></div>
+
+                <h3>Day 12 — Smoky Jasper</h3>
+                <p>We woke up to haze across Jasper, reportedly from a big wildfire near the park. It was sad to see
+                    how much of the forest and the town itself the 2024 Jasper wildfire destroyed. We hiked the
+                    classic Sulphur Skyline above Miette Hot Springs, then soaked: good, but SUPER buggy, with dead bugs
+                    floating on the surface. The cold plunge was a nice touch that Banff Upper didn't have.</p>
+
+                <p>Too smoky for Maligne Lake, and Maligne Canyon was still closed after the fires, so we used our
+                    time at the (viewless) Maligne overlook to reorganize the car. Dinner at the bar at The Raven Bistro,
+                    with a bartender who was super into US sports, then a long drive south. The whole Icefields Parkway
+                    was smoky, and we were so glad we'd ridden and driven it when we did. We made it all the way to a
+                    cheap motel in Radium Hot Springs.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/sulphur-skyline.jpg" alt="Sulphur Skyline in the smoke" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sulphur Skyline in the smoke</figcaption></figure></div>
+
+                <h3>Day 13 — Kootenay, and back to the US</h3>
+                <p>A morning hike in Kootenay, Canadian national park #4, then the Radium Hot Springs: the biggest of
+                    the three. I thought it was the hottest; Monica thought Banff was. We lost each other for a while
+                    because she thought the lap pool was the only pool while I was in the hot spring proper. We
+                    alternated between the hot pool and a cold plunge that was definitely colder than Miette's, along
+                    with a local dirtbag who comes every day and is trying to get a job with Parks Canada.</p>
+
+                <p>Then the Hoodoos Trail near Fairmont Hot Springs in the rain, and a gravel ride on the Chief
+                    Isadore Trail out of Cranbrook. We crossed back into the US at Roosville, had really good Indian
+                    food in Kalispell (no ninety-minute wait this time), and drove to Helena in the dark. Deer and elk
+                    kept appearing on a 70 mph highway: we'd be mid-conversation and then ZOOM, I'd be swerving around
+                    a giant elk. Honestly really spooky.</p>
+
+                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/glacier/hoodoos.jpg" alt="The Hoodoos near Fairmont Hot Springs" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Hoodoos near Fairmont Hot Springs</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/glacier/chief-isadore.jpg" alt="Gravel on the Chief Isadore Trail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Gravel on the Chief Isadore Trail</figcaption></figure></div>
+
+                <h3>Day 14 — Across Montana and Wyoming</h3>
+                <p>The Whole Foods hot bar in Bozeman (it never disappoints),
+                    a walk along the Yellowstone River in Billings, and out of the alpine into the Great Plains. In
+                    Casper I went for my first trail run since surgery, ten rounds of one minute on, one minute
+                    walking, then Thai food just before closing.</p>
+
+                <h3>Day 15 — Venue tours, and home</h3>
+                <p>We drove the rest of Wyoming and stopped in Estes Park to tour wedding venues on the way home. Then home, laundry, and packing for the next
+                    one.</p>
+            </div>
+        </div>
+
+        <!-- Route map (data/glacier-canadian-rockies.json, js/glacier-canadian-rockies.js) -->
+        <div class="section">
+            <h2>The Route</h2>
+            <div id="trip-map" class="map-container"></div>
+        </div>
+
+        <!-- Day by day (Strava; rides, hikes and runs; walks left out) -->
+        <div class="section">
+            <h2>Day by Day</h2>
+            <div class="stage-wrap">
+                <table class="stage-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th class="col-date">Date</th>
+                            <th></th>
+                            <th>Activity</th>
+                            <th class="num">Miles</th>
+                            <th class="num">Climb (ft)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="leg"><td colspan="6">Wyoming &amp; Montana</td></tr>
+                        <tr><td>1</td><td class="col-date">Jun 18</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18979127690" target="_blank" rel="noopener">Red Grade Road (ish)</a></td><td class="num">25.0</td><td class="num">1,877</td></tr>
+                        <tr><td>2</td><td class="col-date">Jun 19</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/18989764277" target="_blank" rel="noopener">Palisades Trail</a></td><td class="num">4.5</td><td class="num">899</td></tr>
+                        <tr class="leg"><td colspan="6">Glacier</td></tr>
+                        <tr><td>3</td><td class="col-date">Jun 20</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19006281286" target="_blank" rel="noopener">Avalanche Lake</a></td><td class="num">4.7</td><td class="num">817</td></tr>
+                        <tr><td>4</td><td class="col-date">Jun 21</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19016417077" target="_blank" rel="noopener">GTSR Ride: Uphill</a></td><td class="num">19.9</td><td class="num">3,596</td></tr>
+                        <tr><td>4</td><td class="col-date">Jun 21</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19016458332" target="_blank" rel="noopener">Hidden Lake Overlook</a></td><td class="num">2.7</td><td class="num">669</td></tr>
+                        <tr><td>4</td><td class="col-date">Jun 21</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19016417051" target="_blank" rel="noopener">GTSR Ride: Downhill</a></td><td class="num">19.8</td><td class="num">210</td></tr>
+                        <tr><td>5</td><td class="col-date">Jun 22</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19027094519" target="_blank" rel="noopener">Iceberg Lake</a></td><td class="num">10.2</td><td class="num">1,549</td></tr>
+                        <tr class="leg"><td colspan="6">Waterton &amp; Banff</td></tr>
+                        <tr><td>5</td><td class="col-date">Jun 22</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19029327337" target="_blank" rel="noopener">Grand Tour of Waterton Town</a></td><td class="num">2.3</td><td class="num">66</td></tr>
+                        <tr><td>6</td><td class="col-date">Jun 23</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19040608116" target="_blank" rel="noopener">Crypt Lake</a></td><td class="num">11.4</td><td class="num">3,022</td></tr>
+                        <tr><td>6</td><td class="col-date">Jun 23</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19044618572" target="_blank" rel="noopener">Calgary!</a></td><td class="num">2.8</td><td class="num">33</td></tr>
+                        <tr><td>7</td><td class="col-date">Jun 24</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19055251305" target="_blank" rel="noopener">Lake Louise + Moraine Lake!</a></td><td class="num">22.2</td><td class="num">2,087</td></tr>
+                        <tr><td>7</td><td class="col-date">Jun 24</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19056663614" target="_blank" rel="noopener">Bow Valley Parkway</a></td><td class="num">16.2</td><td class="num">673</td></tr>
+                        <tr><td>8</td><td class="col-date">Jun 25</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19065085431" target="_blank" rel="noopener">Johnston: Approach</a></td><td class="num">0.7</td><td class="num">49</td></tr>
+                        <tr><td>8</td><td class="col-date">Jun 25</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19067026489" target="_blank" rel="noopener">Johnston Canyon + Ink Pots</a></td><td class="num">7.6</td><td class="num">1,624</td></tr>
+                        <tr><td>8</td><td class="col-date">Jun 25</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19067026356" target="_blank" rel="noopener">Return from Johnston</a></td><td class="num">0.6</td><td class="num">20</td></tr>
+                        <tr><td>8</td><td class="col-date">Jun 25</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19069786352" target="_blank" rel="noopener">To/From Hot Springs</a></td><td class="num">36.3</td><td class="num">1,693</td></tr>
+                        <tr class="leg"><td colspan="6">Icefields Parkway &amp; Jasper</td></tr>
+                        <tr><td>10</td><td class="col-date">Jun 27</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/19091357406" target="_blank" rel="noopener">Icefields Parkway!</a></td><td class="num">55.7</td><td class="num">3,179</td></tr>
+                        <tr><td>10</td><td class="col-date">Jun 27</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19093140335" target="_blank" rel="noopener">Mistaya Canyon!</a></td><td class="num">1.4</td><td class="num">331</td></tr>
+                        <tr><td>10</td><td class="col-date">Jun 27</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19093140322" target="_blank" rel="noopener">Siffleur Falls (ish)</a></td><td class="num">1.9</td><td class="num">89</td></tr>
+                        <tr><td>11</td><td class="col-date">Jun 28</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19103343932" target="_blank" rel="noopener">Panther Falls</a></td><td class="num">0.9</td><td class="num">325</td></tr>
+                        <tr><td>11</td><td class="col-date">Jun 28</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19103343898" target="_blank" rel="noopener">Parker Ridge!</a></td><td class="num">2.8</td><td class="num">945</td></tr>
+                        <tr><td>11</td><td class="col-date">Jun 28</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19104009750" target="_blank" rel="noopener">Toe of Athabasca!</a></td><td class="num">3.3</td><td class="num">896</td></tr>
+                        <tr><td>11</td><td class="col-date">Jun 28</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19105095790" target="_blank" rel="noopener">Stanley Falls</a></td><td class="num">2.1</td><td class="num">384</td></tr>
+                        <tr><td>12</td><td class="col-date">Jun 29</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19115921034" target="_blank" rel="noopener">Sulphur Skyline</a></td><td class="num">5.4</td><td class="num">2,241</td></tr>
+                        <tr class="leg"><td colspan="6">Kootenay &amp; Home</td></tr>
+                        <tr><td>13</td><td class="col-date">Jun 30</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19125993750" target="_blank" rel="noopener">Kootenay: Juniper Overlook</a></td><td class="num">1.2</td><td class="num">262</td></tr>
+                        <tr><td>13</td><td class="col-date">Jun 30</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/19128270093" target="_blank" rel="noopener">Hoodoos</a></td><td class="num">2.1</td><td class="num">427</td></tr>
+                        <tr><td>13</td><td class="col-date">Jun 30</td><td title="Gravel ride">🚴</td><td><a href="https://www.strava.com/activities/19130033966" target="_blank" rel="noopener">Chief Isadore Trail</a></td><td class="num">20.4</td><td class="num">689</td></tr>
+                        <tr><td>14</td><td class="col-date">Jul 1</td><td title="Trail run">🏃</td><td><a href="https://www.strava.com/activities/19145063321" target="_blank" rel="noopener">Trail Running: Phase I</a></td><td class="num">1.8</td><td class="num">46</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2">Total</td><td class="col-date"></td><td></td><td class="num">285.9</td><td class="num">28,698</td></tr>
+                        <tr><td colspan="2">🚴 Rides</td><td class="col-date"></td><td></td><td class="num">221.9</td><td class="num">14,172</td></tr>
+                        <tr><td colspan="2">🥾 On foot</td><td class="col-date"></td><td></td><td class="num">64.0</td><td class="num">14,526</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Strava Activity -->
+        <div class="section">
+            <h2>The Queen Stage: Going-to-the-Sun Road</h2>
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="strava-embed-placeholder" data-embed-type="activity" data-embed-id="19016417077"
+                    data-style="standard" data-from-embed="false"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <script src="../js/fluid-zoom.js?v=20261025b"></script>
+    <script src="../js/map-fixes.js"></script>
+    <script src="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js" integrity="sha384-TqJpQ0URK8MzCC4s3ekivmwQmVfay3oiXhBt/Vl5nViiMrO7+rdFTc5VKDeUuto8" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js" integrity="sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F" crossorigin="anonymous"></script>
+    <script src="../js/glacier-canadian-rockies.js?v=20261211a"></script>
+    <script src="../js/navbar-component.js"></script>
+    <script src="https://strava-embeds.com/embed.js"></script>
+    <script src="../data/adventures.js?v=20261211a"></script>
+    <script src="../js/report-nav.js?v=20261110d"></script>
+</body>
+
+</html>
