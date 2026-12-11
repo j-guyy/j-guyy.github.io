@@ -1,7 +1,7 @@
 // Route map for trip-reports/glacier-canadian-rockies.html.
 // Draws the trip's Strava rides and hikes from data/glacier-canadian-rockies.json
 // (encoded polylines, decoded here), coloured by sport, with a popup per
-// activity and a marker for the proposal spot. The drives between them weren't
+// activity and a marker for Lake Minnewanka. The drives between them weren't
 // recorded, so only the human-powered parts are on the map.
 
 (function () {
@@ -11,7 +11,7 @@
     };
 
     const PLACES = [
-        { name: 'Lake Minnewanka', note: 'Where I proposed · Jun 26', at: [51.2556, -115.4950], ring: true }
+        { name: 'Lake Minnewanka', note: 'Where we got engaged · Jun 26', at: [51.2556, -115.4950], ring: true }
     ];
 
     function escapeHtml(value) {
