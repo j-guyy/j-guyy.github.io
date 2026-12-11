@@ -3,7 +3,7 @@
 // (encoded polylines, decoded here), coloured by sport, with a popup per
 // activity and a marker for Lake Minnewanka. The drives between them weren't
 // recorded: `drives` in the same file is each day's road route (OSRM through the
-// day's stops, starting in Cheyenne), drawn dashed underneath.
+// day's stops, from home in Superior and back), drawn dashed underneath.
 
 (function () {
     const SPORTS = {
@@ -79,7 +79,7 @@
             maxZoom: 22
         }).addTo(map);
 
-        fetch('../data/glacier-canadian-rockies.json?v=20261211b')
+        fetch('../data/glacier-canadian-rockies.json?v=20261211c')
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(data => {
                 const all = L.featureGroup();
