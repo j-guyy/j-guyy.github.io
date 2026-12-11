@@ -2,13 +2,15 @@
 // Draws the trip's Strava rides and hikes from data/glacier-canadian-rockies.json
 // (encoded polylines, decoded here), coloured by sport, with a popup per
 // activity and a marker for Lake Minnewanka. The drives between them weren't
-// recorded, so only the human-powered parts are on the map.
+// recorded: `drives` in the same file is each day's road route (OSRM through the
+// day's stops, starting in Cheyenne), drawn dashed underneath.
 
 (function () {
     const SPORTS = {
         bike: { label: 'Rides', color: '#2f9bd6' },
         foot: { label: 'Hikes & runs', color: '#e0a526' }
     };
+    const DRIVE = { label: 'Drives', color: '#3d4b59', swatch: '#9aa7b4' }; // dark on the map, light in the dark legend
 
     const PLACES = [
         { name: 'Lake Minnewanka', note: 'Where we got engaged · Jun 26', at: [51.2556, -115.4950], ring: true }
@@ -54,7 +56,8 @@
         control.onAdd = function () {
             const div = L.DomUtil.create('div', 'trip-legend');
             div.innerHTML = Object.values(SPORTS).map(s =>
-                `<div><span style="background:${s.color}"></span>${escapeHtml(s.label)}</div>`).join('');
+                `<div><span style="background:${s.color}"></span>${escapeHtml(s.label)}</div>`).join('') +
+                `<div><span class="dashed" style="border-color:${DRIVE.swatch}"></span>${escapeHtml(DRIVE.label)}</div>`;
             return div;
         };
         control.addTo(map);
@@ -76,10 +79,16 @@
             maxZoom: 22
         }).addTo(map);
 
-        fetch('../data/glacier-canadian-rockies.json?v=20261211a')
+        fetch('../data/glacier-canadian-rockies.json?v=20261211b')
             .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
             .then(data => {
                 const all = L.featureGroup();
+                // Drives first, so the rides and hikes draw (and take clicks) on top
+                (data.drives || []).forEach(d => {
+                    L.polyline(decode(d.p), { color: DRIVE.color, weight: 3, opacity: 0.8, dashArray: '7 6' })
+                        .bindPopup(`<strong>Day ${d.day} drive</strong><br>about ${fmt(d.mi, 0)} mi`)
+                        .addTo(all);
+                });
                 data.activities.forEach(act => {
                     const color = (SPORTS[act.sport] || SPORTS.foot).color;
                     const route = decode(act.p);
