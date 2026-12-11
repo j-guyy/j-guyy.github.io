@@ -185,6 +185,15 @@ const adventureData = {
                 link: 'trip-reports/glacier-canadian-rockies.html'
             },
             {
+                id: 'mdw-bike-tour',
+                title: 'Memorial Day Bike Tour',
+                image: 'images/cycling/mdw-bike-tour.jpg',
+                category: 'Cycling',
+                completed: true,
+                date: '2026',
+                link: 'trip-reports/mdw-bike-tour.html'
+            },
+            {
                 id: 'mt-blue-sky',
                 title: 'Mt Blue Sky',
                 image: 'images/cycling/bluesky.jpg',
