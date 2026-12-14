@@ -40,7 +40,6 @@ class NavbarComponent extends HTMLElement {
                         <li class="dropdown tools-dropdown">
                             <a href="#" class="dropbtn">Tools <span class="mobile-plus-icon">▾</span></a>
                             <div class="dropdown-content">
-                                <a href="${basePath}family-travels.html">Family Travels</a>
                                 <a href="${basePath}mountain-mapping.html">Mountain Mapping</a>
                                 <a href="${basePath}colorado-ranges.html">CO Ranges</a>
                                 <a href="${basePath}us-ecoregions.html">Ecoregions</a>
