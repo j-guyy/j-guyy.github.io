@@ -561,7 +561,11 @@
             map = L.map('highway-map', {
                 gestureHandling: true,
                 tap: false, // avoid Leaflet's synthetic-click delay, which breaks the fullscreen gesture on mobile
-                fullscreenControl: true
+                fullscreenControl: true,
+                // Thousands of segments (every western state highway): one
+                // canvas draws and zooms them far faster than an SVG path
+                // each; the tolerance keeps thin lines easy to tap.
+                renderer: L.canvas({ tolerance: 6 })
             }).setView([39.8283, -98.5795], 4);
 
             // On a phone, zoom 4 is wider than the screen and cuts off both
@@ -709,27 +713,30 @@
                         opacity: opacity
                     }).addTo(routeLayer);
 
-                    const typeLabel = isInterstate ? 'Interstate' : 'Highway';
-                    // Built as an element so the button gets a real click
-                    // handler (no route number inside an onclick string).
-                    const popup = document.createElement('div');
-                    popup.innerHTML = `
+                    // Built when opened (thousands of segments), as an
+                    // element so the button gets a real click handler (no
+                    // route number inside an onclick string).
+                    polyline.bindPopup(() => {
+                        const typeLabel = isInterstate ? 'Interstate' : 'Highway';
+                        const popup = document.createElement('div');
+                        popup.innerHTML = `
                             <h4>${escapeHtml(route.number)} - ${escapeHtml(segment.description)}</h4>
                             <p><strong>Type:</strong> ${typeLabel}</p>
                             <p><strong>Distance:</strong> ${escapeHtml(segment.miles)} miles</p>
                             <p><strong>Status (${escapeHtml(activePerson)}):</strong> ${driven ? 'Driven' : 'Not Driven'}</p>
-                    `;
-                    // Owner only (TravelAdmin): the button changes this
-                    // page's copy alone, which reads as broken to a visitor.
-                    if (TravelAdmin.isLoggedIn()) {
-                        const btn = document.createElement('button');
-                        btn.className = 'btn btn-sm';
-                        btn.style.cssText = 'margin-top: 5px; padding: 4px 8px; background: #1976D2; color: white; border: none; border-radius: 3px; cursor: pointer;';
-                        btn.textContent = driven ? 'Mark as Not Driven' : 'Mark as Driven';
-                        btn.addEventListener('click', () => toggleSegment(route.number, index, isInterstate));
-                        popup.appendChild(btn);
-                    }
-                    polyline.bindPopup(popup);
+                        `;
+                        // Owner only (TravelAdmin): the button changes this
+                        // page's copy alone, which reads as broken to a visitor.
+                        if (TravelAdmin.isLoggedIn()) {
+                            const btn = document.createElement('button');
+                            btn.className = 'btn btn-sm';
+                            btn.style.cssText = 'margin-top: 5px; padding: 4px 8px; background: #1976D2; color: white; border: none; border-radius: 3px; cursor: pointer;';
+                            btn.textContent = driven ? 'Mark as Not Driven' : 'Mark as Driven';
+                            btn.addEventListener('click', () => toggleSegment(route.number, index, isInterstate));
+                            popup.appendChild(btn);
+                        }
+                        return popup;
+                    });
                 });
             } else if (route.coordinates && route.coordinates.length > 0) {
                 const driven = isRouteDrivenByPerson(route, activePerson);
