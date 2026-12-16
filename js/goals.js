@@ -26,7 +26,8 @@ const GOAL_HISTORY_WEEKS = 12;
 
 const GOAL_SPORTS = [
     { key: 'run', label: 'Run', icon: '🏃', types: ['Run', 'TrailRun', 'VirtualRun'], metrics: ['time', 'dist'] },
-    { key: 'ride', label: 'Ride', icon: '🚴', types: ['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide', 'Handcycle', 'Velomobile'], metrics: ['time', 'dist', 'vert'] },
+    { key: 'ride', label: 'Ride', icon: '🚴', types: ['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide', 'Handcycle', 'Velomobile'], metrics: ['time'],
+      note: 'Time only: road, gravel, MTB and trainer rides' },
     { key: 'hike', label: 'Hike', icon: '🥾', types: ['Hike', 'Snowshoe'], metrics: ['time', 'dist'] },
     // One climbing goal for everything on foot or skis: run and hike vert
     // count here rather than on their own cards, with Nordic and backcountry
@@ -212,16 +213,23 @@ function goalStreaks(weeks, targets) {
 // ── Load / save ──────────────────────────────────────────────────────────────
 
 // Targets saved before vert moved to Foot & Ski Vert (run.vert / hike.vert)
-// become one climb target, their sum.
+// become one climb target, their sum. Then any metric a sport no longer has
+// is dropped (Ride became time only: trainer rides log no distance or vert).
 function goalMigrate(t) {
-    if (!t || t.climb) return t;
-    const out = { ...t, climb: {} };
-    const sum = (t.run?.vert || 0) + (t.hike?.vert || 0);
-    if (sum > 0) out.climb.vert = sum;
-    for (const k of ['run', 'hike']) {
-        if (out[k]) { out[k] = { ...out[k] }; delete out[k].vert; }
+    if (!t) return t;
+    let out = t;
+    if (!t.climb) {
+        out = { ...t, climb: {} };
+        const sum = (t.run?.vert || 0) + (t.hike?.vert || 0);
+        if (sum > 0) out.climb.vert = sum;
     }
-    return out;
+    const pruned = {};
+    for (const s of GOAL_SPORTS) {
+        if (!out[s.key]) continue;
+        pruned[s.key] = {};
+        for (const k of s.metrics) if (out[s.key][k] != null) pruned[s.key][k] = out[s.key][k];
+    }
+    return pruned;
 }
 
 function goalHasTargets(t) {
