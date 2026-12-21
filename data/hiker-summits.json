@@ -38,5 +38,15 @@
         "replacesIds": [6702270100],
         "replacesNames": [],
         "note": "Top of the Thomas Mountain trail from Edgecomb Pond Road (the Lake George 12ster summit), where the trail carries on to Cat Mountain. OSM's Thomas Mountain node sits about 600 m north in the woods, off any trail."
+    },
+    {
+        "id": -5,
+        "name": "Flume Knob",
+        "lat": 44.37338,
+        "lng": -73.85951,
+        "ele": 700,
+        "replacesIds": [],
+        "replacesNames": [],
+        "note": "Top of the Flume Knob Trail (an Adirondack 29er alternate). OpenStreetMap has no summit node for it."
     }
 ]

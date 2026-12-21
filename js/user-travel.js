@@ -94,7 +94,7 @@ const UT_PEAK_LISTS = [
       includes: [{ id: 'adk46ers' }, { id: 'catskill3500', only: ['Slide Mountain', 'Hunter Mountain'] }] },
     { id: 'catskill3500',      label: 'Catskill 3500',           url: '/data/catskill3500.json' },
     { id: 'lakeGeorge12ster',  label: 'Lake George 12ster',      url: '/data/lakeGeorge12ster.json',      region: p => p.side },
-    { id: 'adk29ers',          label: 'Adirondack 29ers',        url: '/data/adk29ers.json' },
+    { id: 'adk29ers',          label: 'Adirondack 29ers',        url: '/data/adk29ers.json',               region: p => p.group, goal: 29 },
     { id: 'britishIsles',      label: 'British Isles High Five', url: '/data/british-isles-high-five.json', region: p => p.country, unit: 'm' },
     { id: 'countryHighpoints', label: 'Country High Points',     url: '/data/country-highpoints.json',     region: p => p.country },
 ];
@@ -545,6 +545,8 @@ function renderPeaks() {
         ${results.map(({ cfg, items, matches }) => {
             const open = utOpen.has(cfg.id);
             const unit = cfg.unit || 'ft';
+            const total = cfg.goal || items.length;
+            const done = Math.min(total, matches.size);
             const peakRow = (item, m) => `
                 <li class="${m ? 'ut-done' : ''}">
                     <span class="ut-check" aria-hidden="true">${m ? '✓' : ''}</span>
@@ -556,8 +558,8 @@ function renderPeaks() {
             return `
             <section class="ut-peak-list${open ? ' open' : ''}">
                 <button type="button" class="ut-peak-head" data-list="${cfg.id}" aria-expanded="${open}">
-                    <span class="ut-main"><strong>${cfg.label}</strong>${utBar(matches.size, items.length)}</span>
-                    <em>${matches.size} / ${items.length}</em>
+                    <span class="ut-main"><strong>${cfg.label}</strong>${utBar(done, total)}</span>
+                    <em>${done} / ${total}</em>
                     <span class="ut-chev" aria-hidden="true">›</span>
                 </button>
                 ${open ? `<ul class="ut-list ut-peak-items">${sorted.map(item => peakRow(item, matches.get(item))).join('')}</ul>` : ''}

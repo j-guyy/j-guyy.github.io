@@ -6,7 +6,8 @@
             -73.97949,
             44.15163
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Lyon Mountain",
@@ -15,7 +16,8 @@
             -73.86459,
             44.70365
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Snowy Mountain",
@@ -24,7 +26,8 @@
             -74.38666,
             43.70025
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Wakely Mountain",
@@ -33,7 +36,8 @@
             -74.51516,
             43.7359
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Blue Mountain",
@@ -42,7 +46,8 @@
             -74.40099,
             43.87256
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Hurricane Mountain",
@@ -51,7 +56,8 @@
             -73.71069,
             44.23533
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Jay Mountain",
@@ -60,7 +66,8 @@
             -73.68569,
             44.31255
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Mount Adams",
@@ -69,7 +76,8 @@
             -74.02557,
             44.08695
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Pitchoff Mountain",
@@ -78,7 +86,8 @@
             -73.87764,
             44.23755
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Noonmark Mountain",
@@ -87,7 +96,8 @@
             -73.7725,
             44.12851
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Vanderwhacker Mountain",
@@ -96,7 +106,8 @@
             -74.09598,
             43.8984
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Ampersand Mountain",
@@ -105,7 +116,8 @@
             -74.20273,
             44.23456
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Crane Mountain",
@@ -114,7 +126,8 @@
             -73.96174,
             43.54473
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Catamount Mountain",
@@ -123,7 +136,8 @@
             -73.87237,
             44.45921
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Bald Peak",
@@ -132,7 +146,8 @@
             -73.66541,
             44.15977
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Peaked Mountain",
@@ -141,7 +156,8 @@
             -74.14903,
             43.72868
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Nubble",
@@ -150,7 +166,8 @@
             -73.7443,
             44.14644
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "The Brothers",
@@ -159,7 +176,8 @@
             -73.83506,
             44.19029
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Indian Head",
@@ -168,7 +186,8 @@
             -73.82097,
             44.11311
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Hadley Mountain",
@@ -177,7 +196,8 @@
             -73.96902,
             43.38118
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Black Mountain",
@@ -186,7 +206,8 @@
             -73.53115,
             43.6066
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Pharaoh Mountain",
@@ -195,7 +216,8 @@
             -73.65818,
             43.8184
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Owls Head Lookout",
@@ -204,7 +226,8 @@
             -73.66902,
             44.18949
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Moxham Mountain",
@@ -213,7 +236,8 @@
             -73.99236,
             43.75562
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Buck Mountain",
@@ -222,16 +246,8 @@
             -73.59595,
             43.52035
         ],
-        "climbed": false
-    },
-    {
-        "name": "Cat Mountain",
-        "elevation": 2267,
-        "coords": [
-            -74.86491,
-            44.10062
-        ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Fivemile Mountain",
@@ -240,7 +256,8 @@
             -73.57733,
             43.63955
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Treadway Mountain",
@@ -249,7 +266,8 @@
             -73.61957,
             43.83506
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
     },
     {
         "name": "Poke-O-Moonshine Mountain",
@@ -258,6 +276,117 @@
             -73.51319,
             44.40172
         ],
-        "climbed": false
+        "climbed": false,
+        "group": "Main"
+    },
+    {
+        "name": "Cat Mountain",
+        "elevation": 1946,
+        "coords": [
+            -73.7079,
+            43.56896
+        ],
+        "climbed": false,
+        "group": "Main"
+    },
+    {
+        "name": "Loon Lake Mountain",
+        "elevation": 3328,
+        "coords": [
+            -74.15161,
+            44.55815
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Hopkins Mountain",
+        "elevation": 3156,
+        "coords": [
+            -73.74917,
+            44.18349
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Round Mountain",
+        "elevation": 3084,
+        "coords": [
+            -73.75152,
+            44.13172
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Blueberry Mountain",
+        "elevation": 2897,
+        "coords": [
+            -73.81597,
+            44.2181
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Saint Regis Mountain",
+        "elevation": 2874,
+        "coords": [
+            -74.32963,
+            44.40864
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Goodnow Mountain",
+        "elevation": 2690,
+        "coords": [
+            -74.20985,
+            43.96007
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Chimney Mountain",
+        "elevation": 2641,
+        "coords": [
+            -74.21042,
+            43.69284
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Rooster Comb",
+        "elevation": 2595,
+        "coords": [
+            -73.81148,
+            44.17273
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Flume Knob",
+        "elevation": 2434,
+        "coords": [
+            -73.85951,
+            44.37338
+        ],
+        "climbed": false,
+        "group": "Alternate"
+    },
+    {
+        "name": "Snow Mountain",
+        "elevation": 2362,
+        "coords": [
+            -73.7949,
+            44.1682
+        ],
+        "climbed": false,
+        "group": "Alternate"
     }
 ]
