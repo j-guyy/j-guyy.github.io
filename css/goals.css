@@ -193,7 +193,7 @@
 
 .app-page .goal-fill.hit { background: var(--app-accent); }
 
-.app-page .goal-pct.near { color: var(--app-accent); }
+.app-page .goal-pct.near { color: #d6d04a; }
 .app-page .goal-near-tag {
     display: inline-block;
     padding: 0 6px;

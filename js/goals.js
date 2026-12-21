@@ -323,9 +323,17 @@ function goalShade(pct) {
     return `rgba(${c.join(', ')}, ${(0.55 + 0.3 * t).toFixed(2)})`;
 }
 
+// Bars sit right beside full ones, so an unfinished bar only warms from amber
+// to yellow and never reaches the goal green: that is kept for a hit.
+const GOAL_YELLOW = [214, 208, 74];
+function goalBarColor(pct) {
+    const t = Math.min(1, Math.max(0, (pct - 0.5) / 0.5));
+    return `rgb(${GOAL_AMBER.map((a, i) => Math.round(a + (GOAL_YELLOW[i] - a) * t)).join(', ')})`;
+}
+
 function goalBar(pct, hit) {
     const w = Math.round(pct * 1000) / 10;
-    const shade = hit ? '' : goalShade(pct).replace(/[\d.]+\)$/, '1)');
+    const shade = hit || !(pct > 0) ? '' : goalBarColor(pct);
     return `<div class="goal-track"><div class="goal-fill${hit ? ' hit' : ''}" style="width:${Math.max(w, pct > 0 ? 2 : 0)}%${shade ? `;background:${shade}` : ''}"></div></div>`;
 }
 
