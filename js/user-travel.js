@@ -93,6 +93,7 @@ const UT_PEAK_LISTS = [
     { id: 'northeast115',      label: 'Northeast 115',           url: '/data/northeast115.json',           region: p => p.state || 'NY',
       includes: [{ id: 'adk46ers' }, { id: 'catskill3500', only: ['Slide Mountain', 'Hunter Mountain'] }] },
     { id: 'catskill3500',      label: 'Catskill 3500',           url: '/data/catskill3500.json' },
+    { id: 'lakeGeorge12ster',  label: 'Lake George 12ster',      url: '/data/lakeGeorge12ster.json',      region: p => p.side },
     { id: 'britishIsles',      label: 'British Isles High Five', url: '/data/british-isles-high-five.json', region: p => p.country, unit: 'm' },
     { id: 'countryHighpoints', label: 'Country High Points',     url: '/data/country-highpoints.json',     region: p => p.country },
 ];
