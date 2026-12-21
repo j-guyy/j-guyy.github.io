@@ -1,0 +1,263 @@
+[
+    {
+        "name": "Wright Peak",
+        "elevation": 4557,
+        "coords": [
+            -73.97949,
+            44.15163
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Lyon Mountain",
+        "elevation": 3829,
+        "coords": [
+            -73.86459,
+            44.70365
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Snowy Mountain",
+        "elevation": 3825,
+        "coords": [
+            -74.38666,
+            43.70025
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Wakely Mountain",
+        "elevation": 3750,
+        "coords": [
+            -74.51516,
+            43.7359
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Blue Mountain",
+        "elevation": 3750,
+        "coords": [
+            -74.40099,
+            43.87256
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Hurricane Mountain",
+        "elevation": 3678,
+        "coords": [
+            -73.71069,
+            44.23533
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Jay Mountain",
+        "elevation": 3600,
+        "coords": [
+            -73.68569,
+            44.31255
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Mount Adams",
+        "elevation": 3520,
+        "coords": [
+            -74.02557,
+            44.08695
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Pitchoff Mountain",
+        "elevation": 3488,
+        "coords": [
+            -73.87764,
+            44.23755
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Noonmark Mountain",
+        "elevation": 3471,
+        "coords": [
+            -73.7725,
+            44.12851
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Vanderwhacker Mountain",
+        "elevation": 3389,
+        "coords": [
+            -74.09598,
+            43.8984
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Ampersand Mountain",
+        "elevation": 3329,
+        "coords": [
+            -74.20273,
+            44.23456
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Crane Mountain",
+        "elevation": 3245,
+        "coords": [
+            -73.96174,
+            43.54473
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Catamount Mountain",
+        "elevation": 3173,
+        "coords": [
+            -73.87237,
+            44.45921
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Bald Peak",
+        "elevation": 3018,
+        "coords": [
+            -73.66541,
+            44.15977
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Peaked Mountain",
+        "elevation": 2894,
+        "coords": [
+            -74.14903,
+            43.72868
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Nubble",
+        "elevation": 2746,
+        "coords": [
+            -73.7443,
+            44.14644
+        ],
+        "climbed": false
+    },
+    {
+        "name": "The Brothers",
+        "elevation": 2717,
+        "coords": [
+            -73.83506,
+            44.19029
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Indian Head",
+        "elevation": 2667,
+        "coords": [
+            -73.82097,
+            44.11311
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Hadley Mountain",
+        "elevation": 2648,
+        "coords": [
+            -73.96902,
+            43.38118
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Black Mountain",
+        "elevation": 2641,
+        "coords": [
+            -73.53115,
+            43.6066
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Pharaoh Mountain",
+        "elevation": 2533,
+        "coords": [
+            -73.65818,
+            43.8184
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Owls Head Lookout",
+        "elevation": 2490,
+        "coords": [
+            -73.66902,
+            44.18949
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Moxham Mountain",
+        "elevation": 2352,
+        "coords": [
+            -73.99236,
+            43.75562
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Buck Mountain",
+        "elevation": 2333,
+        "coords": [
+            -73.59595,
+            43.52035
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Cat Mountain",
+        "elevation": 2267,
+        "coords": [
+            -74.86491,
+            44.10062
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Fivemile Mountain",
+        "elevation": 2256,
+        "coords": [
+            -73.57733,
+            43.63955
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Treadway Mountain",
+        "elevation": 2244,
+        "coords": [
+            -73.61957,
+            43.83506
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Poke-O-Moonshine Mountain",
+        "elevation": 2162,
+        "coords": [
+            -73.51319,
+            44.40172
+        ],
+        "climbed": false
+    }
+]

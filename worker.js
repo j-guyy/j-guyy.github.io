@@ -130,6 +130,7 @@ const TRAVEL_KEYS = {
     northeast115:  'travel_northeast115',
     catskill3500:  'travel_catskill3500',
     lakeGeorge12ster: 'travel_lake_george_12ster',
+    adk29ers:      'travel_adk29ers',
     colorado14ers: 'travel_colorado14ers',
     britishIsles:  'travel_british_isles',
     countryHighpoints: 'travel_country_highpoints',
@@ -150,6 +151,7 @@ const PEAK_LIST_KEYS = {
     northeast115:      'name',
     catskill3500:      'name',
     lakeGeorge12ster:  'name',
+    adk29ers:          'name',
     colorado14ers:     'name',
     britishIsles:      'name',
     countryHighpoints: 'country',
@@ -204,6 +206,7 @@ export default {
             if (path === '/travel/northeast115')      return await handleTravelGet(env, 'northeast115');
             if (path === '/travel/catskill3500')      return await handleTravelGet(env, 'catskill3500');
             if (path === '/travel/lake-george-12ster') return await handleTravelGet(env, 'lakeGeorge12ster');
+            if (path === '/travel/adk-29ers')         return await handleTravelGet(env, 'adk29ers');
             if (path === '/travel/colorado14ers')     return await handleTravelGet(env, 'colorado14ers');
             if (path === '/travel/british-isles')     return await handleTravelGet(env, 'britishIsles');
             if (path === '/travel/country-highpoints') return await handleTravelGet(env, 'countryHighpoints');
@@ -3300,6 +3303,7 @@ const MCP_PEAK_LISTS = {
                                            catskill_3500: { fill: { state: 'NY' }, only: ['Slide Mountain', 'Hunter Mountain'] } } },
     catskill_3500:           { type: 'catskill3500',      file: 'data/catskill3500.json',            key: 'name',    done: 'climbed' },
     lake_george_12ster:      { type: 'lakeGeorge12ster',  file: 'data/lakeGeorge12ster.json',        key: 'name',    done: 'climbed', region: 'side' },
+    adirondack_29ers:        { type: 'adk29ers',          file: 'data/adk29ers.json',                key: 'name',    done: 'climbed' },
     us_state_highpoints:     { type: 'highpoints',        file: 'data/highPoints.json',              key: 'state',   done: 'visited', region: 'state' },
     british_isles_high_five: { type: 'britishIsles',      file: 'data/british-isles-high-five.json', key: 'name',    done: 'climbed', region: 'country', unit: 'm' },
     country_highpoints:      { type: 'countryHighpoints', file: 'data/country-highpoints.json',      key: 'country', done: 'climbed', region: 'country' },
@@ -3815,7 +3819,7 @@ const ACH_BEST_CATS = [
 
 const ACH_PEAK_LABELS = {
     colorado14ers: 'Colorado 14er', adk46ers: 'Adirondack 46er', northeast115: 'Northeast 115',
-    catskill3500: 'Catskill 3500', lakeGeorge12ster: 'Lake George 12ster', highpoints: 'State high point',
+    catskill3500: 'Catskill 3500', lakeGeorge12ster: 'Lake George 12ster', adk29ers: 'Adirondack 29er', highpoints: 'State high point',
     britishIsles: 'British Isles High Five', countryHighpoints: 'Country high point',
 };
 
@@ -4267,7 +4271,7 @@ const ACH_LIST_COMPLETE = {
 // MCP_PEAK_LISTS key → the Peaks page's list name and its ?list= type.
 const ACH_PEAK_COMPLETE = {
     colorado_14ers: 'Colorado 14ers', adirondack_46ers: 'Adirondack 46ers', northeast_115: 'Northeast 115',
-    catskill_3500: 'Catskill 3500', lake_george_12ster: 'Lake George 12ster', us_state_highpoints: 'US State High Points',
+    catskill_3500: 'Catskill 3500', lake_george_12ster: 'Lake George 12ster', adirondack_29ers: 'Adirondack 29ers', us_state_highpoints: 'US State High Points',
     british_isles_high_five: 'British Isles High Five', country_highpoints: 'Country High Points',
 };
 
