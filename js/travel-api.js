@@ -6,6 +6,7 @@ const TRAVEL_PATHS = {
     britishIsles: 'british-isles',
     countryHighpoints: 'country-highpoints',
     worldCapitals: 'world-capitals',
+    lakeGeorge12ster: 'lake-george-12ster',
 };
 
 // /data, resolved from this script so pages under /trip-reports/ find it too.

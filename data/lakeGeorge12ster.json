@@ -1,0 +1,122 @@
+[
+    {
+        "name": "Black Mountain",
+        "elevation": 2641,
+        "side": "East side",
+        "coords": [
+            -73.53115,
+            43.6066
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Erebus Mountain",
+        "elevation": 2510,
+        "side": "East side",
+        "coords": [
+            -73.5515,
+            43.5759
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Sleeping Beauty Mountain",
+        "elevation": 2346,
+        "side": "East side",
+        "coords": [
+            -73.54982,
+            43.55811
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Buck Mountain",
+        "elevation": 2333,
+        "side": "East side",
+        "coords": [
+            -73.59595,
+            43.52035
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Five Mile Mountain",
+        "elevation": 2257,
+        "side": "West side",
+        "coords": [
+            -73.57733,
+            43.63955
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Huckleberry Mountain",
+        "elevation": 2231,
+        "side": "West side",
+        "coords": [
+            -73.574,
+            43.64386
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Thomas Mountain",
+        "elevation": 2031,
+        "side": "West side",
+        "coords": [
+            -73.70679,
+            43.59829
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Brown Mountain",
+        "elevation": 1965,
+        "side": "West side",
+        "coords": [
+            -73.56065,
+            43.65101
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Cat Mountain",
+        "elevation": 1946,
+        "side": "West side",
+        "coords": [
+            -73.7079,
+            43.56896
+        ],
+        "climbed": false
+    },
+    {
+        "name": "Fifth Peak",
+        "elevation": 1814,
+        "side": "West side",
+        "coords": [
+            -73.58444,
+            43.61922
+        ],
+        "climbed": false
+    },
+    {
+        "name": "French Point Mountain",
+        "elevation": 1736,
+        "side": "West side",
+        "coords": [
+            -73.59151,
+            43.60201
+        ],
+        "climbed": false
+    },
+    {
+        "name": "First Peak",
+        "elevation": 1572,
+        "side": "West side",
+        "coords": [
+            -73.60428,
+            43.59201
+        ],
+        "climbed": false
+    }
+]
