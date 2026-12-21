@@ -193,6 +193,17 @@
 
 .app-page .goal-fill.hit { background: var(--app-accent); }
 
+.app-page .goal-pct.near { color: #d6d04a; }
+.app-page .goal-near-tag {
+    display: inline-block;
+    padding: 0 6px;
+    margin-right: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--app-accent-border);
+    color: var(--app-accent);
+    font-weight: 600;
+}
+
 /* Activities counted */
 .app-page .goal-acts {
     border-radius: var(--app-radius);
@@ -270,10 +281,9 @@
     background: rgba(255, 255, 255, 0.06);
 }
 
-.app-page .goal-cell.l1 { background: rgba(224, 168, 74, 0.25); }
-.app-page .goal-cell.l2 { background: rgba(224, 168, 74, 0.5); }
-.app-page .goal-cell.l3 { background: rgba(224, 168, 74, 0.8); }
 .app-page .goal-cell.hit { background: var(--app-accent); }
+/* Missed cells are shaded inline (goalShade in js/goals.js); a near miss also gets a green ring. */
+.app-page .goal-cell.near { box-shadow: inset 0 0 0 2px var(--app-accent); }
 .app-page .goal-cell.now { outline: 1px dashed rgba(255, 255, 255, 0.45); outline-offset: 1px; }
 .app-page .goal-cell.shown { outline: 2px solid var(--app-text); outline-offset: 1px; }
 

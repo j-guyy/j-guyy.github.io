@@ -23,6 +23,10 @@
 const GOALS_STORE_KEY = 'app_weekly_goals';
 const GOAL_BASE_WEEKS = 12;   // weeks the suggested targets are averaged over
 const GOAL_HISTORY_WEEKS = 12;
+// A missed week at or above this share of every target combined is a near
+// miss: it shades almost green and says so, so a strong week that fell a few
+// minutes short doesn't look like a failure.
+const GOAL_NEAR_MISS = 0.9;
 
 const GOAL_SPORTS = [
     { key: 'run', label: 'Run', icon: '🏃', types: ['Run', 'TrailRun', 'VirtualRun'], metrics: ['time', 'dist'] },
@@ -172,23 +176,28 @@ function goalRows(sport, totals, targets) {
     });
 }
 
-// A week's outcome: per sport { rows, hit, pct } and overall { hit, met, total }.
+// A week's outcome: per sport { rows, hit, pct } and overall { hit, met, total,
+// pct, near }. pct averages every target's progress (each capped at 100%), so
+// one target 11 minutes short still scores ~99%.
 function goalWeekResult(totalsForWeek, targets) {
     const sports = {};
-    let met = 0, total = 0;
+    let met = 0, total = 0, sum = 0;
     for (const s of GOAL_SPORTS) {
         const rows = goalRows(s, totalsForWeek?.[s.key], targets);
         if (!rows.length) continue;
         const hitRows = rows.filter(r => r.done >= r.target).length;
         met += hitRows;
         total += rows.length;
+        sum += rows.reduce((n, r) => n + r.pct, 0);
         sports[s.key] = {
             rows,
             hit: hitRows === rows.length,
             pct: rows.reduce((n, r) => n + r.pct, 0) / rows.length,
         };
     }
-    return { sports, met, total, hit: total > 0 && met === total };
+    const hit = total > 0 && met === total;
+    const pct = total ? sum / total : 0;
+    return { sports, met, total, hit, pct, near: !hit && pct >= GOAL_NEAR_MISS };
 }
 
 // Hit weeks in a row back from last week (+ this week once it is hit), and the
@@ -301,9 +310,37 @@ function goalTargetsInUse(weeks) {
     return goalSuggest(weeks);
 }
 
+// Progress colour for a share short of 100%: faint amber at the start, full
+// amber at half way, then shading towards the goal green as it gets closer, so
+// 97% reads as nearly there rather than as a miss. A hit uses the solid green.
+const GOAL_AMBER = [224, 168, 74];
+const GOAL_GREEN = [61, 220, 132];
+function goalShade(pct) {
+    if (!(pct > 0)) return '';
+    if (pct < 0.5) return `rgba(${GOAL_AMBER.join(', ')}, ${(0.25 + 0.6 * pct).toFixed(2)})`;
+    const t = Math.min(1, (pct - 0.5) / 0.5) ** 1.5;
+    const c = GOAL_AMBER.map((a, i) => Math.round(a + (GOAL_GREEN[i] - a) * t));
+    return `rgba(${c.join(', ')}, ${(0.55 + 0.3 * t).toFixed(2)})`;
+}
+
+// Bars sit right beside full ones, so an unfinished bar only warms from amber
+// to yellow and never reaches the goal green: that is kept for a hit.
+const GOAL_YELLOW = [214, 208, 74];
+function goalBarColor(pct) {
+    const t = Math.min(1, Math.max(0, (pct - 0.5) / 0.5));
+    return `rgb(${GOAL_AMBER.map((a, i) => Math.round(a + (GOAL_YELLOW[i] - a) * t)).join(', ')})`;
+}
+
 function goalBar(pct, hit) {
     const w = Math.round(pct * 1000) / 10;
-    return `<div class="goal-track"><div class="goal-fill${hit ? ' hit' : ''}" style="width:${Math.max(w, pct > 0 ? 2 : 0)}%"></div></div>`;
+    const shade = hit || !(pct > 0) ? '' : goalBarColor(pct);
+    return `<div class="goal-track"><div class="goal-fill${hit ? ' hit' : ''}" style="width:${Math.max(w, pct > 0 ? 2 : 0)}%${shade ? `;background:${shade}` : ''}"></div></div>`;
+}
+
+// "5 of 6 goals hit · 99%", led by "Near miss" when it was that close.
+function goalMissText(result) {
+    const text = `${result.met} of ${result.total} goals hit · ${Math.floor(result.pct * 100)}%`;
+    return result.near ? `<span class="goal-near-tag">Near miss</span> ${text}` : text;
 }
 
 function goalActRow(a) {
@@ -338,7 +375,7 @@ function goalWeekView(weeks, targets) {
         <button type="button" class="goal-nav-btn" data-goal-week="${goalAddDays(wk, -7)}" aria-label="Previous week">‹</button>
         <div class="goal-week-title">
             <strong>${isNow ? 'This week' : goalWeekLabel(wk)}</strong>
-            <small>${isNow ? `${goalWeekLabel(wk)} · ${daysLeft}` : (result.hit ? 'All goals hit' : `${result.met} of ${result.total} goals hit`)}</small>
+            <small>${isNow ? `${goalWeekLabel(wk)} · ${daysLeft}` : (result.hit ? 'All goals hit' : goalMissText(result))}</small>
         </div>
         <button type="button" class="goal-nav-btn" data-goal-week="${goalAddDays(wk, 7)}" aria-label="Next week"${isNow ? ' disabled' : ''}>›</button>
     </div>`;
@@ -361,7 +398,7 @@ function goalWeekView(weeks, targets) {
             <header class="goal-card-head">
                 <span class="goal-card-icon">${s.icon}</span>
                 <h2>${s.label}${s.note ? `<small class="goal-card-note">${s.note}</small>` : ''}</h2>
-                <span class="goal-card-meta">${r.hit ? '<span class="goal-badge">Hit</span>' : `${Math.round(r.pct * 100)}%`}</span>
+                <span class="goal-card-meta">${r.hit ? '<span class="goal-badge">Hit</span>' : `<span class="goal-pct${r.pct >= GOAL_NEAR_MISS ? ' near' : ''}">${Math.floor(r.pct * 100)}%</span>`}</span>
             </header>
             ${rows}
             <p class="goal-card-count">${n === 1 ? '1 activity' : `${n} activities`}</p>
@@ -386,8 +423,13 @@ function goalHistory(weeks, targets, streaks) {
     const sports = GOAL_SPORTS.filter(s => results.some(r => r.sports[s.key]));
 
     const cell = (wk, pct, hit, isNow) => {
-        const lvl = hit ? 'hit' : pct >= 0.75 ? 'l3' : pct >= 0.5 ? 'l2' : pct > 0 ? 'l1' : 'l0';
-        return `<button type="button" class="goal-cell ${lvl}${isNow ? ' now' : ''}${wk === shown ? ' shown' : ''}" data-goal-week="${wk}" aria-label="${goalWeekLabel(wk)}: ${Math.round(pct * 100)}%"></button>`;
+        const near = !hit && pct >= GOAL_NEAR_MISS;
+        const cls = hit ? ' hit' : near ? ' near' : '';
+        // A near miss is a hollow green square (faint fill + ring), so it reads
+        // as almost there without being mistaken for a solid hit.
+        const shade = hit ? '' : near ? `rgba(${GOAL_GREEN.join(', ')}, 0.3)` : goalShade(pct);
+        const label = hit ? 'hit' : `${Math.floor(pct * 100)}%${near ? ', near miss' : ''}`;
+        return `<button type="button" class="goal-cell${cls}${isNow ? ' now' : ''}${wk === shown ? ' shown' : ''}" data-goal-week="${wk}"${shade ? ` style="background:${shade}"` : ''} aria-label="${goalWeekLabel(wk)}: ${label}"></button>`;
     };
     const rows = sports.map(s => `<div class="goal-hist-row"><span class="goal-hist-label" title="${s.label}">${s.icon}</span>
         ${cols.map((wk, i) => {
@@ -395,12 +437,12 @@ function goalHistory(weeks, targets, streaks) {
             return cell(wk, r ? r.pct : 0, r?.hit, wk === thisWeek);
         }).join('')}</div>`).join('');
     const all = `<div class="goal-hist-row goal-hist-all"><span class="goal-hist-label">All</span>
-        ${cols.map((wk, i) => cell(wk, results[i].total ? results[i].met / results[i].total : 0, results[i].hit, wk === thisWeek)).join('')}</div>`;
+        ${cols.map((wk, i) => cell(wk, results[i].pct, results[i].hit, wk === thisWeek)).join('')}</div>`;
     const first = goalParseDate(cols[0]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 
     return `<section class="goal-card goal-history">
         <header class="goal-card-head"><h2>Last ${GOAL_HISTORY_WEEKS} weeks</h2>
-            <span class="goal-card-meta">${results.filter(r => r.hit).length} hit</span></header>
+            <span class="goal-card-meta">${results.filter(r => r.hit).length} hit${results.some(r => r.near) ? ` · ${results.filter(r => r.near).length} near miss` : ''}</span></header>
         <div class="goal-streaks">
             <div><strong>${streaks.current}</strong><span>week streak${streaks.current >= 2 ? ' 🔥' : ''}</span></div>
             <div><strong>${streaks.best}</strong><span>best streak</span></div>
@@ -408,7 +450,7 @@ function goalHistory(weeks, targets, streaks) {
         <div class="goal-hist">${rows}${all}
             <div class="goal-hist-axis"><span>${first}</span><span>This week</span></div>
         </div>
-        <p class="goal-note">Each square is a week: green when every goal was hit, brighter the closer it got. Tap one to see that week.</p>
+        <p class="goal-note">Each square is a week: solid green when every goal was hit; otherwise amber shading into green the closer it got, and a near miss (${Math.round(GOAL_NEAR_MISS * 100)}%+) is a green outline. Tap one to see that week.</p>
     </section>`;
 }
 
