@@ -17,6 +17,7 @@ const PEAK_LISTS = {
                                      catskill3500: { fill: { state: 'NY' }, only: ['Slide Mountain', 'Hunter Mountain'] } } },
     catskill3500:      { label: 'Catskill 3500',           url: 'data/catskill3500.json',           csv: 'catskill-3500.csv',            key: 'name',    done: 'climbed' },
     lakeGeorge12ster:  { label: 'Lake George 12ster',      url: 'data/lakeGeorge12ster.json',       csv: 'lake-george-12ster.csv',       key: 'name',    done: 'climbed', region: 'side',    regionLabel: 'Side' },
+    adk29ers:          { label: 'Adirondack 29ers',        url: 'data/adk29ers.json',               csv: 'adirondack-29ers.csv',         key: 'name',    done: 'climbed' },
     colorado14ers:     { label: 'Colorado 14ers',          url: 'data/colorado14ers.json',          csv: 'colorado-14ers.csv',           key: 'name',    done: 'climbed' },
     highpoints:        { label: 'US State High Points',    url: 'data/highPoints.json',             csv: 'state-highpoints.csv',         key: 'state',   done: 'visited', region: 'state',   regionLabel: 'State' },
     britishIsles:      { label: 'British Isles High Five', url: 'data/british-isles-high-five.json', csv: 'british-isles-high-five.csv', key: 'name',    done: 'climbed', region: 'country', regionLabel: 'Country', unit: 'm' },
