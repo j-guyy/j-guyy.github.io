@@ -48,5 +48,15 @@
         "replacesIds": [],
         "replacesNames": [],
         "note": "Top of the Flume Knob Trail (an Adirondack 29er alternate). OpenStreetMap has no summit node for it."
+    },
+    {
+        "id": -6,
+        "name": "Indian Head",
+        "lat": 44.11357,
+        "lng": -73.82255,
+        "ele": 813,
+        "replacesIds": [357566117],
+        "replacesNames": [],
+        "note": "The Indian Head lookout on the trail above Lower Ausable Lake (an Adirondack 29er). OpenStreetMap's summit node sits about 135 m east, off the trail."
     }
 ]
