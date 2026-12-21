@@ -10,6 +10,7 @@
 // `visited`); unit: the elevation unit stored in the file (shown in feet);
 // includes: other lists this one takes peaks from (see listData()): fill, the
 // region values their peaks don't carry; only, the keys to take (else all).
+// goal: how many of the list's peaks finish it, when fewer than all (alternates).
 const PEAK_LISTS = {
     adk46ers:          { label: 'Adirondack 46ers',        url: 'data/adirondack46ers.json',        csv: 'adirondack-46ers.csv',         key: 'name',    done: 'climbed' },
     northeast115:      { label: 'Northeast 115',           url: 'data/northeast115.json',           csv: 'northeast-115.csv',            key: 'name',    done: 'climbed', region: 'state',   regionLabel: 'State',
@@ -17,7 +18,7 @@ const PEAK_LISTS = {
                                      catskill3500: { fill: { state: 'NY' }, only: ['Slide Mountain', 'Hunter Mountain'] } } },
     catskill3500:      { label: 'Catskill 3500',           url: 'data/catskill3500.json',           csv: 'catskill-3500.csv',            key: 'name',    done: 'climbed' },
     lakeGeorge12ster:  { label: 'Lake George 12ster',      url: 'data/lakeGeorge12ster.json',       csv: 'lake-george-12ster.csv',       key: 'name',    done: 'climbed', region: 'side',    regionLabel: 'Side' },
-    adk29ers:          { label: 'Adirondack 29ers',        url: 'data/adk29ers.json',               csv: 'adirondack-29ers.csv',         key: 'name',    done: 'climbed' },
+    adk29ers:          { label: 'Adirondack 29ers',        url: 'data/adk29ers.json',               csv: 'adirondack-29ers.csv',         key: 'name',    done: 'climbed', region: 'group',   regionLabel: 'List', goal: 29 },
     colorado14ers:     { label: 'Colorado 14ers',          url: 'data/colorado14ers.json',          csv: 'colorado-14ers.csv',           key: 'name',    done: 'climbed' },
     highpoints:        { label: 'US State High Points',    url: 'data/highPoints.json',             csv: 'state-highpoints.csv',         key: 'state',   done: 'visited', region: 'state',   regionLabel: 'State' },
     britishIsles:      { label: 'British Isles High Five', url: 'data/british-isles-high-five.json', csv: 'british-isles-high-five.csv', key: 'name',    done: 'climbed', region: 'country', regionLabel: 'Country', unit: 'm' },
@@ -274,17 +275,18 @@ function displayPeaksSummary() {
 
     const cards = Object.entries(PEAK_LISTS).map(([type, cfg]) => {
         const data = listData(type);
-        const done = data.filter(item => isDone(type, item)).length;
-        const pct = data.length ? ((done / data.length) * 100).toFixed(0) : 0;
+        const total = cfg.goal || data.length;
+        const done = Math.min(total, data.filter(item => isDone(type, item)).length);
+        const pct = total ? ((done / total) * 100).toFixed(0) : 0;
         const onStrava = stravaCount(type);
         const strava = onStrava != null ? `<span class="stat-sub">${onStrava} on Strava</span>` : '';
         // A list climbed in full turns gold (.completed-quest in css/dashboard.css).
-        const complete = data.length > 0 && done === data.length;
+        const complete = total > 0 && done === total;
         return `
             <button type="button" class="summary-stat peaks-card${type === selected ? ' active' : ''}${complete ? ' completed-quest' : ''}" data-type="${type}">
                 <div class="stat-number-container">
                     <span class="stat-number">${done}</span>
-                    <span class="stat-total">/${data.length}</span>
+                    <span class="stat-total">/${total}</span>
                     <span class="stat-percentage">(${pct}%)</span>
                 </div>
                 ${complete ? '<span class="complete-badge">★ Complete</span>' : ''}

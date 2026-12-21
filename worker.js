@@ -3303,7 +3303,7 @@ const MCP_PEAK_LISTS = {
                                            catskill_3500: { fill: { state: 'NY' }, only: ['Slide Mountain', 'Hunter Mountain'] } } },
     catskill_3500:           { type: 'catskill3500',      file: 'data/catskill3500.json',            key: 'name',    done: 'climbed' },
     lake_george_12ster:      { type: 'lakeGeorge12ster',  file: 'data/lakeGeorge12ster.json',        key: 'name',    done: 'climbed', region: 'side' },
-    adirondack_29ers:        { type: 'adk29ers',          file: 'data/adk29ers.json',                key: 'name',    done: 'climbed' },
+    adirondack_29ers:        { type: 'adk29ers',          file: 'data/adk29ers.json',                key: 'name',    done: 'climbed', region: 'group', goal: 29 },
     us_state_highpoints:     { type: 'highpoints',        file: 'data/highPoints.json',              key: 'state',   done: 'visited', region: 'state' },
     british_isles_high_five: { type: 'britishIsles',      file: 'data/british-isles-high-five.json', key: 'name',    done: 'climbed', region: 'country', unit: 'm' },
     country_highpoints:      { type: 'countryHighpoints', file: 'data/country-highpoints.json',      key: 'country', done: 'climbed', region: 'country' },
@@ -3441,6 +3441,8 @@ async function mcpGetPeakList(args, env) {
         list: listKey,
         climbed,
         total: rows.length,
+        // Lists with alternates: any this many of them finish the list.
+        ...(cfg.goal ? { needed: cfg.goal } : {}),
         strava_confirmed: confirmed,
         // Ticked by hand with no Strava summit: climbed before GPS recording,
         // not recorded, or the list point is too far from OSM's summit.
@@ -4286,11 +4288,13 @@ function achCompletions(travel, lastChecked, peakListDone, byId) {
         out.push({ type: 'complete', id: type, name: cfg.name(total), detail: `${total}/${total}`, href: cfg.href, actId: actOf(last.actId), date: last.date });
     }
     for (const list of peakListDone) {
-        if (!list || !list.rows.length || !list.rows.every(r => r.climbed)) continue;
-        const dates = list.rows.map(r => r.strava_first_summit);
-        if (dates.some(d => !d?.date)) continue;
-        const last = dates.reduce((a, b) => (b.date > a.date ? b : a));
-        const n = list.rows.length;
+        if (!list || !list.rows.length) continue;
+        // Every peak, or cfg.goal of them; dated by the summit that got there.
+        const n = list.cfg.goal || list.rows.length;
+        const dates = list.rows.map(r => r.strava_first_summit).filter(d => d?.date)
+            .sort((a, b) => a.date.localeCompare(b.date));
+        if (dates.length < n) continue;
+        const last = dates[n - 1];
         out.push({
             type: 'complete', id: list.key, name: ACH_PEAK_COMPLETE[list.key] || list.key, detail: `${n}/${n}`,
             href: `/peaks-dashboard.html?list=${list.cfg.type}`, actId: actOf(last.activity_id), date: last.date,
