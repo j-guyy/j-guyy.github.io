@@ -28,5 +28,15 @@
         "replacesIds": [714354378],
         "replacesNames": [],
         "note": "Top of the Yoshida route at Kusushi Shrine, on the crater rim. Kengamine (剣ヶ峰), the true 3,776 m summit, is about 700 m round the rim and still counts on its own; this replaces only OSM's 富士山 node in the middle of the crater, which no trail reaches."
+    },
+    {
+        "id": -4,
+        "name": "Thomas Mountain",
+        "lat": 43.59269,
+        "lng": -73.70652,
+        "ele": 619,
+        "replacesIds": [6702270100],
+        "replacesNames": [],
+        "note": "Top of the Thomas Mountain trail from Edgecomb Pond Road (the Lake George 12ster summit), where the trail carries on to Cat Mountain. OSM's Thomas Mountain node sits about 600 m north in the woods, off any trail."
     }
 ]
