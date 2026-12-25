@@ -73,25 +73,55 @@ function achItemTitle(it) {
     return [it.name, it.detail, it.sub].filter(Boolean).join(' · ');
 }
 
+// A peak's lists come in its `sub` ("Lake George 12ster · Adirondack 29er",
+// from ACH_PEAK_LABELS in worker.js), so a peak card names the list it checks
+// off instead of a plain "New Peak": "New Adirondack 46er", "2 New Catskill
+// 3500 Peaks". Peaks on different lists get a line each.
+function achPeakListName(label, many) {
+    const s = many ? 's' : '';
+    if (/\d+(st)?er$/i.test(label)) return label + s;                  // 46er, 12ster
+    if (/high point$/i.test(label)) return label.replace(/high point$/i, `High Point${s}`);
+    return `${label} Peak${s}`;                                         // Northeast 115, High Five
+}
+
+function achPeakLabel(sub, count) {
+    const lists = String(sub || '').split(' · ').filter(Boolean);
+    if (!lists.length) return count > 1 ? `${count} ${ACH_TYPES.peak.many}` : ACH_TYPES.peak.one;
+    const names = lists.map(l => achPeakListName(l, count > 1)).join(' · ');
+    return count > 1 ? `${count} New ${names}` : `New ${names}`;
+}
+
+// A row's items grouped for display, most notable type first: one group per
+// type, except peaks, which split by their lists. Each group has its label.
+function achGroups(items) {
+    const groups = new Map();
+    items.forEach(it => {
+        if (!ACH_TYPES[it.type]) return;
+        const key = it.type === 'peak' ? `peak|${it.sub || ''}` : it.type;
+        if (!groups.has(key)) groups.set(key, { type: it.type, list: [] });
+        groups.get(key).list.push(it);
+    });
+    return [...groups.values()]
+        .sort((a, b) => ACH_ORDER.indexOf(a.type) - ACH_ORDER.indexOf(b.type))
+        .map(g => {
+            const cfg = ACH_TYPES[g.type];
+            const n = g.list.length;
+            g.label = g.type === 'peak' ? achPeakLabel(g.list[0].sub, n) : (n > 1 ? `${n} ${cfg.many}` : cfg.one);
+            return g;
+        });
+}
+
 // The achievements lead each card (one line per type, the most notable first
 // and largest); the activity that earned them is the small line underneath.
 function achRowHtml(row, index) {
-    const byType = new Map();
-    row.items.forEach(it => {
-        if (!ACH_TYPES[it.type]) return;
-        if (!byType.has(it.type)) byType.set(it.type, []);
-        byType.get(it.type).push(it);
-    });
-    const types = ACH_ORDER.filter(t => byType.has(t));
-    if (!types.length) return '';
-    const lead = ACH_TYPES[types[0]];
+    const groups = achGroups(row.items);
+    if (!groups.length) return '';
+    const lead = ACH_TYPES[groups[0].type];
 
-    const lines = types.map(type => {
+    const lines = groups.map(({ type, list, label }) => {
         const cfg = ACH_TYPES[type];
-        const list = byType.get(type);
         const shown = list.slice(0, ACH_NAMES_SHOWN).map(achItemText).join(', ');
         const more = list.length > ACH_NAMES_SHOWN ? ` +${list.length - ACH_NAMES_SHOWN} more` : '';
-        const label = list.length > 1 ? `${list.length} ${cfg.many}` : cfg.one;
         return `<li><a class="ach-item${type === 'complete' ? ' ach-item--complete' : ''}" href="${achHref(type, list[0])}" style="--ach: ${cfg.color}"
                    title="${achEsc(list.map(achItemTitle).join('\n'))}">
                 <span class="ach-type">${type === 'complete' ? '<span class="ach-trophy" aria-hidden="true">🏆</span>' : ''}${achEsc(label)}</span>
@@ -110,11 +140,11 @@ function achRowHtml(row, index) {
         ? `<a class="ach-strava" href="https://www.strava.com/activities/${encodeURIComponent(acts[0].i)}" target="_blank" rel="noopener" aria-label="Open ${achEsc(actName)} on Strava">Strava <span aria-hidden="true">&#8599;</span></a>`
         : '';
     const meta = row.place ? achEsc(row.place) : '';
-    const first = byType.get(types[0]);
+    const first = groups[0].list;
 
     return `
-        <li class="ach-row${types[0] === 'complete' ? ' ach-row--complete' : ''}" style="--ach: ${lead.color}">
-            <a class="ach-link" href="${achHref(types[0], first[0])}" aria-label="${achEsc(`${lead.one}: ${first.map(i => i.name).join(', ')}`)}"></a>
+        <li class="ach-row${groups[0].type === 'complete' ? ' ach-row--complete' : ''}" style="--ach: ${lead.color}">
+            <a class="ach-link" href="${achHref(groups[0].type, first[0])}" aria-label="${achEsc(`${groups[0].label}: ${first.map(i => i.name).join(', ')}`)}"></a>
             <div class="ach-top">
                 <ul class="ach-items">${lines}</ul>
                 <time class="ach-date" datetime="${achEsc(row.date)}">${achEsc(achDateLabel(row.date))}</time>
@@ -201,12 +231,11 @@ function achOpenActs(row) {
     if (!row || !(row.acts || []).length) return;
     const tags = a => {
         const mine = row.items.filter(it => Number(it.a) === Number(a.i) && ACH_TYPES[it.type]);
-        return ACH_ORDER.filter(t => mine.some(it => it.type === t)).map(t => {
-            const cfg = ACH_TYPES[t];
-            const list = mine.filter(it => it.type === t);
+        return achGroups(mine).map(({ type, list, label }) => {
+            const cfg = ACH_TYPES[type];
             const names = list.slice(0, ACH_NAMES_SHOWN).map(achItemText).join(', ')
                 + (list.length > ACH_NAMES_SHOWN ? ` +${list.length - ACH_NAMES_SHOWN}` : '');
-            return `<span class="ach-tag" style="--ach: ${cfg.color}" title="${achEsc(list.map(achItemTitle).join('\n'))}"><b>${achEsc(list.length > 1 ? `${list.length} ${cfg.many}` : cfg.one)}</b> ${achEsc(names)}</span>`;
+            return `<span class="ach-tag" style="--ach: ${cfg.color}" title="${achEsc(list.map(achItemTitle).join('\n'))}"><b>${achEsc(label)}</b> ${achEsc(names)}</span>`;
         }).join('');
     };
     const dialog = document.createElement('dialog');
