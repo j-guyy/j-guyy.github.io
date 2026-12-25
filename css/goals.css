@@ -417,3 +417,46 @@
     font-weight: 500;
     color: var(--app-text-dim);
 }
+
+/* Editor: the week new targets start from, and the saved changes. */
+.app-page .goal-start {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 12px;
+}
+.app-page .goal-start select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--app-border);
+    background: var(--app-bg);
+    color: var(--app-text);
+    font: inherit;
+    font-size: 16px; /* no zoom-on-focus on iPhone */
+    font-weight: 600;
+}
+.app-page .goal-start select:focus { outline: none; border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--app-accent-soft); }
+.app-page .goal-start small { font-size: 0.72rem; color: var(--app-text-dim); }
+
+.app-page .goal-changes { margin-top: 16px; }
+.app-page .goal-changes h3 {
+    margin: 0 0 6px;
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--app-text-dim);
+}
+.app-page .goal-changes ul { list-style: none; margin: 0; padding: 0; }
+.app-page .goal-changes li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid var(--app-border);
+    font-size: 0.8rem;
+}
+.app-page .goal-change-when { font-weight: 650; color: var(--app-text); }
+.app-page .goal-change-what { color: var(--app-text-dim); }
+.app-page .goal-week-targets { margin: -4px 0 12px; text-align: center; }

@@ -12,8 +12,14 @@
 // for offline and logged-out use). Until targets are saved the screen suggests
 // some from the last GOAL_BASE_WEEKS full weeks. A week is hit when every
 // target set for it is met; the streak counts hit weeks back from last week,
-// plus this week once it is hit. Past weeks are judged against today's
-// targets, since only the latest set is kept.
+// plus this week once it is hit.
+//
+// Targets are kept as a history of changes (`goalState.history`, [{ from,
+// goals }] oldest first): a change applies from the week it is given to start
+// (this week, next week or an earlier one) onward, and every week before it
+// keeps the targets it had, so raising a goal doesn't turn past hit weeks into
+// misses. The first entry's `from` is '': it covers every week before the
+// next change. Saving "every week" replaces the whole history.
 //
 // Strength is time only for now (Strava's Weight Training / Workout
 // activities). Lifting detail (sets, reps, volume) lives in FitNotes; a
@@ -55,7 +61,7 @@ const GOAL_METRICS = {
 };
 
 const goalState = {
-    targets: null,      // { run: { time, dist, vert }, … } — what the screen checks against
+    history: [],        // [{ from: Monday YYYY-MM-DD or '', goals: { run: { time, dist }, … } }], oldest first
     source: 'none',     // 'saved' (worker), 'local' (this device only), 'suggested'
     week: null,         // Monday (YYYY-MM-DD) of the week shown; null = this week
     editing: false,
@@ -202,11 +208,11 @@ function goalWeekResult(totalsForWeek, targets) {
 
 // Hit weeks in a row back from last week (+ this week once it is hit), and the
 // longest run since the first week with an activity.
-function goalStreaks(weeks, targets) {
+function goalStreaks(weeks, targetsFor) {
     const thisWeek = goalThisWeek();
     const keys = [...weeks.keys()].sort();
     if (!keys.length) return { current: 0, best: 0 };
-    const hitWeek = wk => goalWeekResult(weeks.get(wk), targets).hit;
+    const hitWeek = wk => goalWeekResult(weeks.get(wk), targetsFor(wk)).hit;
 
     let current = hitWeek(thisWeek) ? 1 : 0;
     for (let wk = goalAddDays(thisWeek, -7); wk >= keys[0] && hitWeek(wk); wk = goalAddDays(wk, -7)) current++;
@@ -245,6 +251,40 @@ function goalHasTargets(t) {
     return Boolean(t) && GOAL_SPORTS.some(s => Object.values(t[s.key] || {}).some(v => v > 0));
 }
 
+// A stored record → its history, oldest first. Records saved before targets
+// had start weeks ({ goals } only) become one entry that covers every week.
+function goalRecordHistory(rec) {
+    if (!rec) return [];
+    const list = Array.isArray(rec.history) ? rec.history
+        : rec.goals ? [{ from: '', goals: rec.goals }] : [];
+    return list.filter(h => h && h.goals)
+        .map(h => ({ from: h.from || '', goals: goalMigrate(h.goals) }))
+        .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0));
+}
+
+function goalHasHistory(history) {
+    return history.some(h => goalHasTargets(h.goals));
+}
+
+// The targets in effect for a week (Monday): the latest change that starts on
+// or before it; a week before every change takes the first one.
+function goalTargetsAt(history, wk) {
+    let cur = history[0]?.goals || null;
+    for (const h of history) if (h.from <= wk) cur = h.goals;
+    return cur;
+}
+
+// The history after a change that starts the week `from` ('' = every week):
+// changes starting that week or later are replaced, earlier ones stay. A
+// change equal to the targets already in effect adds nothing.
+function goalApplyChange(history, from, goals) {
+    const kept = from ? history.filter(h => h.from < from) : [];
+    if (!kept.length) return [{ from: '', goals }];
+    const prev = kept[kept.length - 1].goals;
+    if (JSON.stringify(goalMigrate(prev)) === JSON.stringify(goalMigrate(goals))) return kept;
+    return kept.concat({ from, goals });
+}
+
 function goalReadLocal() {
     try { return JSON.parse(localStorage.getItem(GOALS_STORE_KEY) || 'null'); } catch { return null; }
 }
@@ -260,35 +300,38 @@ async function loadGoals() {
         if (res.ok) remote = await res.json();
     } catch { /* offline — the local copy stands in */ }
     const local = goalReadLocal();
-    if (remote?.goals) remote.goals = goalMigrate(remote.goals);
-    if (local?.goals) local.goals = goalMigrate(local.goals);
-    if (goalHasTargets(remote?.goals) && (!local?.savedAt || (remote.savedAt || 0) >= local.savedAt)) {
-        goalState.targets = remote.goals;
+    const remoteHistory = goalRecordHistory(remote);
+    const localHistory = goalRecordHistory(local);
+    if (goalHasHistory(remoteHistory) && (!local?.savedAt || (remote.savedAt || 0) >= local.savedAt)) {
+        goalState.history = remoteHistory;
         goalState.source = 'saved';
-        goalWriteLocal({ goals: remote.goals, savedAt: remote.savedAt, synced: true });
-    } else if (goalHasTargets(local?.goals)) {
-        goalState.targets = local.goals;
+        goalWriteLocal({ history: remoteHistory, savedAt: remote.savedAt, synced: true });
+    } else if (goalHasHistory(localHistory)) {
+        goalState.history = localHistory;
         goalState.source = local.synced ? 'saved' : 'local';
     }
     goalState.loaded = true;
     renderGoals();
 }
 
-async function saveGoals(targets) {
+// Save targets that start the week `from` ('' = every week).
+async function saveGoals(targets, from) {
+    const history = goalApplyChange(goalState.history, from, targets);
     const savedAt = Date.now();
-    goalWriteLocal({ goals: targets, savedAt, synced: false });
-    goalState.targets = targets;
+    goalWriteLocal({ history, savedAt, synced: false });
+    goalState.history = history;
     goalState.source = 'local';
     goalState.message = '';
     if (typeof isLoggedIn === 'function' && isLoggedIn() && typeof adminPost === 'function') {
         goalState.saving = true;
         renderGoals();
         try {
-            const res = await adminPost('/goals/save', { goals: targets });
+            const res = await adminPost('/goals/save', { history });
             if (res.ok) {
                 const body = await res.json();
-                goalWriteLocal({ goals: body.goals, savedAt: body.savedAt, synced: true });
-                goalState.targets = body.goals;
+                const saved = goalRecordHistory(body);
+                goalWriteLocal({ history: saved, savedAt: body.savedAt, synced: true });
+                goalState.history = saved;
                 goalState.source = 'saved';
             } else {
                 goalState.message = `Saved on this phone only (the server answered ${res.status}).`;
@@ -305,9 +348,26 @@ async function saveGoals(targets) {
 
 // ── Render ───────────────────────────────────────────────────────────────────
 
-function goalTargetsInUse(weeks) {
-    if (goalHasTargets(goalState.targets)) return goalState.targets;
-    return goalSuggest(weeks);
+// Week (Monday) → the targets it is judged against: its own from the saved
+// history, or the suggested ones for every week until targets are saved.
+function goalTargetsResolver(weeks) {
+    if (goalHasHistory(goalState.history)) return wk => goalTargetsAt(goalState.history, wk);
+    const suggested = goalSuggest(weeks);
+    return () => suggested;
+}
+
+// "Dec 22" for a week's Monday.
+function goalShortDate(monday) {
+    return goalParseDate(monday).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+// "Run 4h · 20 mi · Ride 3h" — one set of targets on a line.
+function goalSummary(goals) {
+    const bits = GOAL_SPORTS.map(s => {
+        const vals = s.metrics.filter(k => goals?.[s.key]?.[k] > 0).map(k => GOAL_METRICS[k].fmt(goals[s.key][k]));
+        return vals.length ? `${s.icon} ${vals.join(' · ')}` : '';
+    }).filter(Boolean);
+    return bits.length ? bits.join('&ensp;') : 'No targets';
 }
 
 // Progress colour for a share short of 100%: faint amber at the start, full
@@ -357,11 +417,11 @@ function goalActRow(a) {
         <span class="goal-act-stats">${bits.join(' · ')}</span></a></li>`;
 }
 
-function goalWeekView(weeks, targets) {
+function goalWeekView(weeks, targetsFor) {
     const thisWeek = goalThisWeek();
     const wk = goalState.week || thisWeek;
     const isNow = wk === thisWeek;
-    const result = goalWeekResult(weeks.get(wk), targets);
+    const result = goalWeekResult(weeks.get(wk), targetsFor(wk));
     const totals = weeks.get(wk) || {};
 
     let daysLeft = '';
@@ -411,15 +471,29 @@ function goalWeekView(weeks, targets) {
         ? `<details class="goal-acts"><summary>Activities counted (${acts.length})</summary><ul>${acts.map(goalActRow).join('')}</ul></details>`
         : '';
 
-    return head + cards + list;
+    // Which targets this week is held to, once they have changed over time,
+    // and a change waiting to start.
+    const notes = [];
+    const hist = goalState.history;
+    if (hist.length > 1) {
+        let since = '';
+        for (const h of hist) if (h.from <= wk) since = h.from;
+        notes.push(since ? `Targets set from the week of ${goalShortDate(since)}.`
+            : `Targets from before ${goalShortDate(hist[1].from)}.`);
+    }
+    const next = hist.find(h => h.from > wk);
+    if (isNow && next) notes.push(`New targets start ${goalShortDate(next.from)}: ${goalSummary(next.goals)}`);
+    const noteHtml = notes.length ? `<p class="goal-note goal-week-targets">${notes.join(' ')}</p>` : '';
+
+    return head + cards + noteHtml + list;
 }
 
-function goalHistory(weeks, targets, streaks) {
+function goalHistory(weeks, targetsFor, streaks) {
     const thisWeek = goalThisWeek();
     const shown = goalState.week || thisWeek;
     const cols = [];
     for (let i = GOAL_HISTORY_WEEKS - 1; i >= 0; i--) cols.push(goalAddDays(thisWeek, -7 * i));
-    const results = cols.map(wk => goalWeekResult(weeks.get(wk), targets));
+    const results = cols.map(wk => goalWeekResult(weeks.get(wk), targetsFor(wk)));
     const sports = GOAL_SPORTS.filter(s => results.some(r => r.sports[s.key]));
 
     const cell = (wk, pct, hit, isNow) => {
@@ -456,6 +530,35 @@ function goalHistory(weeks, targets, streaks) {
 
 // One block per goal: icon + name (+ what counts), then a labelled box for
 // each of its metrics, side by side.
+// The weeks a change can start from: next week, this week, the last
+// GOAL_HISTORY_WEEKS weeks, or every week ('', replaces the whole history).
+function goalStartOptions() {
+    const thisWeek = goalThisWeek();
+    const opts = [
+        { value: goalAddDays(thisWeek, 7), label: `Next week (${goalShortDate(goalAddDays(thisWeek, 7))})` },
+        { value: thisWeek, label: `This week (${goalShortDate(thisWeek)})` },
+    ];
+    for (let i = 1; i < GOAL_HISTORY_WEEKS; i++) {
+        const wk = goalAddDays(thisWeek, -7 * i);
+        opts.push({ value: wk, label: i === 1 ? `Last week (${goalShortDate(wk)})` : `Week of ${goalShortDate(wk)}` });
+    }
+    opts.push({ value: '', label: 'Every week (rewrite all history)' });
+    return opts;
+}
+
+// The saved changes, newest first, under the editor.
+function goalChangesList() {
+    const hist = goalState.history;
+    if (hist.length < 2) return '';
+    const thisWeek = goalThisWeek();
+    const rows = hist.map((h, i) => {
+        const when = h.from ? (h.from > thisWeek ? `From ${goalShortDate(h.from)} (upcoming)` : `From ${goalShortDate(h.from)}`)
+            : `Before ${goalShortDate(hist[1].from)}`;
+        return `<li><span class="goal-change-when">${when}</span><span class="goal-change-what">${goalSummary(h.goals)}</span></li>`;
+    }).reverse().join('');
+    return `<div class="goal-changes"><h3>Target changes</h3><ul>${rows}</ul></div>`;
+}
+
 function goalEditor(targets) {
     const field = (s, k) => {
         const v = targets?.[s.key]?.[k];
@@ -476,12 +579,18 @@ function goalEditor(targets) {
             <h2>Weekly targets</h2>
             <p>Leave a box empty for no target. A week counts as hit when every target is met.</p>
         </header>
+        ${goalHasHistory(goalState.history) ? `<label class="goal-start">
+            <span class="goal-field-label">New targets start</span>
+            <select name="from">${goalStartOptions().map(o => `<option value="${o.value}"${o.value === goalThisWeek() ? ' selected' : ''}>${goalEsc(o.label)}</option>`).join('')}</select>
+            <small>Weeks before it keep the targets they had.</small>
+        </label>` : ''}
         ${blocks}
         <button type="button" class="goal-btn ghost goal-suggest" data-goal-action="suggest">↺ Fill from my last ${GOAL_BASE_WEEKS} weeks</button>
         <div class="goal-edit-actions">
             <button type="button" class="goal-btn ghost" data-goal-action="cancel">Cancel</button>
             <button type="submit" class="goal-btn">Save targets</button>
         </div>
+        ${goalChangesList()}
     </form>`;
 }
 
@@ -495,25 +604,27 @@ function renderGoals() {
         return;
     }
     const weeks = goalWeeklyTotals();
-    const targets = goalTargetsInUse(weeks);
+    const targetsFor = goalTargetsResolver(weeks);
 
     if (goalState.editing) {
-        root.innerHTML = goalEditor(targets);
+        // Start from the newest targets, an upcoming change included.
+        const hist = goalState.history;
+        root.innerHTML = goalEditor(goalHasHistory(hist) ? hist[hist.length - 1].goals : targetsFor(goalThisWeek()));
         return;
     }
-    if (!goalHasTargets(targets)) {
+    if (!goalHasTargets(targetsFor(goalThisWeek())) && !goalHasHistory(goalState.history)) {
         root.innerHTML = `<section class="goal-card goal-empty"><p>No weekly targets yet.</p>
             <button type="button" class="goal-btn" data-goal-action="edit">Set goals</button></section>`;
         return;
     }
 
-    const banner = goalState.source === 'suggested' || !goalHasTargets(goalState.targets)
+    const banner = !goalHasHistory(goalState.history)
         ? `<div class="goal-banner">These targets are suggested from your last ${GOAL_BASE_WEEKS} weeks. <button type="button" class="goal-link" data-goal-action="edit">Edit</button> or <button type="button" class="goal-link" data-goal-action="keep">keep them</button>.</div>`
         : goalState.message ? `<div class="goal-banner">${goalEsc(goalState.message)}</div>` : '';
 
     root.innerHTML = banner
-        + goalWeekView(weeks, targets)
-        + goalHistory(weeks, targets, goalStreaks(weeks, targets))
+        + goalWeekView(weeks, targetsFor)
+        + goalHistory(weeks, targetsFor, goalStreaks(weeks, targetsFor))
         + `<div class="goal-footer"><button type="button" class="goal-btn ghost" data-goal-action="edit"${goalState.saving ? ' disabled' : ''}>${goalState.saving ? 'Saving…' : 'Edit goals'}</button></div>`;
 }
 
@@ -524,8 +635,7 @@ function renderGoalsHomeCard() {
     const acts = goalActivities();
     if (!acts.length || !goalState.loaded) return;
     const weeks = goalWeeklyTotals();
-    const targets = goalTargetsInUse(weeks);
-    const result = goalWeekResult(weeks.get(goalThisWeek()), targets);
+    const result = goalWeekResult(weeks.get(goalThisWeek()), goalTargetsResolver(weeks)(goalThisWeek()));
     const sports = GOAL_SPORTS.filter(s => result.sports[s.key]);
     const meta = document.getElementById('home-goals-meta');
     const bars = document.getElementById('home-goals-bars');
@@ -572,7 +682,7 @@ document.addEventListener('click', e => {
     const action = act.dataset.goalAction;
     if (action === 'edit') { goalState.editing = true; renderGoals(); window.scrollTo(0, 0); }
     else if (action === 'cancel') { goalState.editing = false; renderGoals(); }
-    else if (action === 'keep') saveGoals(goalSuggest(goalWeeklyTotals()));
+    else if (action === 'keep') saveGoals(goalSuggest(goalWeeklyTotals()), '');
     else if (action === 'suggest') {
         const form = document.getElementById('goal-editor');
         const s = goalSuggest(goalWeeklyTotals());
@@ -589,8 +699,9 @@ document.addEventListener('submit', e => {
     if (e.target.id !== 'goal-editor') return;
     e.preventDefault();
     const targets = goalReadEditor(e.target);
+    const from = e.target.elements.from ? e.target.elements.from.value : '';
     goalState.editing = false;
-    saveGoals(targets);
+    saveGoals(targets, from);
 });
 
 // Re-render on every load and after a sync (strava.js fires 'stravaload').
