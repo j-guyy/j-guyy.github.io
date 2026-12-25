@@ -770,31 +770,84 @@ function cleanTileStats(stats, tileCount) {
 
 // ── City / Trail Hunter progress ─────────────────────────────────────────────
 
-// Weekly Goals: { v: 1, goals: { <sport>: { time: h, dist: mi, vert: ft } },
-// savedAt }. Sports and metrics are fixed lists (GOAL_SPORTS / GOAL_METRICS in
-// js/goals.js); a target of 0 or missing means no target.
+// Weekly Goals: { v: 2, history: [{ from, goals }], goals, savedAt }. Each
+// history entry is a set of targets that applies from the week starting
+// `from` (a Monday, YYYY-MM-DD) until the next entry's week, so a change
+// starts from a chosen week instead of rewriting every past week; the first
+// entry's `from` is '' (every week before the next entry). `goals` is the set
+// in effect this week, for older copies of the page. goals = { <sport>:
+// { time: h, dist: mi, vert: ft } }; sports and metrics are fixed lists
+// (GOAL_SPORTS / GOAL_METRICS in js/goals.js); a target of 0 or missing means
+// no target. A v1 record ({ goals } only) reads as one entry from ''.
 const GOALS_KEY = 'strava_goals';
 const GOAL_SPORTS = { run: ['time', 'dist'], ride: ['time'], hike: ['time', 'dist'], climb: ['vert'], strength: ['time'] };   // climb = Foot & Ski Vert
 const GOAL_METRICS = { time: 100, dist: 2000, vert: 200000 };   // metric → largest weekly target
+const GOAL_HISTORY_MAX = 520;   // ten years of weekly changes
 
-async function handleGoalsSave(request, env) {
-    const body = await readSaveBody(request);
-    if (!body || typeof body.goals !== 'object' || !body.goals) return badSaveBody();
+// One set of targets, validated; a string error when it isn't valid.
+function cleanGoalSet(input) {
+    if (!input || typeof input !== 'object') return 'Invalid goals';
     const goals = {};
     for (const [sport, metrics] of Object.entries(GOAL_SPORTS)) {
-        const g = body.goals[sport];
+        const g = input[sport];
         if (!g || typeof g !== 'object') continue;
         const out = {};
         for (const metric of metrics) {
             const max = GOAL_METRICS[metric];
             const v = Number(g[metric]);
             if (g[metric] === undefined || g[metric] === null || g[metric] === '') continue;
-            if (!(v >= 0 && v <= max)) return json({ error: `Invalid ${sport} ${metric}` }, 400);
+            if (!(v >= 0 && v <= max)) return `Invalid ${sport} ${metric}`;
             if (v > 0) out[metric] = Math.round(v * 10) / 10;
         }
         goals[sport] = out;
     }
-    const record = { v: 1, goals, savedAt: Date.now() };
+    return goals;
+}
+
+// Monday (YYYY-MM-DD) of the week holding a UTC date.
+function goalMondayUTC(d = new Date()) {
+    const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)));
+    return m.toISOString().slice(0, 10);
+}
+
+function goalHistoryOf(record) {
+    if (Array.isArray(record?.history)) return record.history;
+    return record?.goals ? [{ from: '', goals: record.goals }] : [];
+}
+
+function goalsInEffect(history, week) {
+    let cur = history[0]?.goals || {};
+    for (const h of history) if (h.from <= week) cur = h.goals;
+    return cur;
+}
+
+async function handleGoalsSave(request, env) {
+    const body = await readSaveBody(request);
+    if (!body) return badSaveBody();
+    let history;
+    if (Array.isArray(body.history)) {
+        if (!body.history.length || body.history.length > GOAL_HISTORY_MAX) return json({ error: 'Invalid history' }, 400);
+        history = [];
+        for (const h of body.history) {
+            const from = h?.from ?? '';
+            if (from !== '' && !(typeof from === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(from))) return json({ error: 'Invalid week' }, 400);
+            if (history.length && from <= history[history.length - 1].from) return json({ error: 'Weeks out of order' }, 400);
+            const goals = cleanGoalSet(h.goals);
+            if (typeof goals === 'string') return json({ error: goals }, 400);
+            history.push({ from, goals });
+        }
+    } else if (body.goals && typeof body.goals === 'object') {
+        // An older page sends one set: it starts this week, earlier weeks keep theirs.
+        const goals = cleanGoalSet(body.goals);
+        if (typeof goals === 'string') return json({ error: goals }, 400);
+        const from = goalMondayUTC();
+        const stored = goalHistoryOf(await env.STRAVA_DATA.get(GOALS_KEY, 'json'));
+        history = stored.filter(h => h.from < from);
+        history.push({ from: history.length ? from : '', goals });
+    } else {
+        return badSaveBody();
+    }
+    const record = { v: 2, history, goals: goalsInEffect(history, goalMondayUTC()), savedAt: Date.now() };
     await env.STRAVA_DATA.put(GOALS_KEY, JSON.stringify(record));
     return json({ ok: true, ...record });
 }
