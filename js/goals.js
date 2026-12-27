@@ -68,6 +68,7 @@ const goalState = {
     loaded: false,
     saving: false,
     message: '',
+    openCards: new Set(),   // goal cards whose activity breakdown is open
 };
 
 function goalNum(v, digits) {
@@ -417,6 +418,45 @@ function goalActRow(a) {
         <span class="goal-act-stats">${bits.join(' · ')}</span></a></li>`;
 }
 
+// A goal card's activities and what each added to the week: one row per
+// activity, biggest contribution to the card's first target first, with its
+// amount and share of the week's total for every target the card has, and a
+// bar for the first one. Collapsed under "N activities"; which cards are open
+// is kept across re-renders (a sync re-renders the screen).
+function goalContrib(sport, rows, t, wk) {
+    const acts = t?.acts || [];
+    const n = acts.length;
+    const count = n === 1 ? '1 activity' : `${n} activities`;
+    if (!n) return `<p class="goal-card-count">${count}</p>`;
+    const keys = rows.map(r => r.key);
+    const main = keys[0];
+    const of = GOAL_METRICS[main].of;
+    const sorted = acts.slice().sort((a, b) => of(b) - of(a)
+        || (a.d === b.d ? (a.s || 0) - (b.s || 0) : a.d < b.d ? -1 : 1));
+    const share = (v, k) => (t[k] > 0 ? v / t[k] : 0);
+    const items = sorted.map(a => {
+        const icon = GOAL_TYPE_ICONS[a.t] || GOAL_SPORTS.find(x => x.types.includes(a.t) && x.key !== 'climb')?.icon || sport.icon;
+        const day = goalParseDate(a.d).toLocaleDateString(undefined, { weekday: 'short' });
+        const vals = keys.map(k => {
+            const v = GOAL_METRICS[k].of(a);
+            const pct = Math.round(share(v, k) * 100);
+            return `<span class="goal-contrib-val${v > 0 ? '' : ' zero'}"><strong>${GOAL_METRICS[k].fmt(v)}</strong> <small>${pct}%</small></span>`;
+        }).join('');
+        const w = Math.round(share(of(a), main) * 1000) / 10;
+        return `<li${of(a) > 0 ? '' : ' class="zero"'}><a href="https://www.strava.com/activities/${encodeURIComponent(a.i)}" target="_blank" rel="noopener">
+            <span class="goal-act-day">${day}</span>
+            <span class="goal-act-name">${icon ? icon + ' ' : ''}${goalEsc(a.n || typeLabel(a.t))}</span>
+            <span class="goal-contrib-vals">${vals}</span>
+            <span class="goal-contrib-bar"><span style="width:${w}%"></span></span></a></li>`;
+    }).join('');
+    const label = keys.length > 1 ? ` · by ${GOAL_METRICS[main].label.toLowerCase()}` : '';
+    const open = goalState.openCards.has(sport.key) ? ' open' : '';
+    return `<details class="goal-contrib" data-goal-card="${sport.key}"${open}>
+        <summary>${count}${label}</summary>
+        <ul>${items}</ul>
+    </details>`;
+}
+
 function goalWeekView(weeks, targetsFor) {
     const thisWeek = goalThisWeek();
     const wk = goalState.week || thisWeek;
@@ -453,7 +493,6 @@ function goalWeekView(weeks, targetsFor) {
                 <div class="goal-row-note">${note}</div>
             </div>`;
         }).join('');
-        const n = totals[s.key]?.acts.length || 0;
         return `<section class="goal-card${r.hit ? ' hit' : ''}">
             <header class="goal-card-head">
                 <span class="goal-card-icon">${s.icon}</span>
@@ -461,7 +500,7 @@ function goalWeekView(weeks, targetsFor) {
                 <span class="goal-card-meta">${r.hit ? '<span class="goal-badge">Hit</span>' : `<span class="goal-pct${r.pct >= GOAL_NEAR_MISS ? ' near' : ''}">${Math.floor(r.pct * 100)}%</span>`}</span>
             </header>
             ${rows}
-            <p class="goal-card-count">${n === 1 ? '1 activity' : `${n} activities`}</p>
+            ${goalContrib(s, r.rows, totals[s.key], wk)}
         </section>`;
     }).join('');
 
@@ -703,6 +742,14 @@ document.addEventListener('submit', e => {
     goalState.editing = false;
     saveGoals(targets, from);
 });
+
+// Remember which cards' breakdowns are open ('toggle' doesn't bubble).
+document.addEventListener('toggle', e => {
+    const d = e.target;
+    if (!d.matches?.('.goal-contrib')) return;
+    if (d.open) goalState.openCards.add(d.dataset.goalCard);
+    else goalState.openCards.delete(d.dataset.goalCard);
+}, true);
 
 // Re-render on every load and after a sync (strava.js fires 'stravaload').
 document.addEventListener('stravaload', e => {
