@@ -17,8 +17,10 @@
 // drawing, hit-testing, search and the In View panel all follow the switch.
 //
 // Rendering: one canvas overlay (BubbleLayer, same pattern as the World Travel
-// Map's CanvasOverlay) redrawn at each moveend and scaled by Leaflet's zoom
-// animation in between. Points are stored pre-projected (Web Mercator 0..1)
+// Map's CanvasOverlay) redrawn at each moveend and on every frame of a wheel /
+// pinch zoom (bubbles grow slower than the map, so a scaled bitmap would show
+// them swelling mid-zoom), and scaled only for Leaflet's button / double-click
+// zoom animation. Points are stored pre-projected (Web Mercator 0..1)
 // in typed arrays, so a redraw is a multiply and a bounds check per place.
 // Bubbles grow by 2^(0.55·zoom) — slower than the map's 2^zoom, so a city
 // doesn't swallow the screen — and a place is skipped while its bubble is
@@ -169,6 +171,9 @@
 
         onRemove() {
             L.Util.cancelAnimFrame(this._frame);
+            L.Util.cancelAnimFrame(this._liveFrame);
+            clearTimeout(this._liveTimer);
+            this._liveFrame = null;
             L.DomUtil.remove(this._canvas);
             this._canvas = null;
         },
@@ -179,7 +184,36 @@
             return ev;
         },
 
-        _onZoom() { this._animateZoom({ zoom: this._map.getZoom(), center: this._map.getCenter() }); },
+        // A wheel / trackpad / pinch zoom moves the map frame by frame. Scaling
+        // the last bitmap would grow the bubbles by 2^zoom while their real size
+        // grows by 2^(R_GROWTH·zoom), so they'd swell mid-zoom and snap back at
+        // the end. Instead redraw at the current zoom each frame (the bitmap is
+        // only scaled to cover the frames in between); if a draw is slow, live
+        // redraws are spaced out so the zoom stays smooth.
+        _onZoom() {
+            const map = this._map;
+            this._animateZoom({ zoom: map.getZoom(), center: map.getCenter() });
+            if (map._animatingZoom || this._liveFrame) return;
+            this._liveFrame = L.Util.requestAnimFrame(() => {
+                this._liveFrame = null;
+                if (!this._map || this._map._animatingZoom) return;
+                const now = performance.now();
+                if (now - (this._liveAt || 0) < this._liveGap) { this._onZoomLater(); return; }
+                this.redraw(true);
+                this._liveAt = now;
+                // Time to the next frame includes painting the canvas, which
+                // costs more than building it on a slow GPU.
+                L.Util.requestAnimFrame(() => {
+                    const took = performance.now() - now;
+                    this._liveGap = took > 40 ? Math.min(300, took * 2) : 0;
+                });
+            });
+        },
+
+        _onZoomLater() {
+            clearTimeout(this._liveTimer);
+            this._liveTimer = setTimeout(() => this._map && this._onZoom(), this._liveGap);
+        },
 
         _redrawSoon() {
             if (this._frame) return;
@@ -196,7 +230,8 @@
             L.DomUtil.setTransform(this._canvas, offset, scale);
         },
 
-        redraw() {
+        // live: a frame mid-zoom, so the sidebar stats wait for moveend.
+        redraw(live) {
             const map = this._map;
             if (!map || !this._canvas) return this;
             const size = map.getSize();
@@ -218,7 +253,7 @@
             }
             L.DomUtil.setPosition(canvas, topLeft);
             this._draw(canvas, w, h, dpr, zoom, pad, size);
-            onDrawn(this, zoom);
+            if (live !== true) onDrawn(this, zoom);
             return this;
         },
 
