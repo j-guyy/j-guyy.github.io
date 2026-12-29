@@ -257,9 +257,7 @@
             // A summit higher than anything climbed so far: how close the highest is.
             let reach = '';
             if (g.summit_ft && highest && highest.v < g.summit_ft) {
-                const pct = Math.round(highest.v / g.summit_ft * 100);
-                reach = `<div class="badge-progress" style="--pct:${pct}%"><span></span></div>
-                    <p class="badge-goal-reach">Highest so far: ${esc(highest.name)}, ${num(highest.v)} ft · ${esc(g.name)} is ${num(g.summit_ft)} ft</p>`;
+                reach = `<p class="badge-goal-reach">Highest so far: ${esc(highest.name)}, ${num(highest.v)} ft · ${esc(g.name)} is ${num(g.summit_ft)} ft</p>`;
             } else if (g.summit_ft) {
                 reach = `<p class="badge-goal-reach">${num(g.summit_ft)} ft</p>`;
             }
@@ -273,20 +271,18 @@
             </article>`;
         }).join('');
 
-        const next = state.results.filter(r => r.next && r.group.focus).map(r => {
-            const best = r.best ? r.best.v : 0;
-            return { r, best, pct: Math.min(99, Math.floor(best / r.next.at * 100)) };
-        }).sort((a, b) => b.pct - a.pct);
-        document.getElementById('badge-next').innerHTML = next.map(({ r, best, pct }) => {
+        // Each new tier takes one bigger day, not more of the same, so the
+        // next target sits beside the record to beat (no progress bars).
+        const next = state.results.filter(r => r.next && r.group.focus);
+        document.getElementById('badge-next').innerHTML = next.map(r => {
             const goal = goals.find(g => g.summit_ft && r.group.id === 'alt' && g.summit_ft >= r.next.at);
+            const best = r.best ? `${esc(fmtValue(r.group, r.best.v))}, ${esc(r.best.name)}` : '—';
             return `<li style="--badge:${r.group.color}">
                 <span class="badge-next-icon" aria-hidden="true">${r.group.icon}</span>
                 <div class="badge-next-main">
                     <p><strong>${esc(r.next.label)}</strong> <span>${esc(r.group.name)}</span></p>
-                    <div class="badge-progress" style="--pct:${pct}%"><span></span></div>
-                    <p class="badge-next-best">Best ${r.best ? esc(fmtValue(r.group, best)) : '—'}${goal ? ` · ${esc(goal.name)} would earn it` : ''}</p>
+                    <p class="badge-next-best">Record: ${best}${goal ? ` · ${esc(goal.name)} would earn it` : ''}</p>
                 </div>
-                <span class="badge-next-pct">${pct}%</span>
             </li>`;
         }).join('');
     }

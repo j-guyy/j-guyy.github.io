@@ -471,22 +471,8 @@ button.badge-medal:focus-visible .badge-disc {
     text-align: left;
 }
 
-/* ---- Up next: goal reach + next milestones ---- */
-.badge-progress {
-    height: 8px;
-    margin: 8px 0 4px;
-    border-radius: 999px;
-    background: var(--surface-2-hover);
-    overflow: hidden;
-}
+/* ---- Up next: goals + next milestones ---- */
 
-.badge-progress span {
-    display: block;
-    width: var(--pct);
-    height: 100%;
-    border-radius: inherit;
-    background: var(--badge);
-}
 
 .badge-goal-reach {
     margin: 4px 0 0;
@@ -534,20 +520,12 @@ button.badge-medal:focus-visible .badge-disc {
     font-size: var(--text-xs);
 }
 
-.badge-next-main .badge-progress {
-    margin: 6px 0 4px;
-}
 
 .badge-next-best {
     color: var(--text-dim);
     font-size: var(--text-xs);
 }
 
-.badge-next-pct {
-    flex: none;
-    font-weight: 700;
-    color: var(--badge);
-}
 
 .badge-group-next {
     margin-left: auto;
