@@ -1,5 +1,5 @@
 {
-  "_about": "Big events for badges.html: races, big climbs, routes and goals. Hand-kept. acts = Strava activity ids (their distance, time and climbing are summed on the page); report = trip report; status goal = not done yet (target YYYY-MM), attempts = earlier tries.",
+  "_about": "Big events for badges.html: races, big climbs, routes and goals. Hand-kept. acts = Strava activity ids (their distance, time and climbing are summed on the page); report = trip report; status goal = not done yet (target YYYY-MM, summit_ft compares it with the highest summit so far), attempts = earlier tries.",
   "events": [
     { "id": "caffe-gelato-10", "name": "Caffe Gelato 10 Miler", "type": "race", "date": "2017-10-29", "acts": [1252312518], "note": "In a banana suit, in the pouring rain" },
     { "id": "eagleman-70-3", "name": "Eagleman 70.3", "type": "triathlon", "date": "2018-06-10", "place": "Cambridge, MD", "acts": [1630225197, 1630225585, 1630225425] },
@@ -32,7 +32,7 @@
     { "id": "hallasan", "name": "Hallasan", "type": "climb", "date": "2024-08-11", "place": "South Korea", "acts": [12115857063], "report": "trip-reports/halla-san.html" },
     { "id": "mount-kosciuszko", "name": "Mount Kosciuszko", "type": "climb", "date": "2024-09-13", "place": "Australia", "acts": [12397394407], "report": "trip-reports/mount-kosciuszko.html" },
     { "id": "cedar-century", "name": "Cedar Century", "type": "route", "date": "2026-10-28", "acts": [20786110786] },
-    { "id": "denali", "name": "Denali", "type": "climb", "status": "goal", "target": "2027-05", "place": "Alaska", "note": "Highest peak in North America" },
-    { "id": "mount-rainier", "name": "Mount Rainier", "type": "climb", "status": "goal", "place": "Washington", "attempts": [{ "date": "2024-08-16", "acts": [12173685326], "note": "Turned back above the Disappointment Cleaver at a major icefall on the DC route" }], "report": "trip-reports/mount-rainier.html" }
+    { "id": "denali", "name": "Denali", "type": "climb", "status": "goal", "target": "2027-05", "place": "Alaska", "summit_ft": 20310 },
+    { "id": "mount-rainier", "name": "Mount Rainier", "type": "climb", "status": "goal", "place": "Washington", "summit_ft": 14411, "attempts": [{ "date": "2024-08-16", "acts": [12173685326], "note": "Turned back above the Disappointment Cleaver at a major icefall on the DC route" }], "report": "trip-reports/mount-rainier.html" }
   ]
 }

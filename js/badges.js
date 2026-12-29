@@ -17,46 +17,56 @@
     // Resort skiing (lift-served "climbing") and e-bikes don't count for effort tiers.
     const NOT_EFFORT = ['AlpineSki', 'Snowboard', 'EBikeRide', 'EMountainBikeRide', 'VirtualRide'];
 
-    // One row of medals per group. value(a) gives the activity's number in
-    // the group's unit; a tier is earned by any activity reaching `at`.
+    // One row of medals per group. items() lists what can earn a tier, each
+    // { v, d, s, id, name, meta }: activities for most groups, summits for
+    // altitude. A tier is earned by any item reaching `at` (distance tiers
+    // from DIST_SLACK of it). Tiers start where a badge means something:
+    // everyday distances (5K, 10K, a 1 mile swim, 3,000 ft) are left out.
+    const actItems = (types, value) => () => state.acts
+        .filter(a => types ? types.includes(a.t) : !NOT_EFFORT.includes(a.t))
+        .map(a => ({ v: value(a), d: a.d, s: a.s, id: a.i, name: a.n || 'Activity', meta: actMeta(a) }));
+    const dist = a => (a.di || 0) / MI;
     const GROUPS = [
         {
-            id: 'run', name: 'Running', icon: '🏃', color: '#ff7043', types: RUN, unit: 'mi',
-            value: a => a.di / MI, slack: true,
+            id: 'run', name: 'Running', icon: '🏃', color: '#ff7043', unit: 'mi', slack: true, items: actItems(RUN, dist),
             tiers: [
-                // No 5K / 10K: hundreds of everyday runs reach them, so they say nothing.
-                { at: 13.109, label: 'Half marathon' },
-                { at: 26.219, label: 'Marathon' }, { at: 31.069, label: '50K' }, { at: 50, label: '50 miles' },
-                { at: 62.137, label: '100K' }, { at: 100, label: '100 miles' }
+                { at: 13.109, label: 'Half marathon' }, { at: 26.219, label: 'Marathon' }, { at: 31.069, label: '50K' },
+                { at: 50, label: '50 miles' }, { at: 62.137, label: '100K' }, { at: 100, label: '100 miles' }
             ]
         },
         {
-            id: 'ride', name: 'Cycling', icon: '🚴', color: '#42a5f5', types: RIDE, unit: 'mi',
-            value: a => a.di / MI, slack: true,
+            id: 'ride', name: 'Cycling', icon: '🚴', color: '#42a5f5', unit: 'mi', slack: true, items: actItems(RIDE, dist),
             tiers: [
-                { at: 50, label: '50 miles' }, { at: 62.137, label: 'Metric century' },
-                { at: 100, label: 'Century' }, { at: 124.274, label: '200K' }, { at: 186.411, label: '300K' }
+                { at: 62.137, label: 'Metric century' }, { at: 100, label: 'Century' },
+                { at: 124.274, label: '200K' }, { at: 186.411, label: '300K' }
             ]
         },
         {
-            id: 'hike', name: 'Hiking', icon: '🥾', color: '#8bc34a', types: HIKE, unit: 'mi',
-            value: a => a.di / MI, slack: true,
-            tiers: [{ at: 10, label: '10 miles' }, { at: 15, label: '15 miles' }, { at: 20, label: '20 miles' }, { at: 25, label: '25 miles' }, { at: 30, label: '30 miles' }]
+            id: 'hike', name: 'Hiking', icon: '🥾', color: '#8bc34a', unit: 'mi', slack: true, items: actItems(HIKE, dist),
+            tiers: [{ at: 15, label: '15 miles' }, { at: 20, label: '20 miles' }, { at: 25, label: '25 miles' }, { at: 30, label: '30 miles' }]
         },
         {
-            id: 'swim', name: 'Swimming', icon: '🏊', color: '#26c6da', types: SWIM, unit: 'mi',
-            value: a => a.di / MI, slack: true,
-            tiers: [{ at: 1, label: '1 mile' }, { at: 1.2, label: '70.3 swim', sub: '1.2 mi' }, { at: 2.4, label: 'IRONMAN swim', sub: '2.4 mi' }, { at: 3.107, label: '5K swim', sub: '3.1 mi' }]
+            id: 'swim', name: 'Swimming', icon: '🏊', color: '#26c6da', unit: 'mi', slack: true, items: actItems(SWIM, dist),
+            tiers: [{ at: 1.2, label: '70.3 swim', sub: '1.2 mi' }, { at: 2.4, label: 'IRONMAN swim', sub: '2.4 mi' }, { at: 3.107, label: '5K swim', sub: '3.1 mi' }]
         },
         {
-            id: 'climb', name: 'Climbing in one go', icon: '⛰️', color: '#ab47bc', unit: 'ft',
-            types: null, value: a => (a.e || 0) * FT,
-            tiers: [{ at: 3000, label: '3,000 ft' }, { at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }, { at: 20000, label: '20,000 ft' }]
+            id: 'climb', name: 'Climbing in one go', icon: '📈', color: '#ab47bc', unit: 'ft',
+            items: actItems(null, a => (a.e || 0) * FT),
+            tiers: [{ at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }, { at: 20000, label: '20,000 ft' }]
+        },
+        {
+            // Summits from Mountain Hunter (/summits/peaks), by the peak's height.
+            id: 'alt', name: 'Highest summit', icon: '🏔️', color: '#e0e0e0', unit: 'ft',
+            items: () => state.summits.map(p => ({
+                v: p.ele * FT, d: p.first.date, s: 0, id: p.first.actId, name: p.name,
+                meta: `${num(p.ele * FT)} ft · ${p.first.actName || ''}`
+            })),
+            tiers: [{ at: 10000, label: '10,000 ft' }, { at: 14000, label: '14,000 ft' }, { at: 16000, label: '16,000 ft' }, { at: 18000, label: '18,000 ft' }, { at: 20000, label: '20,000 ft' }]
         },
         {
             id: 'long', name: 'Long days', icon: '⏱️', color: '#ffb300', unit: 'h',
-            types: null, value: a => (a.m || 0) / 3600,
-            tiers: [{ at: 4, label: '4 hours' }, { at: 8, label: '8 hours' }, { at: 12, label: '12 hours' }, { at: 24, label: '24 hours' }]
+            items: actItems(null, a => (a.m || 0) / 3600),
+            tiers: [{ at: 6, label: '6 hours' }, { at: 12, label: '12 hours' }, { at: 24, label: '24 hours' }]
         }
     ];
 
@@ -69,7 +79,7 @@
         route: { name: 'Route', icon: '🧭', color: '#42a5f5' }
     };
 
-    const state = { acts: [], byId: new Map(), events: [], filter: 'all' };
+    const state = { acts: [], byId: new Map(), summits: [], events: [], filter: 'all', results: [] };
 
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const num = (n, d = 0) => Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -94,58 +104,54 @@
     }
 
     // ---- milestones ----
-    function groupActs(group) {
-        return state.acts.filter(a => group.types ? group.types.includes(a.t) : !NOT_EFFORT.includes(a.t));
-    }
-
-    function computeGroup(group) {
-        const acts = groupActs(group).map(a => ({ a, v: group.value(a) })).filter(x => x.v > 0);
-        const best = acts.reduce((b, x) => (!b || x.v > b.v ? x : b), null);
-        const tiers = group.tiers.map(t => {
-            const need = group.slack ? t.at * DIST_SLACK : t.at;
-            const hits = acts.filter(x => x.v >= need).sort((p, q) => cmpDate(p.a, q.a));
-            return { ...t, hits, first: hits[0] ? hits[0].a : null };
-        });
-        return { group, tiers, best };
+    function actMeta(a) {
+        const bits = [typeLabel(a.t)];
+        if (a.di) bits.push(`${num(a.di / MI, 1)} mi`);
+        if (a.e) bits.push(`${num(a.e * FT)} ft`);
+        if (a.m) bits.push(fmtTime(a.m));
+        return bits.join(' · ');
     }
 
     function cmpDate(a, b) {
         return a.d < b.d ? -1 : a.d > b.d ? 1 : (a.s || 0) - (b.s || 0);
     }
 
+    function computeGroup(group) {
+        const items = group.items().filter(x => x.v > 0 && x.d);
+        const best = items.reduce((b, x) => (!b || x.v > b.v ? x : b), null);
+        const tiers = group.tiers.map(t => {
+            const need = group.slack ? t.at * DIST_SLACK : t.at;
+            const hits = items.filter(x => x.v >= need).sort(cmpDate);
+            return { ...t, hits, first: hits[0] || null };
+        });
+        const next = tiers.find(t => !t.hits.length) || null;
+        return { group, tiers, best, next, earned: tiers.filter(t => t.hits.length) };
+    }
+
+    function discHtml(t) {
+        return `<span class="badge-disc"><span class="badge-disc-label">${esc(t.label)}</span>${t.sub ? `<span class="badge-disc-sub">${esc(t.sub)}</span>` : ''}</span>`;
+    }
+
+    // Earned medals show when they were earned; how many times lives in the
+    // pop-up, so hundreds of routine efforts never crowd the page.
     function renderMilestones() {
         const host = document.getElementById('badge-groups');
-        const results = GROUPS.map(computeGroup);
-        let earned = 0;
-        host.innerHTML = results.map(({ group, tiers, best }) => {
-            const got = tiers.filter(t => t.hits.length);
-            earned += got.length;
-            const next = tiers.find(t => !t.hits.length);
-            if (!got.length && !next) return '';
-            const medals = got.map(t => {
-                const idx = tiers.indexOf(t);
-                return `<button type="button" class="badge-medal" data-group="${group.id}" data-tier="${idx}" style="--badge:${group.color}">
-                    <span class="badge-disc"><span class="badge-disc-label">${esc(t.label)}</span>${t.sub ? `<span class="badge-disc-sub">${esc(t.sub)}</span>` : ''}</span>
-                    <span class="badge-count">${t.hits.length > 1 ? `×${t.hits.length}` : 'Once'}</span>
+        host.innerHTML = state.results.map(({ group, tiers, earned, next }) => {
+            if (!earned.length) return '';
+            const medals = earned.map(t => `<button type="button" class="badge-medal" data-group="${group.id}" data-tier="${tiers.indexOf(t)}" style="--badge:${group.color}">
+                    ${discHtml(t)}
                     <span class="badge-first">${fmtDate(t.first.d)}</span>
-                </button>`;
-            }).join('');
-            const nextHtml = next ? `<div class="badge-medal badge-medal--next" style="--badge:${group.color}" title="Your best so far: ${best ? esc(fmtValue(group, best.v)) : 'none yet'}">
-                    <span class="badge-disc"><span class="badge-disc-label">${esc(next.label)}</span>${next.sub ? `<span class="badge-disc-sub">${esc(next.sub)}</span>` : ''}</span>
-                    <span class="badge-count">Next</span>
-                    <span class="badge-first">Best ${best ? esc(fmtValue(group, best.v)) : '—'}</span>
-                </div>` : '';
+                </button>`).join('');
+            const nextNote = next ? `<span class="badge-group-next">Next: ${esc(next.label)}</span>` : '<span class="badge-group-next badge-group-next--done">All earned</span>';
             return `<section class="badge-group" style="--badge:${group.color}">
-                <h3><span aria-hidden="true">${group.icon}</span> ${esc(group.name)} <span class="badge-group-count">${got.length} of ${tiers.length}</span></h3>
-                <div class="badge-row">${medals}${nextHtml}</div>
+                <h3><span aria-hidden="true">${group.icon}</span> ${esc(group.name)} ${nextNote}</h3>
+                <div class="badge-row">${medals}</div>
             </section>`;
         }).join('');
         host.querySelectorAll('button.badge-medal').forEach(btn => btn.addEventListener('click', () => {
-            const r = results.find(x => x.group.id === btn.dataset.group);
+            const r = state.results.find(x => x.group.id === btn.dataset.group);
             openTier(r.group, r.tiers[+btn.dataset.tier]);
         }));
-        document.getElementById('stat-badges').textContent = earned;
-        state.results = results;
     }
 
     // ---- pop-up ----
@@ -160,25 +166,22 @@
         dlg.querySelector('.badge-dialog-body').scrollTop = 0;
     }
 
-    function actRow(a, extra) {
-        const bits = [typeLabel(a.t)];
-        if (a.di) bits.push(`${num(a.di / MI, 1)} mi`);
-        if (a.e) bits.push(`${num(a.e * FT)} ft`);
-        if (a.m) bits.push(fmtTime(a.m));
-        return `<li><a href="${stravaUrl(a.i)}" target="_blank" rel="noopener">
-            <span class="badge-act-date">${fmtDate(a.d)}</span>
-            <span class="badge-act-name">${esc(a.n || 'Activity')}${extra ? ` <em>${esc(extra)}</em>` : ''}</span>
-            <span class="badge-act-meta">${esc(bits.join(' · '))}</span>
+    function itemRow(x, extra) {
+        return `<li><a href="${stravaUrl(x.id)}" target="_blank" rel="noopener">
+            <span class="badge-act-date">${fmtDate(x.d)}</span>
+            <span class="badge-act-name">${esc(x.name)}${extra ? ` <em>${esc(extra)}</em>` : ''}</span>
+            <span class="badge-act-meta">${esc(x.meta)}</span>
         </a></li>`;
     }
+    const actRow = a => itemRow({ id: a.i, d: a.d, name: a.n || 'Activity', meta: actMeta(a) });
 
     function openTier(group, tier) {
-        // Biggest first: the activities that went furthest past the tier lead.
+        // Biggest first: what went furthest past the tier leads.
         const hits = tier.hits.slice().sort((p, q) => q.v - p.v);
-        const firstId = tier.first.i;
+        const noun = group.id === 'alt' ? (hits.length === 1 ? 'summit' : 'summits') : (hits.length === 1 ? 'time' : 'times');
         openDialog(`${group.name}: ${tier.label}`,
-            `${hits.length} ${hits.length === 1 ? 'time' : 'times'} · first ${fmtDate(tier.first.d)}`,
-            `<ol class="badge-acts">${hits.map(x => actRow(x.a, x.a.i === firstId ? 'First' : '')).join('')}</ol>`,
+            `${hits.length} ${noun} · first ${fmtDate(tier.first.d)}`,
+            `<ol class="badge-acts">${hits.map(x => itemRow(x, x === tier.first ? 'First' : '')).join('')}</ol>`,
             group.color);
     }
 
@@ -207,12 +210,14 @@
         return (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
     }
 
-    function renderGoals() {
+    // Up next: goals first (soonest target first), then the next tier of
+    // every milestone group, closest to done first.
+    function renderUpNext() {
         const goals = state.events.filter(e => e.status === 'goal')
             .sort((a, b) => (a.target || '9999') < (b.target || '9999') ? -1 : 1);
-        const host = document.getElementById('badge-goals');
-        if (!goals.length) { host.hidden = true; return; }
-        host.innerHTML = goals.map(g => {
+        const alt = state.results.find(r => r.group.id === 'alt');
+        const highest = alt && alt.best;
+        document.getElementById('badge-goals').innerHTML = goals.map(g => {
             const type = EVENT_TYPES[g.type] || EVENT_TYPES.route;
             let when = 'Someday';
             if (g.target) {
@@ -224,14 +229,40 @@
                 const link = acts[0] ? ` <a href="${stravaUrl(acts[0].i)}" target="_blank" rel="noopener">Strava</a>` : '';
                 return `<li>Tried ${fmtDate(t.date)}${t.note ? `: ${esc(t.note)}` : ''}${link}</li>`;
             }).join('');
+            // A summit higher than anything climbed so far: how close the highest is.
+            let reach = '';
+            if (g.summit_ft && highest && highest.v < g.summit_ft) {
+                const pct = Math.round(highest.v / g.summit_ft * 100);
+                reach = `<div class="badge-progress" style="--pct:${pct}%"><span></span></div>
+                    <p class="badge-goal-reach">Highest so far: ${esc(highest.name)}, ${num(highest.v)} ft · ${esc(g.name)} is ${num(g.summit_ft)} ft</p>`;
+            } else if (g.summit_ft) {
+                reach = `<p class="badge-goal-reach">${num(g.summit_ft)} ft</p>`;
+            }
             return `<article class="badge-goal" style="--badge:${type.color}">
                 <p class="badge-goal-kicker">${g.target ? 'Up next' : 'Goal'} · ${esc(type.name)}</p>
                 <h3>${esc(g.name)}</h3>
                 <p class="badge-goal-when">${esc(when)}${g.place ? ` · ${esc(g.place)}` : ''}</p>
-                ${g.note ? `<p class="badge-goal-note">${esc(g.note)}</p>` : ''}
+                ${reach}
                 ${tries ? `<ul class="badge-goal-tries">${tries}</ul>` : ''}
                 ${g.report ? `<a class="badge-link" href="${esc(g.report)}">Trip report →</a>` : ''}
             </article>`;
+        }).join('');
+
+        const next = state.results.filter(r => r.next).map(r => {
+            const best = r.best ? r.best.v : 0;
+            return { r, best, pct: Math.min(99, Math.floor(best / r.next.at * 100)) };
+        }).sort((a, b) => b.pct - a.pct);
+        document.getElementById('badge-next').innerHTML = next.map(({ r, best, pct }) => {
+            const goal = goals.find(g => g.summit_ft && r.group.id === 'alt' && g.summit_ft >= r.next.at);
+            return `<li style="--badge:${r.group.color}">
+                <span class="badge-next-icon" aria-hidden="true">${r.group.icon}</span>
+                <div class="badge-next-main">
+                    <p><strong>${esc(r.next.label)}</strong> <span>${esc(r.group.name)}</span></p>
+                    <div class="badge-progress" style="--pct:${pct}%"><span></span></div>
+                    <p class="badge-next-best">Best ${r.best ? esc(fmtValue(r.group, best)) : '—'}${goal ? ` · ${esc(goal.name)} would earn it` : ''}</p>
+                </div>
+                <span class="badge-next-pct">${pct}%</span>
+            </li>`;
         }).join('');
     }
 
@@ -297,10 +328,15 @@
         dlg.querySelector('.badge-dialog-close').addEventListener('click', () => dlg.close());
         dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-        const [eventsRes, actsRes] = await Promise.allSettled([
-            fetch('data/events.json').then(r => r.json()),
-            fetch(`${WORKER}/activities/all`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+        const getJson = url => fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+        const [eventsRes, actsRes, peaksRes] = await Promise.allSettled([
+            getJson('data/events.json'),
+            getJson(`${WORKER}/activities/all`),
+            getJson(`${WORKER}/summits/peaks`)
         ]);
+        if (peaksRes.status === 'fulfilled') {
+            state.summits = (peaksRes.value.peaks || []).filter(p => p.ele && p.first && p.first.date);
+        }
         if (actsRes.status === 'fulfilled') {
             const d = actsRes.value;
             state.acts = (d.slim || []).concat(d.indoor || []);
@@ -308,7 +344,10 @@
         }
         state.events = eventsRes.status === 'fulfilled' ? (eventsRes.value.events || []) : [];
 
-        renderGoals();
+        state.results = GROUPS.map(computeGroup);
+        document.getElementById('stat-badges').textContent = state.results.reduce((n, r) => n + r.earned.length, 0);
+        document.getElementById('stat-goals').textContent = state.events.filter(e => e.status === 'goal').length;
+        renderUpNext();
         renderFilters();
         renderEvents();
         if (state.acts.length) {

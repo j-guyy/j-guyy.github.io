@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="css/base.css?v=20261110e">
     <link rel="stylesheet" href="css/layout.css?v=20261110e">
     <link rel="stylesheet" href="css/responsive.css?v=20261110e">
-    <link rel="stylesheet" href="css/badges.css?v=20261229a">
+    <link rel="stylesheet" href="css/badges.css?v=20261229c">
     <link rel="canonical" href="https://j-guyy.github.io/badges.html">
 </head>
 
@@ -31,20 +31,26 @@
     <div class="content" id="main-content">
         <div class="hero">
             <h1>Badges</h1>
-            <p class="badge-hero-stats"><strong id="stat-events">–</strong> big events · <strong id="stat-badges">–</strong> milestones</p>
+            <p class="badge-hero-stats"><strong id="stat-events">–</strong> big events · <strong id="stat-badges">–</strong> milestones · <strong id="stat-goals">–</strong> goals</p>
+        </div>
+
+        <div class="section">
+            <h2>Up Next</h2>
+            <p class="badge-intro">Goals on the calendar, and the next milestone in each sport, closest first.</p>
+            <div id="badge-goals" class="badge-goals"></div>
+            <ol id="badge-next" class="badge-next"></ol>
         </div>
 
         <div class="section">
             <h2>Big Events</h2>
             <p class="badge-intro">Races, big climbs and routes, newest first. Tap one for its Strava activities.</p>
-            <div id="badge-goals" class="badge-goals"></div>
             <div id="event-filters" class="badge-pills" role="group" aria-label="Event type"></div>
             <ol id="event-list" class="badge-events"><li class="badge-empty" role="status">Loading…</li></ol>
         </div>
 
         <div class="section">
             <h2>Milestones</h2>
-            <p class="badge-intro">Earned automatically from Strava: the longest, highest and longest-lasting single activities. Tap a badge for every activity that earned it.</p>
+            <p class="badge-intro">Earned automatically from Strava, dated when first earned. Tap a badge for every activity that earned it.</p>
             <div id="badge-groups" class="badge-groups"><p class="badge-empty" role="status">Loading…</p></div>
             <div class="cross-nav badge-cross">
                 <a href="peaks-dashboard.html" class="cross-nav-link">Peak lists →</a>
@@ -66,7 +72,7 @@
     </dialog>
 
     <script src="js/dialog-back.js"></script>
-    <script src="js/badges.js?v=20261229b"></script>
+    <script src="js/badges.js?v=20261229c"></script>
     <script src="js/navbar-component.js?v=20261229a"></script>
 </body>
 
