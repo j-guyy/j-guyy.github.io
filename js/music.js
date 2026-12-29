@@ -1,6 +1,6 @@
 // Song leaderboard: play counts per song from the worker's D1 database, which
-// the daily YouTube Music sync (scripts/ytmusic/sync_history.py) fills. The
-// owner can backfill real history once from a Google Takeout export: the
+// a daily YouTube Music sync used to fill (since removed). The owner can
+// backfill real history from a Google Takeout export: the
 // watch-history.json is parsed here in the browser and only its YouTube Music
 // plays are sent to the worker's /music/import (admin password required).
 (() => {

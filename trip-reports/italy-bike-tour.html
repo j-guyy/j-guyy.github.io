@@ -38,11 +38,20 @@
         .stage-table a { color: inherit; }
         .stage-wrap { overflow-x: auto; }
         @media (max-width: 600px) { .stage-table .col-date { display: none; } }
+        /* Photos get the wide column; text keeps a reading width */
+        .trip-report .trip-content { max-width: 1100px; }
+        .trip-content > h3, .trip-content > p { max-width: 68ch; margin-left: auto; margin-right: auto; }
         .trip-photo { margin: 1.25rem 0; }
         .trip-photo img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); display: block; }
         .trip-photo figcaption { font-size: 0.85rem; opacity: 0.7; margin-top: 0.4rem; text-align: center; }
-        .photo-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 15px; }
+        /* A row of photos at one height: each grows in proportion to its aspect ratio (--r = width / height) */
+        .photo-pair { display: flex; gap: 12px; align-items: flex-start; margin: 1.75rem 0; }
+        .photo-pair .trip-photo { flex: var(--r, 1.333) 1 0; min-width: 0; margin: 0; }
+        /* A photo on its own fills the column, but never taller than the screen */
+        .photo-pair > .trip-photo:only-child { max-width: calc(85vh * var(--r, 1.333)); margin: 0 auto; }
+        .photo-pair.medium > .trip-photo { max-width: min(720px, calc(85vh * var(--r, 1.333))); }
         .photo-pair:empty { display: none; }
+        @media (max-width: 600px) { .photo-pair { flex-direction: column; gap: 1rem; } .photo-pair .trip-photo { width: 100%; } }
         #italy-map { aspect-ratio: 4 / 3; border-radius: 8px; }
         .italy-legend { background: rgba(20, 20, 20, 0.85); color: #eee; padding: 6px 10px; border-radius: 6px; font-size: 12px; line-height: 1.6; }
         .italy-legend span { display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
@@ -115,9 +124,10 @@
                     train out of Milano Centrale by mere seconds and spent the next hour and a half camped out on the
                     platform with our bike bags.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/prologue-milano.jpg" alt="Milano Centrale, with everything we own" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Milano Centrale, with everything we own</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/prologue-platform.jpg" alt="Waiting out the next train to Genoa" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Waiting out the next train to Genoa</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/prologue-milano.jpg" alt="Milano Centrale, with everything we own" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Milano Centrale, with everything we own</figcaption></figure><figure class="trip-photo" style="--r:0.750"><img src="../images/cycling/italy/prologue-platform.jpg" alt="Waiting out the next train to Genoa" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Waiting out the next train to Genoa</figcaption></figure></div>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/genoa-de-ferrari.jpg" alt="Piazza De Ferrari, bike bags shipped" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Piazza De Ferrari, bike bags shipped</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/start-genoa.jpg" alt="Ready to roll at the Arco della Vittoria in Genoa" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Ready to roll at the Arco della Vittoria in Genoa</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/genoa-de-ferrari.jpg" alt="Piazza De Ferrari, bike bags shipped" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Piazza De Ferrari, bike bags shipped</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/start-genoa.jpg" alt="Ready to roll at the Arco della Vittoria in Genoa" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Ready to roll at the Arco della Vittoria in Genoa</figcaption></figure></div>
+
 
                 <h3>Day 1 — Genoa to Zoagli</h3>
                 <p>We slept in until 8:30, then rose in a shock: the bike bags had to ship before checkout. We
@@ -140,7 +150,9 @@
                     and finally our first stop, Zoagli. My great-grandfather walked these same streets before he moved to
                     the US in 1914.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/santa-margherita.jpg" alt="Taking in the Gulf of Tigullio near Santa Margherita Ligure" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Taking in the Gulf of Tigullio near Santa Margherita Ligure</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/zoagli.jpg" alt="Made it to Zoagli, where my great-grandfather was born" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Made it to Zoagli, where my great-grandfather was born</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/santa-margherita.jpg" alt="Taking in the Gulf of Tigullio near Santa Margherita Ligure" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Taking in the Gulf of Tigullio near Santa Margherita Ligure</figcaption></figure></div>
+
+                <div class="photo-pair medium"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/zoagli.jpg" alt="Made it to Zoagli, where my great-grandfather was born" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Made it to Zoagli, where my great-grandfather was born</figcaption></figure></div>
 
                 <h3>Day 2 — Zoagli to Levanto</h3>
                 <p>A sunny walk along the coastal path in Zoagli, then straight into a big climb with no warm-up.
@@ -158,11 +170,13 @@
                     the waves at Spiaggia Levanto, and had my first pasta of Italy at Da Tapulin, with cuculli bread
                     and a sunset on the jetty.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/zoagli-morning.jpg" alt="Morning walk along the coast in Zoagli" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Morning walk along the coast in Zoagli</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/sestri-levante.jpg" alt="Palm trees and painted palazzi in Sestri Levante" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Palm trees and painted palazzi in Sestri Levante</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/zoagli-morning.jpg" alt="Morning walk along the coast in Zoagli" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Morning walk along the coast in Zoagli</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/sestri-levante.jpg" alt="Palm trees and painted palazzi in Sestri Levante" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Palm trees and painted palazzi in Sestri Levante</figcaption></figure></div>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/bracco-climb.jpg" alt="Grinding up Passo del Bracco" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Grinding up Passo del Bracco</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/passo-bracco.jpg" alt="Passo del Bracco, 615 m" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Passo del Bracco, 615 m</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/bracco-climb.jpg" alt="Grinding up Passo del Bracco" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Grinding up Passo del Bracco</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/passo-bracco.jpg" alt="Passo del Bracco, 615 m" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Passo del Bracco, 615 m</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/bracco-view.jpg" alt="Looking back toward the sea from the climb" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Looking back toward the sea from the climb</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/bracco-view.jpg" alt="Looking back toward the sea from the climb" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Looking back toward the sea from the climb</figcaption></figure></div>
+
+
 
                 <h3>Day 3 — Cinque Terre, then on to Sarzana</h3>
                 <p>Breakfast at the B&amp;B was a tower of fruit, bread, brownies and eggs. A couple from Firenze
@@ -178,7 +192,9 @@
                     pass seemed steep at first, but it covered trails, bathrooms and the train, so it was worth SOME
                     value.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/manarola.jpg" alt="Manarola, my favorite of the Cinque Terre" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Manarola, my favorite of the Cinque Terre</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/vernazza.jpg" alt="Vernazza from the viewpoint the Strava heatmap found" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Vernazza from the viewpoint the Strava heatmap found</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/manarola.jpg" alt="Manarola, my favorite of the Cinque Terre" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Manarola, my favorite of the Cinque Terre</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/vernazza.jpg" alt="Vernazza from the viewpoint the Strava heatmap found" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Vernazza from the viewpoint the Strava heatmap found</figcaption></figure></div>
 
                 <p>Back in Levanto we changed into bike clothes beside the house and knocked out some of tomorrow's
                     miles: one big hill of about 1,800 ft with steep grades back to back, then a descent to Pignone,
@@ -193,7 +209,9 @@
                     Viale 25 Aprile took us to the coast at a perfect -1% grade with tons of other cyclists. Marinella
                     beach had unreal views of the Apuan Alps and reminded me of Salobreña.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/apuan-alps.jpg" alt="The pier at Marina di Massa, with the Apuan Alps behind" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The pier at Marina di Massa, with the Apuan Alps behind</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/apuan-alps.jpg" alt="The pier at Marina di Massa, with the Apuan Alps behind" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The pier at Marina di Massa, with the Apuan Alps behind</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/lucca.jpg" alt="Arriving at the walls of Lucca" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Arriving at the walls of Lucca</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/lucca-wall.jpg" alt="Lucca's Renaissance walls" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Lucca's Renaissance walls</figcaption></figure></div>
 
                 <p>From Marina di Massa we turned inland toward the heart of Tuscany. The only thing open in Camaiore
                     was a dim little bar where every head turned when we walked in, so we ate our croissants quickly and
@@ -203,7 +221,6 @@
                     di San Frediano. The only bummer: we couldn't buy gifts yet, since we'd have to carry them the
                     rest of the way.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/lucca.jpg" alt="Arriving at the walls of Lucca" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Arriving at the walls of Lucca</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/lucca-wall.jpg" alt="Lucca's Renaissance walls" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Lucca's Renaissance walls</figcaption></figure></div>
 
                 <h3>Day 5 — Lucca to San Gimignano</h3>
                 <p>We solved the gift dilemma by the end of the day. Read on.</p>
@@ -229,9 +246,10 @@
                     Giardino Bistrot, where Monica declared the local Vernaccia the best wine of her life, hands
                     down.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/altopascio-bread.jpg" alt="Pilgrim bread in Altopascio, bigger than Monica's head" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Pilgrim bread in Altopascio, bigger than Monica's head</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/san-gimignano.jpg" alt="The towers of San Gimignano, the "Medieval Manhattan"" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The towers of San Gimignano, the "Medieval Manhattan"</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:0.750"><img src="../images/cycling/italy/altopascio-bread.jpg" alt="Pilgrim bread in Altopascio, bigger than Monica's head" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Pilgrim bread in Altopascio, bigger than Monica's head</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/san-gimignano.jpg" alt="The towers of San Gimignano, the "Medieval Manhattan"" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The towers of San Gimignano, the "Medieval Manhattan"</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/san-gimignano-view.jpg" alt="The Tuscan countryside from Sant'Agostino" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Tuscan countryside from Sant'Agostino</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/san-gimignano-view.jpg" alt="The Tuscan countryside from Sant'Agostino" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Tuscan countryside from Sant'Agostino</figcaption></figure></div>
+
 
                 <h3>Day 6 — San Gimignano to Siena</h3>
                 <p>Our first gravel of the trip took us down from San Gimignano to Colle di Val d'Elsa. We stashed
@@ -249,11 +267,13 @@
                     rivals today. Pici and salmon at Vivace was the best meal of the trip so far, and over dinner we
                     booked the last available room in Torricella Peligna for later in the trip. Phew.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/elsa-river.jpg" alt="The glacial-blue Elsa river" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The glacial-blue Elsa river</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/siena-arrival.jpg" alt="A water break on the way into Siena, right before hanger set in" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>A water break on the way into Siena, right before hanger set in</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/elsa-river.jpg" alt="The glacial-blue Elsa river" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The glacial-blue Elsa river</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/siena-arrival.jpg" alt="A water break on the way into Siena, right before hanger set in" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>A water break on the way into Siena, right before hanger set in</figcaption></figure></div>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/siena-campo.jpg" alt="The Torre del Mangia over the Piazza del Campo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Torre del Mangia over the Piazza del Campo</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/siena-parade.jpg" alt="The seashell contrada parading through the Campo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The seashell contrada parading through the Campo</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/siena-campo.jpg" alt="The Torre del Mangia over the Piazza del Campo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Torre del Mangia over the Piazza del Campo</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/siena-pici.jpg" alt="Pici at Vivace, the best meal of the trip so far" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Pici at Vivace, the best meal of the trip so far</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/siena-parade.jpg" alt="The seashell contrada parading through the Campo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The seashell contrada parading through the Campo</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/siena-pici.jpg" alt="Pici at Vivace, the best meal of the trip so far" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Pici at Vivace, the best meal of the trip so far</figcaption></figure></div>
+
+
 
                 <h3>Day 7 — Siena to Pienza</h3>
                 <p>Bells rang all over the city at 7:30am. After a great hotel breakfast and a grocery run (Moonvalley
@@ -279,9 +299,10 @@
                     plan C. The pici was delicious, my first bruschetta just tasted like toast with olive oil, and
                     second dinner was smoked salmon avocado toast at a bistro next to our B&amp;B.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/val-dorcia-gravel.jpg" alt="Monica on the gravel south of Siena" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica on the gravel south of Siena</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/pienza.jpg" alt="The Val d'Orcia from just below Pienza" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Val d'Orcia from just below Pienza</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/val-dorcia-gravel.jpg" alt="Monica on the gravel south of Siena" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica on the gravel south of Siena</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/bagno-vignoni.jpg" alt="The free Roman thermal pools below Bagno Vignoni" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The free Roman thermal pools below Bagno Vignoni</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/pienza.jpg" alt="The Val d'Orcia from just below Pienza" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Val d'Orcia from just below Pienza</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/bagno-vignoni.jpg" alt="The free Roman thermal pools below Bagno Vignoni" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The free Roman thermal pools below Bagno Vignoni</figcaption></figure></div>
+
 
                 <h3>Day 8 — Pienza to Orvieto</h3>
                 <p>Our last morning in Tuscany started with breakfast in Montepulciano. Monica's rear derailleur had
@@ -290,15 +311,16 @@
                     of course the day ended with a climb. That night we went down into the network of caves and tunnels
                     carved into the rock beneath the town.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/into-umbria.jpg" alt="Into the green hills of Umbria on the way to Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Into the green hills of Umbria on the way to Orvieto</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/into-umbria.jpg" alt="Into the green hills of Umbria on the way to Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Into the green hills of Umbria on the way to Orvieto</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/orvieto.jpg" alt="Made it to Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Made it to Orvieto</figcaption></figure></div>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/orvieto.jpg" alt="Made it to Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Made it to Orvieto</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/orvieto-underground.jpg" alt="In the caves beneath Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>In the caves beneath Orvieto</figcaption></figure></div>
+                <div class="photo-pair medium"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/orvieto-underground.jpg" alt="In the caves beneath Orvieto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>In the caves beneath Orvieto</figcaption></figure></div>
+
 
                 <h3>Day 9 — Orvieto to Spoleto</h3>
                 <p>The heat was miserable, topping out at 98°F. We stopped in Todi halfway to refuel and cool off,
                     then ground out the rest of the 53 miles and 3,700 ft to Spoleto.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/spoleto.jpg" alt="Sunset in Spoleto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sunset in Spoleto</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/spoleto.jpg" alt="Sunset in Spoleto" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sunset in Spoleto</figcaption></figure></div>
 
                 <h3>Day 10 — Assisi side quest, then Spoleto to Norcia</h3>
                 <p>With a short ride on the schedule, Monica had a last-minute idea: leave the panniers, zoom to the
@@ -306,25 +328,28 @@
                     Assisi was a really beautiful town and a perfect way to spend the hottest part of the day. Then we
                     took the train back to Spoleto, loaded up, and rode into the mountains to Norcia.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/assisi.jpg" alt="The Basilica of San Francesco in Assisi" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Basilica of San Francesco in Assisi</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/assisi-us.jpg" alt="Exploring Assisi in the midday heat" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Exploring Assisi in the midday heat</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/assisi.jpg" alt="The Basilica of San Francesco in Assisi" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Basilica of San Francesco in Assisi</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/norcia.jpg" alt="Gravel across the valley floor into Norcia" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Gravel across the valley floor into Norcia</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/assisi-us.jpg" alt="Exploring Assisi in the midday heat" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Exploring Assisi in the midday heat</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/norcia.jpg" alt="Gravel across the valley floor into Norcia" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Gravel across the valley floor into Norcia</figcaption></figure></div>
+
 
                 <h3>Day 11 — Norcia to L'Aquila</h3>
                 <p>The longest day of the tour: 61 miles and 4,446 ft over the Apennines, cresting 1,282 m
                     (4,206 ft), and out of Umbria into Abruzzo. We finished in L'Aquila, the capital of Abruzzo.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/leaving-norcia.jpg" alt="Climbing out of Norcia" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing out of Norcia</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/apennines-us.jpg" alt="Up in the Apennines" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Up in the Apennines</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:0.750"><img src="../images/cycling/italy/leaving-norcia.jpg" alt="Climbing out of Norcia" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing out of Norcia</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/apennines-us.jpg" alt="Up in the Apennines" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Up in the Apennines</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/apennines.jpg" alt="Big mountains on the way to L'Aquila" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Big mountains on the way to L'Aquila</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/apennines.jpg" alt="Big mountains on the way to L'Aquila" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Big mountains on the way to L'Aquila</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/laquila.jpg" alt="Evening in L'Aquila, the capital of Abruzzo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Evening in L'Aquila, the capital of Abruzzo</figcaption></figure>
+                <div class="photo-pair medium"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/laquila.jpg" alt="Evening in L'Aquila, the capital of Abruzzo" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Evening in L'Aquila, the capital of Abruzzo</figcaption></figure></div>
+
+
 
                 <h3>Day 12 — L'Aquila to Sulmona</h3>
                 <p>A gentler 46 miles down to Sulmona: mountains, aqueducts, and chilling with Ovid, the town's most
                     famous son.</p>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/sulmona-ovid.jpg" alt="Chilling with Ovid" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Chilling with Ovid</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/sulmona.jpg" alt="Sulmona's medieval aqueduct at night" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sulmona's medieval aqueduct at night</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:0.750"><img src="../images/cycling/italy/sulmona-ovid.jpg" alt="Chilling with Ovid" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Chilling with Ovid</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/sulmona.jpg" alt="Sulmona's medieval aqueduct at night" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sulmona's medieval aqueduct at night</figcaption></figure></div>
 
                 <h3>Day 13 — Sulmona to Torricella Peligna</h3>
                 <p>The hardest day of climbing on the whole trip: 4,995 ft in 39 miles, topping out at 1,393 m
@@ -332,16 +357,20 @@
                     great-grandparents left for the US in 1928. That evening we stopped at the cemetery to visit her
                     ancestors.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/majella.jpg" alt="Climbing toward Torricella Peligna" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing toward Torricella Peligna</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/majella.jpg" alt="Climbing toward Torricella Peligna" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing toward Torricella Peligna</figcaption></figure></div>
 
-                <div class="photo-pair"><figure class="trip-photo"><img src="../images/cycling/italy/torricella-sign.jpg" alt="Arriving in Torricella Peligna" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Arriving in Torricella Peligna</figcaption></figure><figure class="trip-photo"><img src="../images/cycling/italy/torricella-us.jpg" alt="Above Torricella, with the Majella behind" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Above Torricella, with the Majella behind</figcaption></figure></div>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/torricella-sign.jpg" alt="Arriving in Torricella Peligna" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Arriving in Torricella Peligna</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/torricella-us.jpg" alt="Above Torricella, with the Majella behind" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Above Torricella, with the Majella behind</figcaption></figure></div>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/torricella-peligna.jpg" alt="The streets of Torricella Peligna, Monica's family's hometown" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The streets of Torricella Peligna, Monica's family's hometown</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/torricella-peligna.jpg" alt="The streets of Torricella Peligna, Monica's family's hometown" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The streets of Torricella Peligna, Monica's family's hometown</figcaption></figure></div>
+
+
 
                 <h3>Day 14 — Il Finale: Torricella Peligna to Pescara</h3>
                 <p>We spent the morning in Torricella, with a farmers market and a mountain viewpoint. Monica cried.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/torricella-morning.jpg" alt="The mountain viewpoint in Torricella on our last morning" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The mountain viewpoint in Torricella on our last morning</figcaption></figure>
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/torricella-morning.jpg" alt="The mountain viewpoint in Torricella on our last morning" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The mountain viewpoint in Torricella on our last morning</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/italy/rome-aqueducts.jpg" alt="One last ride, out to the aqueducts in Rome" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>One last ride, out to the aqueducts in Rome</figcaption></figure></div>
 
                 <p>Then came Il Finale: 47 miles, mostly downhill, out of the mountains to the Adriatic at
                     Pescara.</p>
@@ -354,7 +383,6 @@
                     Thankfully they were waiting for us at our Best Western in downtown Rome. Michael's five minutes
                     of yelling paid off.</p>
 
-                <figure class="trip-photo"><img src="../images/cycling/italy/rome-aqueducts.jpg" alt="One last ride, out to the aqueducts in Rome" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>One last ride, out to the aqueducts in Rome</figcaption></figure>
             </div>
         </div>
 

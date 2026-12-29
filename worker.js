@@ -129,6 +129,8 @@ const TRAVEL_KEYS = {
     adk46ers:      'travel_adk46ers',
     northeast115:  'travel_northeast115',
     catskill3500:  'travel_catskill3500',
+    lakeGeorge12ster: 'travel_lake_george_12ster',
+    adk29ers:      'travel_adk29ers',
     colorado14ers: 'travel_colorado14ers',
     britishIsles:  'travel_british_isles',
     countryHighpoints: 'travel_country_highpoints',
@@ -148,6 +150,8 @@ const PEAK_LIST_KEYS = {
     adk46ers:          'name',
     northeast115:      'name',
     catskill3500:      'name',
+    lakeGeorge12ster:  'name',
+    adk29ers:          'name',
     colorado14ers:     'name',
     britishIsles:      'name',
     countryHighpoints: 'country',
@@ -201,6 +205,8 @@ export default {
             if (path === '/travel/adk46ers')          return await handleTravelGet(env, 'adk46ers');
             if (path === '/travel/northeast115')      return await handleTravelGet(env, 'northeast115');
             if (path === '/travel/catskill3500')      return await handleTravelGet(env, 'catskill3500');
+            if (path === '/travel/lake-george-12ster') return await handleTravelGet(env, 'lakeGeorge12ster');
+            if (path === '/travel/adk-29ers')         return await handleTravelGet(env, 'adk29ers');
             if (path === '/travel/colorado14ers')     return await handleTravelGet(env, 'colorado14ers');
             if (path === '/travel/british-isles')     return await handleTravelGet(env, 'britishIsles');
             if (path === '/travel/country-highpoints') return await handleTravelGet(env, 'countryHighpoints');
@@ -224,9 +230,19 @@ export default {
                 // The SyncRunner Durable Object runs the sync itself, so it
                 // keeps going after the page that asked for it closes. Without
                 // the binding (a dashboard paste), sync inside this request.
-                if (!env.SYNC_RUNNER) return handleSyncStream(env);
+                // ?light=1 (the app's "Sync now"): read only Strava's newest
+                // page, and answer with what changed instead of every activity.
+                // &full=1 (its "Full sync"): every page, still answered with
+                // what changed.
+                const light = url.searchParams.get('light') === '1';
+                const full = url.searchParams.get('full') === '1';
+                if (!env.SYNC_RUNNER) return handleSyncStream(env, { light, full });
                 const join = url.searchParams.get('join') === '1';
-                return await callSyncRunner(env, join ? '/sync?join=1' : '/sync');
+                const q = new URLSearchParams();
+                if (join) q.set('join', '1');
+                if (light) q.set('light', '1');
+                if (full) q.set('full', '1');
+                return await callSyncRunner(env, `/sync${q.size ? `?${q}` : ''}`);
             }
             if (path === '/activities/sync/status') {
                 if (!isAdmin(request, env)) return unauthorized();
@@ -353,6 +369,19 @@ export default {
                 if (!isAdmin(request, env)) return unauthorized();
                 await env.STRAVA_DATA.delete(PROGRESS_KEY);
                 return json({ ok: true });
+            }
+
+            // ── Weekly Goals (app #goals, js/goals.js) ──
+            // The weekly targets per sport; progress is worked out on the page
+            // from the activities, so only the targets are stored.
+
+            if (path === '/goals/all') {
+                const data = await env.STRAVA_DATA.get(GOALS_KEY, 'json');
+                return json(data || {});
+            }
+            if (path === '/goals/save' && request.method === 'POST') {
+                if (!isAdmin(request, env)) return unauthorized();
+                return await handleGoalsSave(request, env);
             }
 
             // ── Mountain Hunter — peak cell cache ──
@@ -751,6 +780,88 @@ function cleanTileStats(stats, tileCount) {
 
 // ── City / Trail Hunter progress ─────────────────────────────────────────────
 
+// Weekly Goals: { v: 2, history: [{ from, goals }], goals, savedAt }. Each
+// history entry is a set of targets that applies from the week starting
+// `from` (a Monday, YYYY-MM-DD) until the next entry's week, so a change
+// starts from a chosen week instead of rewriting every past week; the first
+// entry's `from` is '' (every week before the next entry). `goals` is the set
+// in effect this week, for older copies of the page. goals = { <sport>:
+// { time: h, dist: mi, vert: ft } }; sports and metrics are fixed lists
+// (GOAL_SPORTS / GOAL_METRICS in js/goals.js); a target of 0 or missing means
+// no target. A v1 record ({ goals } only) reads as one entry from ''.
+const GOALS_KEY = 'strava_goals';
+const GOAL_SPORTS = { run: ['time', 'dist'], ride: ['time'], hike: ['time', 'dist'], climb: ['vert'], strength: ['time'] };   // climb = Foot & Ski Vert
+const GOAL_METRICS = { time: 100, dist: 2000, vert: 200000 };   // metric → largest weekly target
+const GOAL_HISTORY_MAX = 520;   // ten years of weekly changes
+
+// One set of targets, validated; a string error when it isn't valid.
+function cleanGoalSet(input) {
+    if (!input || typeof input !== 'object') return 'Invalid goals';
+    const goals = {};
+    for (const [sport, metrics] of Object.entries(GOAL_SPORTS)) {
+        const g = input[sport];
+        if (!g || typeof g !== 'object') continue;
+        const out = {};
+        for (const metric of metrics) {
+            const max = GOAL_METRICS[metric];
+            const v = Number(g[metric]);
+            if (g[metric] === undefined || g[metric] === null || g[metric] === '') continue;
+            if (!(v >= 0 && v <= max)) return `Invalid ${sport} ${metric}`;
+            if (v > 0) out[metric] = Math.round(v * 10) / 10;
+        }
+        goals[sport] = out;
+    }
+    return goals;
+}
+
+// Monday (YYYY-MM-DD) of the week holding a UTC date.
+function goalMondayUTC(d = new Date()) {
+    const m = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - ((d.getUTCDay() + 6) % 7)));
+    return m.toISOString().slice(0, 10);
+}
+
+function goalHistoryOf(record) {
+    if (Array.isArray(record?.history)) return record.history;
+    return record?.goals ? [{ from: '', goals: record.goals }] : [];
+}
+
+function goalsInEffect(history, week) {
+    let cur = history[0]?.goals || {};
+    for (const h of history) if (h.from <= week) cur = h.goals;
+    return cur;
+}
+
+async function handleGoalsSave(request, env) {
+    const body = await readSaveBody(request);
+    if (!body) return badSaveBody();
+    let history;
+    if (Array.isArray(body.history)) {
+        if (!body.history.length || body.history.length > GOAL_HISTORY_MAX) return json({ error: 'Invalid history' }, 400);
+        history = [];
+        for (const h of body.history) {
+            const from = h?.from ?? '';
+            if (from !== '' && !(typeof from === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(from))) return json({ error: 'Invalid week' }, 400);
+            if (history.length && from <= history[history.length - 1].from) return json({ error: 'Weeks out of order' }, 400);
+            const goals = cleanGoalSet(h.goals);
+            if (typeof goals === 'string') return json({ error: goals }, 400);
+            history.push({ from, goals });
+        }
+    } else if (body.goals && typeof body.goals === 'object') {
+        // An older page sends one set: it starts this week, earlier weeks keep theirs.
+        const goals = cleanGoalSet(body.goals);
+        if (typeof goals === 'string') return json({ error: goals }, 400);
+        const from = goalMondayUTC();
+        const stored = goalHistoryOf(await env.STRAVA_DATA.get(GOALS_KEY, 'json'));
+        history = stored.filter(h => h.from < from);
+        history.push({ from: history.length ? from : '', goals });
+    } else {
+        return badSaveBody();
+    }
+    const record = { v: 2, history, goals: goalsInEffect(history, goalMondayUTC()), savedAt: Date.now() };
+    await env.STRAVA_DATA.put(GOALS_KEY, JSON.stringify(record));
+    return json({ ok: true, ...record });
+}
+
 const PROGRESS_KINDS = ['city', 'trail'];
 
 // Merge one { kind, key, name, complete, partial, total, pct } report into the
@@ -1141,6 +1252,7 @@ async function handleTravelSeed(request, env) {
 const SYNC_MAX_PAGES = 500;        // 100,000 activities at 200 per page
 const SYNC_SHRINK_SHARE = 0.1;     // a sync that drops more than this share …
 const SYNC_SHRINK_MIN = 20;        // … and more than this many activities is skipped
+const SYNC_LIGHT_PAGE = 200;       // a light sync reads Strava's newest page only
 
 async function handleGetAll(env) {
     const stored = await env.STRAVA_DATA.get(ACTIVITIES_KEY, 'json');
@@ -1162,11 +1274,27 @@ async function handleGetAll(env) {
 // never clobber good data.
 // `rebuild` (/activities/rebuild) starts every ride's `eh` afresh and may
 // shrink the list by any amount; it still never stores an empty one.
-async function syncActivities(env, onProgress, { rebuild = false } = {}) {
+//
+// `light` (the app's "Sync now"): read only Strava's newest page (newest
+// first) and merge it into the stored list — one Strava call instead of one
+// per 200 activities. The page covers every activity from its oldest start
+// time on, so within that window it replaces the stored copies and drops any
+// it no longer lists (deleted on Strava); older activities stay as stored.
+// Edits to or deletions of activities older than the page wait for the next
+// full sync (the nightly cron). With nothing stored yet it runs a full sync.
+//
+// `onSaved(result)` is called once the new list is in KV, before attribution
+// and hunter detection, so a watching page can be told it's done without
+// waiting for them. Every result carries `changes` (see syncChanges) so a
+// page that already holds the previous list needn't download the whole one.
+async function syncActivities(env, onProgress, { rebuild = false, light = false, onSaved = null } = {}) {
     const stored = await env.STRAVA_DATA.get(ACTIVITIES_KEY, 'json')
         || { slim: [], total: 0, lastActivityTime: null };
+    if (light && !stored.slim.length && !(stored.indoor || []).length) light = false;
 
     const token = await getAccessToken(env);
+
+    if (light) return lightSync(env, stored, token, onProgress, onSaved);
 
     const all = [];
     let page = 1;
@@ -1189,7 +1317,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
 
     // Safety net: never let an unexpectedly empty response wipe a populated store.
     if (all.length === 0 && stored.slim.length > 0) {
-        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response' };
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response', changes: syncChanges(stored, stored) };
     }
     // Same for a list that comes back much shorter (a partial answer from
     // Strava): keep the stored one. /activities/rebuild is the deliberate way
@@ -1200,11 +1328,12 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     const lost = storedCount - all.length;
     if (!rebuild && lost > SYNC_SHRINK_MIN && lost > storedCount * SYNC_SHRINK_SHARE) {
         console.log(`sync skipped: ${all.length} activities would replace ${storedCount}`);
-        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: `list shrank from ${storedCount} to ${all.length}` };
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: `list shrank from ${storedCount} to ${all.length}`, changes: syncChanges(stored, stored) };
     }
 
     const total = all.length;
     const slim = slimActivities(all);
+    const indoor = indoorActivities(all);
 
     // Index the previous store by id to preserve each ride's backfilled high
     // point (re-deriving eh would mean a detail call per ride) and to tally what
@@ -1233,8 +1362,113 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     let removed = 0;
     for (const id of prevById.keys()) if (!slimIds.has(id)) removed++;
 
-    const record = { slim, total, lastActivityTime: newestTime, syncedAt: Date.now() };
+    // `indoor` goes before the counters: summarizeActivities reads them from
+    // the record's tail.
+    const record = { slim, indoor, total, lastActivityTime: newestTime, syncedAt: Date.now() };
     await env.STRAVA_DATA.put(ACTIVITIES_KEY, JSON.stringify(record));
+    all.length = 0;
+    const result = { ...record, newActivities, updated, removed, changes: syncChanges(stored, record) };
+    return afterSyncSaved(env, result, onSaved);
+}
+
+// One Strava page, newest first, merged into the stored record (see `light`
+// above syncActivities).
+async function lightSync(env, stored, token, onProgress, onSaved) {
+    const params = new URLSearchParams({ per_page: String(SYNC_LIGHT_PAGE), page: '1' });
+    const res = await fetch(`https://www.strava.com/api/v3/activities?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error(`Strava list error ${res.status} on page 1`);
+    const batch = await res.json();
+    if (!Array.isArray(batch)) throw new Error('Strava returned non-array on page 1');
+    if (onProgress) onProgress(batch.length, 1);
+    // An empty newest page with activities stored is a bad answer, not a
+    // deleted history: keep what's stored.
+    if (batch.length === 0) {
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response',
+            changes: syncChanges(stored, stored) };
+    }
+
+    const slimNew = slimActivities(batch);
+    const indoorNew = indoorActivities(batch);
+    // The window the page covers: everything from its oldest start on. A
+    // short page is the whole list, so it covers everything.
+    let from = 0;
+    if (batch.length >= SYNC_LIGHT_PAGE) {
+        from = Infinity;
+        for (const a of [...slimNew, ...indoorNew]) if (a.s && a.s < from) from = a.s;
+        if (from === Infinity) from = 0;
+    }
+    const inWindow = a => (a.s || 0) >= from;
+
+    const prevSlim = new Map(stored.slim.map(a => [a.i, a]));
+    for (const a of slimNew) {
+        const prev = prevSlim.get(a.i);
+        if (prev && prev.eh !== undefined) a.eh = prev.eh;
+    }
+    const newIds = new Set([...slimNew, ...indoorNew].map(a => a.i));
+    // Newest first, as a full sync stores them: the page, then older ones.
+    const slim = [...slimNew, ...stored.slim.filter(a => !inWindow(a) && !newIds.has(a.i))];
+    const indoor = [...indoorNew, ...(stored.indoor || []).filter(a => !inWindow(a) && !newIds.has(a.i))];
+
+    const prevAll = new Map([...(stored.indoor || []), ...stored.slim].map(a => [a.i, a]));
+    let newActivities = 0, updated = 0;
+    for (const a of slimNew) {
+        const prev = prevSlim.get(a.i);
+        if (!prev) newActivities++;
+        else if (prev.n !== a.n || prev.e !== a.e || prev.t !== a.t ||
+            (prev.di !== undefined && prev.di !== a.di)) updated++;
+    }
+    for (const a of indoorNew) if (!prevAll.has(a.i)) newActivities++;
+    // Only the GPS list's removals are reported, as a full sync does.
+    let removed = 0;
+    for (const a of stored.slim) if (inWindow(a) && !newIds.has(a.i)) removed++;
+
+    // `total` counts every activity; the stored count outside the window is
+    // its total less what the window held.
+    const storedCount = Math.max(Number(stored.total) || 0, stored.slim.length + (stored.indoor || []).length);
+    const total = Math.max(slim.length + indoor.length,
+        storedCount - [...prevAll.values()].filter(inWindow).length + batch.length);
+    let newestTime = stored.lastActivityTime || null;
+    for (const a of batch) {
+        const ts = Math.floor(new Date(a.start_date).getTime() / 1000);
+        if (ts && (!newestTime || ts > newestTime)) newestTime = ts;
+    }
+
+    const record = { slim, indoor, total, lastActivityTime: newestTime, syncedAt: Date.now() };
+    await env.STRAVA_DATA.put(ACTIVITIES_KEY, JSON.stringify(record));
+    const result = { ...record, newActivities, updated, removed, light: true, changes: syncChanges(stored, record) };
+    return afterSyncSaved(env, result, onSaved);
+}
+
+// What changed between two stored records, for a page holding `before`:
+// { base: before.syncedAt, slim / indoor: added or changed activities,
+//   removed: ids gone from either list }. Both lists are stored newest first
+// (by start time), so the page re-sorts after applying them.
+function syncChanges(before, after) {
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    const diff = (prevList, nextList) => {
+        const prev = new Map((prevList || []).map(a => [a.i, a]));
+        return (nextList || []).filter(a => !same(prev.get(a.i), a));
+    };
+    const nextIds = new Set([...(after.slim || []), ...(after.indoor || [])].map(a => a.i));
+    const removed = [...(before.slim || []), ...(before.indoor || [])]
+        .map(a => a.i).filter(id => !nextIds.has(id));
+    return {
+        base: before.syncedAt || null,
+        slim: diff(before.slim, after.slim),
+        indoor: diff(before.indoor, after.indoor),
+        removed,
+    };
+}
+
+// After a sync has stored its list: tell the caller, then bring attribution
+// and the hunters up to date.
+async function afterSyncSaved(env, result, onSaved) {
+    if (onSaved) {
+        try { await onSaved(result); } catch (e) { console.log(`sync onSaved failed: ${e.message}`); }
+    }
+    const { slim } = result;
 
     // Keep hunter discovery attribution (the activity name shown for a county/
     // park/metro/pass discovery or peak summit) in step with renames. Best-effort
@@ -1247,9 +1481,8 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     }
 
     // Bring the hunters up to date with the new activities, so they don't wait
-    // for someone to open them on the site. Strava's full list is no longer
-    // needed; drop it so detection has the isolate's memory to itself.
-    all.length = 0;
+    // for someone to open them on the site. (A full sync has already dropped
+    // Strava's full list, so detection has the isolate's memory to itself.)
     let hunters = null;
     try {
         hunters = await detectHuntersAfterSync(env, slim);
@@ -1258,7 +1491,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
         console.log(`hunter detection failed: ${e.message}`);
     }
 
-    return { ...record, newActivities, updated, removed, hunters };
+    return { ...result, hunters };
 }
 
 // Non-streaming entry point (used by /activities/rebuild).
@@ -1269,7 +1502,7 @@ async function handleSync(env, options) {
 // Streaming entry point for the manual force-sync: emits one NDJSON line per
 // page fetched ({type:'progress', fetched}) so the client can drive a real
 // progress bar, then a final {type:'done', …result} (or {type:'error'}).
-function handleSyncStream(env) {
+function handleSyncStream(env, { light = false, full = false } = {}) {
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
     const enc = new TextEncoder();
@@ -1277,8 +1510,11 @@ function handleSyncStream(env) {
 
     (async () => {
         try {
-            const result = await syncActivities(env, (fetched) => send({ type: 'progress', fetched }));
-            send({ type: 'done', ...result });
+            let told = false;
+            const tell = (result) => { told = true; return send(doneMessage(result, light)); };
+            const result = await syncActivities(env, (fetched) => send({ type: 'progress', fetched }),
+                { light: light && !full, onSaved: tell });
+            if (!told) await tell(result);
         } catch (e) {
             send({ type: 'error', error: e.message });
         } finally {
@@ -1321,8 +1557,12 @@ export class SyncRunner {
     constructor(state, env) {
         this.state = state;
         this.env = env;
-        this.watchers = new Set(); // stream writers of the pages watching this run
+        // The pages watching this run: stream writer → whether it asked for
+        // only the changes (?light=1) rather than the whole activity list.
+        this.watchers = new Map();
         this.running = false;      // true while alarm() is syncing
+        this.finishing = false;    // the list is stored and reported; hunters still running
+        this.next = null;          // a run asked for while finishing: { light, geocode }
         this.fetched = 0;          // activities fetched so far in this run
     }
 
@@ -1338,39 +1578,70 @@ export class SyncRunner {
     async fetch(request) {
         const url = new URL(request.url);
         const running = await this.isRunning();
+        const join = url.searchParams.get('join') === '1';
+        // `light` asks for the changes-only answer, and a light run unless
+        // `full` asks for every page.
+        const light = url.searchParams.get('light') === '1';
+        const lightRun = light && url.searchParams.get('full') !== '1';
+        const geocode = url.searchParams.get('geocode') === '1';
         if (url.pathname === '/status') {
             const status = await this.getStatus();
             // Storage still saying 'running' with no run going means the run
-            // was cut off (e.g. a deploy reset the object mid-sync).
+            // was cut off (e.g. a deploy reset the object mid-sync). While
+            // finishing, the run is done as far as pages are concerned.
+            const busy = running && !this.finishing;
             const state = !running && status.state === 'running' ? 'interrupted' : status.state;
-            return json({ ...status, state, running, fetched: running ? this.fetched : status.fetched });
+            return json({ ...status, state, running: busy || !!this.next, fetched: busy ? this.fetched : status.fetched });
         }
         if (url.pathname === '/start' || url.pathname === '/sync') {
+            // The last run has stored and reported its list and is only
+            // bringing the hunters up to date: a join gets its outcome, and a
+            // new request runs once it's through (a full one wins over light).
+            if (this.finishing) {
+                if (!join) {
+                    this.next = {
+                        light: this.next ? this.next.light && lightRun : lightRun,
+                        geocode: !!(this.next?.geocode || geocode),
+                    };
+                } else if (!this.next) {
+                    return ndjsonResponse(JSON.stringify({ type: 'idle', status: await this.getStatus() }) + '\n');
+                }
+                if (url.pathname === '/start') return json({ ok: true, joined: true });
+                return this.watch(light);
+            }
             if (!running) {
-                if (url.searchParams.get('join') === '1') {
+                if (join) {
                     const status = await this.getStatus();
                     const state = status.state === 'running' ? 'interrupted' : status.state;
                     return ndjsonResponse(JSON.stringify({ type: 'idle', status: { ...status, state } }) + '\n');
                 }
-                const now = Date.now();
-                this.fetched = 0;
-                // The nightly run (?geocode=1) also looks up start places afterwards.
-                const geocode = url.searchParams.get('geocode') === '1';
-                await this.state.storage.put('status', { state: 'running', startedAt: now, updatedAt: now, fetched: 0, ...(geocode ? { geocode } : {}) });
-                await this.state.storage.setAlarm(now);
+                await this.queue({ light: lightRun, geocode });
             }
             if (url.pathname === '/start') return json({ ok: true, joined: running });
-            return this.watch();
+            return this.watch(light);
         }
         return json({ error: 'Not found' }, 404);
     }
 
+    // Set up a run for the alarm. `light` reads Strava's newest page only
+    // (the app's Sync now); the nightly run (?geocode=1) is full and also
+    // looks up start places afterwards.
+    async queue({ light = false, geocode = false }) {
+        const now = Date.now();
+        this.fetched = 0;
+        await this.state.storage.put('status', {
+            state: 'running', startedAt: now, updatedAt: now, fetched: 0,
+            ...(geocode ? { geocode } : {}), ...(light ? { light } : {}),
+        });
+        await this.state.storage.setAlarm(now);
+    }
+
     // A stream for one page; it starts with how far the run has got.
-    watch() {
+    watch(light = false) {
         const { readable, writable } = new TransformStream();
         const writer = writable.getWriter();
-        this.watchers.add(writer);
-        this.send(writer, { type: 'progress', fetched: this.fetched });
+        this.watchers.set(writer, light);
+        this.send(writer, { type: 'progress', fetched: this.finishing ? 0 : this.fetched });
         return ndjsonResponse(readable);
     }
 
@@ -1382,50 +1653,83 @@ export class SyncRunner {
     }
 
     broadcast(obj) {
-        for (const writer of this.watchers) this.send(writer, obj);
+        for (const writer of this.watchers.keys()) this.send(writer, obj);
+    }
+
+    // End every watching page's stream.
+    release() {
+        for (const writer of this.watchers.keys()) writer.close().catch(() => {});
+        this.watchers.clear();
     }
 
     async alarm() {
         if (this.running) return;
         this.running = true;
-        const { startedAt = Date.now(), geocode = false } = await this.getStatus();
+        const { startedAt = Date.now(), geocode = false, light = false } = await this.getStatus();
         let synced = null;
+        let reported = false;
         // Pings keep a watching page's stream visibly alive between pages, so
         // the page can tell a quiet stream from a dead one.
         const ping = setInterval(() => this.broadcast({ type: 'ping' }), SYNC_PING_MS);
-        try {
-            const result = await syncActivities(this.env, (fetched) => {
-                this.fetched = fetched;
-                this.broadcast({ type: 'progress', fetched });
-                this.state.storage.put('status', { state: 'running', startedAt, updatedAt: Date.now(), fetched })
-                    .catch(() => {});
-            });
+        // Once the list is stored: record the outcome and answer the watching
+        // pages, then let attribution and the hunters run on without them.
+        const report = async (result) => {
+            if (reported) return;
+            reported = true;
             const now = Date.now();
             await this.state.storage.put('status', {
                 state: 'done', startedAt, updatedAt: now, finishedAt: now,
                 fetched: result.total, total: result.total, syncedAt: result.syncedAt,
                 newActivities: result.newActivities, updated: result.updated, removed: result.removed,
                 ...(result.skipped ? { skipped: result.skipped } : {}),
+                ...(light ? { light } : {}),
             });
-            console.log(`sync: ${result.newActivities} new, ${result.updated} updated, ${result.removed} removed`);
-            this.broadcast({ type: 'done', ...result });
+            console.log(`sync${light ? ' (light)' : ''}: ${result.newActivities} new, ${result.updated} updated, ${result.removed} removed`);
+            for (const [writer, wantsChanges] of this.watchers) this.send(writer, doneMessage(result, wantsChanges));
+            this.release();
+            this.finishing = true;
+        };
+        try {
+            const result = await syncActivities(this.env, (fetched) => {
+                this.fetched = fetched;
+                this.broadcast({ type: 'progress', fetched });
+                this.state.storage.put('status', { state: 'running', startedAt, updatedAt: Date.now(), fetched, ...(light ? { light } : {}) })
+                    .catch(() => {});
+            }, { light, onSaved: report });
+            await report(result);
             synced = result.slim;
         } catch (e) {
-            const now = Date.now();
-            await this.state.storage.put('status', {
-                state: 'error', startedAt, updatedAt: now, finishedAt: now, fetched: this.fetched, error: e.message,
-            }).catch(() => {});
+            if (!reported) {
+                const now = Date.now();
+                await this.state.storage.put('status', {
+                    state: 'error', startedAt, updatedAt: now, finishedAt: now, fetched: this.fetched, error: e.message,
+                }).catch(() => {});
+                this.broadcast({ type: 'error', error: e.message });
+            }
             console.log(`sync failed: ${e.message}`);
-            this.broadcast({ type: 'error', error: e.message });
         } finally {
             clearInterval(ping);
             this.running = false;
-            for (const writer of this.watchers) writer.close().catch(() => {});
-            this.watchers.clear();
+            this.finishing = false;
+            const next = this.next;
+            this.next = null;
+            // A sync asked for while this one finished: its pages are
+            // already watching, and the alarm starts it.
+            if (next) await this.queue(next).catch(e => console.log(`next sync failed to start: ${e.message}`));
+            else this.release();
         }
         // After the run is reported done, so no page waits on Nominatim.
         if (geocode && synced) await geocodeAfterSync(this.env, synced);
     }
+}
+
+// The final line for one watching page: only what changed when it asked for
+// that (?light=1), else the whole stored list as before.
+function doneMessage(result, wantsChanges) {
+    const { hunters, changes, slim, indoor, ...rest } = result;
+    return wantsChanges
+        ? { type: 'done', ...rest, changes }
+        : { type: 'done', ...rest, slim, indoor };
 }
 
 function ndjsonResponse(body) {
@@ -2086,6 +2390,25 @@ async function geocodeCellsAfterSync(env, slim) {
         await env.STRAVA_DATA.put(GEO_KEY, JSON.stringify(latest));
     }
     return { looked, resolved, remaining: todo.length - looked };
+}
+
+// Activities without GPS (treadmill runs, trainer rides, pool swims, weight
+// training) never reach the hunters, but the app's Weekly Goals count their
+// time, distance and climbing, so the sync keeps a small list of them beside
+// `slim`: the same fields minus the start point and route.
+function indoorActivities(activities) {
+    return activities
+        .filter(a => a.start_latlng?.length !== 2)
+        .map(a => ({
+            t: a.sport_type || a.type || 'Other',
+            n: a.name || '',
+            d: a.start_date_local?.slice(0, 10) || '',
+            s: Math.floor(Date.parse(a.start_date) / 1000) || 0,
+            i: a.id,
+            e: a.total_elevation_gain ?? 0,
+            m: a.moving_time ?? 0,
+            di: Math.round(a.distance ?? 0),
+        }));
 }
 
 function slimActivities(activities) {
@@ -3232,6 +3555,8 @@ const MCP_PEAK_LISTS = {
                                includes: { adirondack_46ers: { fill: { state: 'NY' } },
                                            catskill_3500: { fill: { state: 'NY' }, only: ['Slide Mountain', 'Hunter Mountain'] } } },
     catskill_3500:           { type: 'catskill3500',      file: 'data/catskill3500.json',            key: 'name',    done: 'climbed' },
+    lake_george_12ster:      { type: 'lakeGeorge12ster',  file: 'data/lakeGeorge12ster.json',        key: 'name',    done: 'climbed', region: 'side' },
+    adirondack_29ers:        { type: 'adk29ers',          file: 'data/adk29ers.json',                key: 'name',    done: 'climbed', region: 'group', goal: 29 },
     us_state_highpoints:     { type: 'highpoints',        file: 'data/highPoints.json',              key: 'state',   done: 'visited', region: 'state' },
     british_isles_high_five: { type: 'britishIsles',      file: 'data/british-isles-high-five.json', key: 'name',    done: 'climbed', region: 'country', unit: 'm' },
     country_highpoints:      { type: 'countryHighpoints', file: 'data/country-highpoints.json',      key: 'country', done: 'climbed', region: 'country' },
@@ -3369,6 +3694,8 @@ async function mcpGetPeakList(args, env) {
         list: listKey,
         climbed,
         total: rows.length,
+        // Lists with alternates: any this many of them finish the list.
+        ...(cfg.goal ? { needed: cfg.goal } : {}),
         strava_confirmed: confirmed,
         // Ticked by hand with no Strava summit: climbed before GPS recording,
         // not recorded, or the list point is too far from OSM's summit.
@@ -3747,7 +4074,7 @@ const ACH_BEST_CATS = [
 
 const ACH_PEAK_LABELS = {
     colorado14ers: 'Colorado 14er', adk46ers: 'Adirondack 46er', northeast115: 'Northeast 115',
-    catskill3500: 'Catskill 3500', highpoints: 'State high point',
+    catskill3500: 'Catskill 3500', lakeGeorge12ster: 'Lake George 12ster', adk29ers: 'Adirondack 29er', highpoints: 'State high point',
     britishIsles: 'British Isles High Five', countryHighpoints: 'Country high point',
 };
 
@@ -4199,7 +4526,7 @@ const ACH_LIST_COMPLETE = {
 // MCP_PEAK_LISTS key → the Peaks page's list name and its ?list= type.
 const ACH_PEAK_COMPLETE = {
     colorado_14ers: 'Colorado 14ers', adirondack_46ers: 'Adirondack 46ers', northeast_115: 'Northeast 115',
-    catskill_3500: 'Catskill 3500', us_state_highpoints: 'US State High Points',
+    catskill_3500: 'Catskill 3500', lake_george_12ster: 'Lake George 12ster', adirondack_29ers: 'Adirondack 29ers', us_state_highpoints: 'US State High Points',
     british_isles_high_five: 'British Isles High Five', country_highpoints: 'Country High Points',
 };
 
@@ -4214,11 +4541,13 @@ function achCompletions(travel, lastChecked, peakListDone, byId) {
         out.push({ type: 'complete', id: type, name: cfg.name(total), detail: `${total}/${total}`, href: cfg.href, actId: actOf(last.actId), date: last.date });
     }
     for (const list of peakListDone) {
-        if (!list || !list.rows.length || !list.rows.every(r => r.climbed)) continue;
-        const dates = list.rows.map(r => r.strava_first_summit);
-        if (dates.some(d => !d?.date)) continue;
-        const last = dates.reduce((a, b) => (b.date > a.date ? b : a));
-        const n = list.rows.length;
+        if (!list || !list.rows.length) continue;
+        // Every peak, or cfg.goal of them; dated by the summit that got there.
+        const n = list.cfg.goal || list.rows.length;
+        const dates = list.rows.map(r => r.strava_first_summit).filter(d => d?.date)
+            .sort((a, b) => a.date.localeCompare(b.date));
+        if (dates.length < n) continue;
+        const last = dates[n - 1];
         out.push({
             type: 'complete', id: list.key, name: ACH_PEAK_COMPLETE[list.key] || list.key, detail: `${n}/${n}`,
             href: `/peaks-dashboard.html?list=${list.cfg.type}`, actId: actOf(last.activity_id), date: last.date,
@@ -4375,7 +4704,7 @@ const FAMILY_SCHEMA = [
     `CREATE TABLE IF NOT EXISTS people (
         id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, nickname TEXT,
         born TEXT NOT NULL, died TEXT, birth_place_id TEXT, death_place_id TEXT,
-        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL)`,
+        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL, gender TEXT)`,
     `CREATE TABLE IF NOT EXISTS parents (
         child_id TEXT NOT NULL, parent_id TEXT NOT NULL, sort INTEGER NOT NULL,
         PRIMARY KEY (child_id, parent_id))`,
@@ -4406,6 +4735,10 @@ const FAMILY_SCHEMA = [
 ];
 const FAMILY_DATA_TABLES = ['events', 'trips', 'residences', 'parents', 'people', 'places'];
 
+const FAMILY_MIGRATIONS = [
+    'ALTER TABLE people ADD COLUMN gender TEXT',   // optional: female | male | nonbinary (relationship labels)
+];
+const FAMILY_GENDERS = ['female', 'male', 'nonbinary'];
 const familySchemaReady = new WeakSet();
 
 async function familyDb(env) {
@@ -4413,6 +4746,11 @@ async function familyDb(env) {
     if (!db) return null;
     if (!familySchemaReady.has(db)) {
         await db.batch(FAMILY_SCHEMA.map(sql => db.prepare(sql)));
+        // Columns added after the table was first created (CREATE TABLE IF NOT
+        // EXISTS leaves an existing table alone). "duplicate column" = already there.
+        for (const sql of FAMILY_MIGRATIONS) {
+            try { await db.prepare(sql).run(); } catch (e) { if (!/duplicate column/i.test(String(e?.message || e))) throw e; }
+        }
         familySchemaReady.add(db);
     }
     return db;
@@ -4736,13 +5074,14 @@ async function familyExport(db) {
         q('SELECT * FROM residences ORDER BY person_id, sort'),
         q('SELECT * FROM trips ORDER BY person_id, sort'),
         q('SELECT * FROM events ORDER BY person_id, sort'),
-        q("SELECT value FROM family_meta WHERE key = 'updated'"),
+        q("SELECT key, value FROM family_meta WHERE key IN ('updated', 'me')"),
     ]);
+    const metaOf = (k) => meta.results.find(r => r.key === k)?.value || null;
     const byPerson = new Map(people.results.map(p => [p.id, {
         ...familyCompact({
             id: p.id, first_name: p.first_name, last_name: p.last_name, nickname: p.nickname,
             born: p.born, died: p.died, birth_place_id: p.birth_place_id, death_place_id: p.death_place_id,
-            branch: p.branch, color: p.color, bio: p.bio,
+            branch: p.branch, color: p.color, bio: p.bio, gender: p.gender,
         }),
         parents: [], residences: [], trips: [], events: [],
     }]));
@@ -4759,7 +5098,8 @@ async function familyExport(db) {
     return {
         format: FAMILY_FORMAT,
         version: FAMILY_VERSION,
-        updated: meta.results[0]?.value || null,
+        updated: metaOf('updated'),
+        ...(metaOf('me') ? { me: metaOf('me') } : {}),
         places: places.results.map(p => familyCompact(p)),
         people: [...byPerson.values()],
     };
@@ -4849,12 +5189,14 @@ function validateFamily(input) {
         if (p.color != null && (typeof p.color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(p.color))) err(`${where}: color must look like #1a2b3c`);
         for (const f of ['last_name', 'nickname', 'bio']) if (text(p[f], 1) === undefined) err(`${where}: ${f} must be text`);
         if (p.death_place_id != null && p.died == null) err(`${where}: death_place_id without died`);
+        if (p.gender != null && !FAMILY_GENDERS.includes(p.gender)) err(`${where}: gender must be ${FAMILY_GENDERS.join(', ')} or left out`);
         people.push({
             id: p.id, first_name: first, last_name: text(p.last_name, 60), nickname: text(p.nickname, 60),
             born: p.born, died: p.died ?? null,
             birth_place_id: placeRef(p.birth_place_id, where, 'birth_place_id', false),
             death_place_id: placeRef(p.death_place_id, where, 'death_place_id', false),
             branch: p.branch ?? null, color: p.color ? p.color.toLowerCase() : null, bio: text(p.bio, 4000),
+            gender: p.gender ?? null,
         });
 
         // Dated items must fall within the life (by date ranges, so "1962"
@@ -4930,9 +5272,15 @@ function validateFamily(input) {
     };
     for (const id of parentsOf.keys()) if (visit(id)) { err(`people: "${id}" is their own ancestor`); break; }
 
+    // "me": whose point of view the page's relationship labels take ("Grandpa", "Aunt").
+    if (input.me !== undefined && input.me !== null && (typeof input.me !== 'string' || !personIds.has(input.me))) {
+        err(`me: "${input.me}" is not in people`);
+    }
+
     if (errors.length) return { errors };
     return {
         data: {
+            me: input.me || null,
             places: places.map((p, i) => ({ ...p, sort: i })),
             people: people.map((p, i) => ({ ...p, sort: i })),
             parents, residences, trips, events,
@@ -4974,14 +5322,16 @@ async function familyImport(request, db, input, reason) {
     stmts.push(
         insert('places', ['id', 'name', 'region', 'country', 'lat', 'lng', 'sort'], d.places),
         insert('people', ['id', 'first_name', 'last_name', 'nickname', 'born', 'died', 'birth_place_id',
-            'death_place_id', 'branch', 'color', 'bio', 'sort'], d.people),
+            'death_place_id', 'branch', 'color', 'bio', 'gender', 'sort'], d.people),
         insert('parents', ['child_id', 'parent_id', 'sort'], d.parents),
         insert('residences', ['person_id', 'place_id', 'start_date', 'end_date', 'note', 'sort'], d.residences),
         insert('trips', ['person_id', 'place_id', 'start_date', 'end_date', 'title', 'note', 'sort'], d.trips),
         insert('events', ['person_id', 'date', 'type', 'title', 'story', 'place_id', 'sort'], d.events),
         db.prepare("INSERT INTO family_meta (key, value) VALUES ('updated', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
             .bind(new Date().toISOString()),
+        db.prepare("DELETE FROM family_meta WHERE key = 'me'"),
     );
+    if (d.me) stmts.push(db.prepare("INSERT INTO family_meta (key, value) VALUES ('me', ?)").bind(d.me));
     await db.batch(stmts);
     return familyJson(request, { ok: true, summary: familySummary(d) });
 }

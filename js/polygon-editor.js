@@ -499,6 +499,7 @@ class PolygonEditor {
                 description: this.selectedPolygon.range.description,
                 peaks: this.selectedPolygon.range.peaks,
                 elevation: this.selectedPolygon.range.elevation,
+                highPoint: this.selectedPolygon.range.highPoint,
                 polygon: coordinates
             };
         }

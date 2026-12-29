@@ -1,52 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a0d0b">
-  <link rel="icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" href="/connect/icon-192.png">
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Creature Quest — a small creature-collecting adventure</title>
-  <meta name="description" content="Creature Quest: a small creature-collecting adventure you can play in the browser." />
-  <link rel="stylesheet" href="css/game.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creature Quest</title>
+    <!-- The game moved to its own repo (j-guyy/creature-quest), served at
+         /creature-quest/. This keeps the old address working. -->
+    <link rel="canonical" href="https://j-guyy.github.io/creature-quest/">
+    <meta name="robots" content="noindex">
+    <meta http-equiv="refresh" content="0; url=/creature-quest/">
 </head>
+
 <body>
-  <div id="game-shell">
-    <canvas id="game-canvas" width="720" height="480" aria-label="Creature Quest game canvas"></canvas>
-    <div id="controls-hint">
-      <div class="hint-keyboard">
-      <b>Move:</b> Arrow keys / WASD &nbsp;·&nbsp;
-      <b>Confirm:</b> Z / Enter &nbsp;·&nbsp;
-      <b>Back / Menu:</b> X / Esc &nbsp;·&nbsp;
-      <b>Sound:</b> M
-      <br />
-      Walk into tall grass to find wild creatures — they earn EXP for every win and can evolve.
-      Open the menu (X) for your Party, CreatureDex, Items, and TMs &amp; HMs.
-      Shop and creature storage are in the village buildings; the Bramble Gym awaits past Route 2!
-      <br />
-      <a href="battle-sim.html">Battle Simulator</a> — build any team you like and battle an NPC.
-      <br />
-      Edit the game: <a href="editor.html">Creature Editor</a> · <a href="route-editor.html">Route Editor</a>
-      </div>
-      <div class="hint-touch">
-        <b>A</b> confirm &nbsp;·&nbsp; <b>B</b> back / menu &nbsp;·&nbsp; <a href="battle-sim.html">Battle Simulator</a>
-      </div>
-    </div>
-  </div>
-  <div id="touch-controls" hidden>
-    <button id="touch-mute" type="button" aria-label="Mute sound" aria-pressed="false">♪</button>
-    <div id="touch-dpad">
-      <button data-act="up" aria-label="Up">▲</button>
-      <button data-act="left" aria-label="Left">◀</button>
-      <button data-act="right" aria-label="Right">▶</button>
-      <button data-act="down" aria-label="Down">▼</button>
-    </div>
-    <div id="touch-ab">
-      <button data-act="cancel" aria-label="B (back/menu)">B</button>
-      <button data-act="confirm" aria-label="A (confirm)">A</button>
-    </div>
-  </div>
-  <script type="module" src="js/main.js"></script>
+    <p>Creature Quest has moved. <a href="/creature-quest/">Continue &rarr;</a></p>
+    <script>location.replace('/creature-quest/');</script>
 </body>
+
 </html>

@@ -76,7 +76,7 @@ class FeaturedAdventuresPage {
                  loading="lazy" decoding="async" width="640" height="400"
                  onerror="this.onerror=null;this.src='images/placeholder-adventure.svg'">
             <div class="featured-card-content">
-                <div class="featured-card-category">${esc(adventure.category)}</div>
+                <div class="featured-card-category">${esc(this.categoryLabel(adventure))}</div>
                 <h3 class="featured-card-title">${esc(adventure.title)}</h3>
                 <p class="featured-card-subtitle">${esc(adventure.subtitle)}</p>
                 <p class="featured-card-description">${esc(adventure.description)}</p>
@@ -94,8 +94,15 @@ class FeaturedAdventuresPage {
 
         container.innerHTML = '';
 
-        // Render each category
-        Object.entries(this.data.categories).forEach(([categoryName, adventures]) => {
+        // Render each category: its own adventures, then any from other
+        // categories that list it in `also` (multi-sport trips).
+        const categories = this.data.categories;
+        Object.entries(categories).forEach(([categoryName, own]) => {
+            const guests = Object.entries(categories)
+                .filter(([name]) => name !== categoryName)
+                .flatMap(([, list]) => list)
+                .filter(a => Array.isArray(a.also) && a.also.includes(categoryName));
+            const adventures = [...own, ...guests];
             if (adventures.length > 0) {
                 const categorySection = this.createCategorySection(categoryName, adventures);
                 container.appendChild(categorySection);
@@ -160,7 +167,7 @@ class FeaturedAdventuresPage {
                  onerror="this.onerror=null;this.src='images/placeholder-adventure.svg'">
             <div class="adventure-card-content">
                 <h4 class="adventure-card-title">${esc(adventure.title)}</h4>
-                <div class="adventure-card-category">${esc(adventure.category)}${adventure.date ? ' · ' + esc(adventure.date) : ''}</div>
+                <div class="adventure-card-category">${esc(this.categoryLabel(adventure))}${adventure.date ? ' · ' + esc(adventure.date) : ''}</div>
                 ${this.hasReport(adventure) ? '' : '<div class="card-report-coming">Report coming</div>'}
             </div>
         `;
@@ -180,6 +187,12 @@ class FeaturedAdventuresPage {
             grid.classList.add('collapsed');
             button.textContent = `Show all ${totalCount} adventures`;
         }
+    }
+
+    // "Cycling", or "Cycling · Hiking" for a trip that lists other sports in `also`
+    categoryLabel(adventure) {
+        const extra = Array.isArray(adventure.also) ? adventure.also.map(c => this.formatCategoryName(c)) : [];
+        return [adventure.category, ...extra].filter(Boolean).join(' · ');
     }
 
     formatCategoryName(categoryName) {

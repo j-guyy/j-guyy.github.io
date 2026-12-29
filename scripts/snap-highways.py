@@ -110,7 +110,7 @@ def target_numbers(number):
     'A-4/A-44-ES' -> {'4','44'}, 'TCH-1' -> {'1'}, 'MONARO-AU' -> set().
     """
     core = re.sub(r'\s*\(.*\)', '', number)
-    core = re.sub(r'-(IE|NI|ES|AU|ZA|NAM|WA|MT)$', '', core)
+    core = re.sub(r'-(IE|NI|ES|AU|ZA|NAM|IS|WA|MT)$', '', core)
     core = re.sub(r' [A-Z][A-Za-z]+$', '', core)  # 'I-195 NJ', 'I-495 Boston'
     return set(re.findall(r'(\d+)[A-Za-z]?', core)) | {'ref:' + a for a in REF_ALIASES.get(number, [])}
 

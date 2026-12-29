@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0d0b">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/connect/icon-192.png">
+    <title>Memorial Day Bike Tour: Frisco, Aspen and Vail Pass — Trip Report | Justin Guyette</title>
+    <meta name="description" content="Our first credit card bike tour: five days and 226 miles around Colorado's mountains over Memorial Day weekend, from Frisco over Fremont Pass, Independence Pass and Vail Pass, through Aspen, Carbondale, Glenwood Canyon and Eagle.">
+    <meta property="og:title" content="Memorial Day Bike Tour: Frisco, Aspen and Vail Pass — Trip Report | Justin Guyette">
+    <meta property="og:description" content="Our first credit card bike tour: five days and 226 miles around Colorado's mountains over Memorial Day weekend, from Frisco over Fremont Pass, Independence Pass and Vail Pass, through Aspen, Carbondale, Glenwood Canyon and Eagle.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://j-guyy.github.io/trip-reports/mdw-bike-tour.html">
+    <meta property="og:image" content="https://j-guyy.github.io/images/cycling/mdw-bike-tour.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Memorial Day Bike Tour: Frisco, Aspen and Vail Pass — Trip Report | Justin Guyette">
+    <meta name="twitter:description" content="Our first credit card bike tour: five days and 226 miles around Colorado's mountains over Memorial Day weekend, from Frisco over Fremont Pass, Independence Pass and Vail Pass, through Aspen, Carbondale, Glenwood Canyon and Eagle.">
+    <meta name="twitter:image" content="https://j-guyy.github.io/images/cycling/mdw-bike-tour.jpg">
+    <link rel="stylesheet" href="../css/base.css?v=20261110d">
+    <link rel="stylesheet" href="../css/layout.css?v=20261110d">
+    <link rel="stylesheet" href="../css/responsive.css?v=20261110d">
+    <link rel="stylesheet" href="../css/tripreports.css?v=20261110d">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.css" integrity="sha384-JQaqyMC8J0ygnGFuDB9Vjn9x7TwupGxHjwm2wZt4f06IDWA1lLFj6yejevbbJb7X" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.css" integrity="sha384-qrJv61vcPezIifBVFdXRUo8Jp/zM1oAOuqafSPO/gVFX6bqu6XkcVEPjhrOWUywO" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="../css/leaflet.css?v=20261203a"/>
+    <link rel="canonical" href="https://j-guyy.github.io/trip-reports/mdw-bike-tour.html">
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Memorial Day Bike Tour: Frisco, Aspen and Vail Pass — Trip Report","description":"Our first credit card bike tour: five days and 226 miles around Colorado's mountains over Memorial Day weekend, from Frisco over Fremont Pass, Independence Pass and Vail Pass, through Aspen, Carbondale, Glenwood Canyon and Eagle.","image":"https://j-guyy.github.io/images/cycling/mdw-bike-tour.jpg","url":"https://j-guyy.github.io/trip-reports/mdw-bike-tour.html","mainEntityOfPage":"https://j-guyy.github.io/trip-reports/mdw-bike-tour.html","datePublished":"2026-12-11","author":{"@type":"Person","name":"Justin Guyette","url":"https://j-guyy.github.io/"}}</script>
+    <style>
+        .stage-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .stage-table th, .stage-table td { padding: 0.55rem 0.6rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+        .stage-table th { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+        .stage-table td.num, .stage-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .stage-table tr.leg td { padding-top: 1.1rem; font-weight: 600; border-bottom: none; opacity: 0.85; }
+        .stage-table tfoot td { font-weight: 700; border-bottom: none; }
+        .stage-table tfoot tr + tr td { font-weight: 400; opacity: 0.8; }
+        .stage-table a { color: inherit; }
+        .stage-wrap { overflow-x: auto; }
+        @media (max-width: 600px) { .stage-table .col-date { display: none; } }
+        /* Photos get the wide column; text keeps a reading width */
+        .trip-report .trip-content { max-width: 1100px; }
+        .trip-content > h3, .trip-content > p { max-width: 68ch; margin-left: auto; margin-right: auto; }
+        .trip-photo { margin: 1.25rem 0; }
+        .trip-photo img { width: 100%; height: auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); display: block; }
+        .trip-photo figcaption { font-size: 0.85rem; opacity: 0.7; margin-top: 0.4rem; text-align: center; }
+        /* A row of photos at one height: each grows in proportion to its aspect ratio (--r = width / height) */
+        .photo-pair { display: flex; gap: 12px; align-items: flex-start; margin: 1.75rem 0; }
+        .photo-pair .trip-photo { flex: var(--r, 1.333) 1 0; min-width: 0; margin: 0; }
+        /* A photo on its own fills the column, but never taller than the screen */
+        .photo-pair > .trip-photo:only-child { max-width: calc(85vh * var(--r, 1.333)); margin: 0 auto; }
+        .photo-pair.medium > .trip-photo { max-width: min(720px, calc(85vh * var(--r, 1.333))); }
+        .photo-pair:empty { display: none; }
+        @media (max-width: 600px) { .photo-pair { flex-direction: column; gap: 1rem; } .photo-pair .trip-photo { width: 100%; } }
+        #trip-map { aspect-ratio: 4 / 3; border-radius: 8px; }
+        .trip-legend { background: rgba(20, 20, 20, 0.85); color: #eee; padding: 6px 10px; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+        .trip-legend span { display: inline-block; width: 14px; height: 4px; margin-right: 6px; vertical-align: middle; border-radius: 2px; }
+        .trip-legend span.dashed { height: 0; border-top: 3px dashed; border-radius: 0; }
+    </style>
+
+</head>
+
+<body class="page tr-background trip-report">
+
+    <nav-bar base-path="../"></nav-bar>
+
+    <div class="content">
+        <div class="hero"
+            style="background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.65)), url('../images/cycling/mdw-bike-tour.jpg'); background-size: cover; background-position: center;">
+            <h1>Memorial Day Bike Tour</h1>
+            <h2>Five days, three passes and our first credit card tour</h2>
+        </div>
+
+        <!-- Status Banner -->
+        <div class="status-banner">
+            <div class="status-icon">🚴‍♂️</div>
+            <div class="status-text">
+                <span class="status-label">Mission Status</span>
+                <span class="status-value">TOUR COMPLETE</span>
+            </div>
+            <div class="status-checkmark">✓</div>
+        </div>
+
+        <!-- Quick Stats (Strava: the tour's five rides and the Red Hill hike, May 21–25, 2026) -->
+        <div class="section">
+            <div class="climb-data">
+                <div class="stat-item">
+                    <div class="stat-label">Ridden</div>
+                    <div class="stat-value">226 mi</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Elevation Gain</div>
+                    <div class="stat-value">15,020 ft</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Mountain Passes</div>
+                    <div class="stat-value">3</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">High Point</div>
+                    <div class="stat-value">12,095 ft</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Date</div>
+                    <div class="stat-value">May 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Report Section -->
+        <div class="section">
+            <h2>The Adventure</h2>
+            <div class="trip-content">
+                <p>Monica and I did our first credit card tour over Memorial Day weekend: everything we needed in the
+                    panniers, and a bed and a restaurant at the end of each day instead of a tent. Five days in a loop
+                    through the Colorado mountains, from Frisco over Fremont Pass to Leadville and Twin Lakes, over
+                    Independence Pass to Aspen, down the Roaring Fork Valley to Carbondale, through Glenwood Canyon to
+                    Eagle, and back over Vail Pass to the car.</p>
+
+
+                <h3>Day 1 — Frisco over Fremont Pass to Twin Lakes</h3>
+                <p>I called the Frisco transportation center ahead of time to reserve a multi-day parking spot at the
+                    bus depot, so the car could wait there for us. We loaded the bikes, rode the bike path out of Frisco
+                    and climbed Fremont Pass, 11,318 feet, then dropped into Leadville.</p>
+
+                <p>Dinner was the Leadville Safeway, and then we kept going at sunset, rolling down the valley to an
+                    Airbnb in Twin Lakes. 51 miles and 3,700 feet for the day. My foot did NOT feel good. After my
+                    sesamoid surgery I'd gone from a cast and a knee scooter to crutches and a walking boot, then a
+                    smaller boot, then just a carbon fiber plate under the insert of my sneaker, which I'd been running
+                    with as I built back up. The day before the trip I took the plate out for my first run without it.</p>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/frisco-start.jpg" alt="Loaded up and ready to go in Frisco" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Loaded up and ready to go in Frisco</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/tenmile-path.jpg" alt="Monica on the bike path out of Frisco" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica on the bike path out of Frisco</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/tenmile-bridge.jpg" alt="Snowy peaks on the way to Fremont Pass" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Snowy peaks on the way to Fremont Pass</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/fremont-pass.jpg" alt="Fremont Pass, 11,318 ft" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Fremont Pass, 11,318 ft</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/leadville.jpg" alt="Leadville, 10,152 ft" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Leadville, 10,152 ft</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/twin-lakes-ride.jpg" alt="Rolling toward Twin Lakes as the sun went down" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Rolling toward Twin Lakes as the sun went down</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/twin-lakes.jpg" alt="Twin Lakes at dusk" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Twin Lakes at dusk</figcaption></figure></div>
+
+
+                <h3>Day 2 — Independence Pass to Aspen</h3>
+                <p>The big climb: from Twin Lakes up Independence Pass, 12,095 feet on the Continental Divide, with
+                    snow still piled along the road near the top. Monica did not do well with the elevation, but as we
+                    descended and fed her rice cakes, she came back to life.</p>
+
+                <p>Down through the Roaring Fork Valley, with a stop at the Grottos, and into Aspen: 38 miles and 3,400
+                    feet. We slept at a hostel, the St Moritz Lodge, but got a private room.</p>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/roadhouse.jpg" alt="The Roadhouse in Twin Lakes, before the climb" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Roadhouse in Twin Lakes, before the climb</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/independence-valley.jpg" alt="Climbing toward Independence Pass" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Climbing toward Independence Pass</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/independence-view.jpg" alt="The view back down the climb" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The view back down the climb</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/snow-wall.jpg" alt="Snow still lining the road" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Snow still lining the road</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/independence-pass.jpg" alt="Independence Pass, 12,095 ft, on the Continental Divide" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Independence Pass, 12,095 ft, on the Continental Divide</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/independence-west.jpg" alt="Starting down the Aspen side" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Starting down the Aspen side</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/grottos.jpg" alt="A stop at the Grottos on the way down" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>A stop at the Grottos on the way down</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/aspen.jpg" alt="Made it to Aspen" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Made it to Aspen</figcaption></figure></div>
+
+                <div class="photo-pair medium"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/aspen-sunset.jpg" alt="Sunset in Aspen" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Sunset in Aspen</figcaption></figure></div>
+
+
+                <h3>Day 3 — Down the Roaring Fork to Carbondale, and Red Hill</h3>
+                <p>Smoothies in Aspen, then the easy day: 31 miles down the Roaring Fork bike trail to Carbondale, with
+                    barely 60 feet of climbing. Near Aspen a guy stopped us and told us to look up the Bicycle Adventure
+                    Club in Colorado, which apparently runs a bunch of group tours.</p>
+
+                <p>After the easy bike day we hiked Red Hill in Carbondale, 4.5 miles and 1,000 feet. Our legs were
+                    still SHOT, but the view of Mount Sopris from the top was worth it, and the claret cups were
+                    blooming.</p>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/aspen-smoothies.jpg" alt="Smoothies in Aspen before the ride" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Smoothies in Aspen before the ride</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/roaring-fork.jpg" alt="The Roaring Fork River" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Roaring Fork River</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/red-cliffs.jpg" alt="Red rock along the Roaring Fork Valley" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Red rock along the Roaring Fork Valley</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/rio-grande-trail.jpg" alt="Monica on the Roaring Fork bike trail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica on the Roaring Fork bike trail</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/sopris.jpg" alt="Mount Sopris over Carbondale" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Mount Sopris over Carbondale</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/red-hill.jpg" alt="Monica on top of Red Hill, with Mount Sopris behind" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Monica on top of Red Hill, with Mount Sopris behind</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/red-hill-selfie.jpg" alt="Red Hill" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Red Hill</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/lizard.jpg" alt="A lizard sunning on the red rock" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>A lizard sunning on the red rock</figcaption></figure></div>
+
+                <div class="photo-pair medium"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/cactus.jpg" alt="Claret cup cactus in bloom" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Claret cup cactus in bloom</figcaption></figure></div>
+
+
+                <h3>Day 4 — Glenwood Springs and Glenwood Canyon to Eagle</h3>
+                <p>From Carbondale to Glenwood Springs, where Monica LOVED the outdoor hot springs pool, then up
+                    Glenwood Canyon. I LOVED biking through it: the path runs right along the Colorado River, under and
+                    beside I-70, with the canyon walls straight up on both sides and rafters floating by.</p>
+
+                <p>Out of the canyon, on through Gypsum to Eagle, 46 miles and 1,600 feet, and super yummy acai bowls
+                    and smoothies to finish the day.</p>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/trail-bridge.jpg" alt="On the trail toward Glenwood Springs" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>On the trail toward Glenwood Springs</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/glenwood-river.jpg" alt="The Colorado River in Glenwood Springs" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Colorado River in Glenwood Springs</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/glenwood-bridge.jpg" alt="On a bridge in Glenwood Springs" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>On a bridge in Glenwood Springs</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/glenwood-pool.jpg" alt="The Glenwood Hot Springs pool" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Glenwood Hot Springs pool</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/canyon-selfie.jpg" alt="Into Glenwood Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Into Glenwood Canyon</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/canyon-rafters.jpg" alt="Rafters on the Colorado in Glenwood Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Rafters on the Colorado in Glenwood Canyon</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/canyon.jpg" alt="Glenwood Canyon" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Glenwood Canyon</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/canyon-path.jpg" alt="The bike path tucked under I-70" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The bike path tucked under I-70</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/canyon-bridge.jpg" alt="Crossing the Colorado" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Crossing the Colorado</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/eagle.jpg" alt="Eagle, 6,600 ft" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Eagle, 6,600 ft</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/inner-light.jpg" alt="Inner Light Juice in Eagle, home of the acai bowls" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Inner Light Juice in Eagle, home of the acai bowls</figcaption></figure></div>
+
+
+                <h3>Day 5 — Eagle over Vail Pass to Frisco</h3>
+                <p>The final day was the biggest: 61 miles and 5,300 feet from Eagle back to Frisco, up the Eagle
+                    Valley Trail to Vail and over Vail Pass, 10,662 feet. It was tough, and we had a little rain, but we
+                    stopped at Avanti in Vail for yummy food along the way.</p>
+
+                <p>Over the top, down past Copper Mountain and back along the bike path to Frisco. It was so nice to
+                    get back to the car.</p>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/eagle-valley-trail.jpg" alt="Starting the Eagle Valley Trail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Starting the Eagle Valley Trail</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/eagle-river.jpg" alt="Along the Eagle River" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Along the Eagle River</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/eaglevail.jpg" alt="EagleVail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>EagleVail</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/vail-lunch.jpg" alt="Refueling in Vail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Refueling in Vail</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/gore-range.jpg" alt="The Gore Range above Vail" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>The Gore Range above Vail</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/vail-aspens.jpg" alt="Aspens on the climb to Vail Pass" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Aspens on the climb to Vail Pass</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/black-lake.jpg" alt="A lake just below Vail Pass" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>A lake just below Vail Pass</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/vail-pass.jpg" alt="Vail Pass, 10,662 ft" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Vail Pass, 10,662 ft</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/tenmile-descent.jpg" alt="Down the other side toward Copper" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Down the other side toward Copper</figcaption></figure></div>
+
+                <div class="photo-pair"><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/copper.jpg" alt="Copper Mountain" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Copper Mountain</figcaption></figure><figure class="trip-photo" style="--r:1.333"><img src="../images/cycling/mdw/finish.jpg" alt="Back at the car in Frisco!" loading="lazy" decoding="async" onerror="this.closest('figure').remove()"><figcaption>Back at the car in Frisco!</figcaption></figure></div>
+            </div>
+        </div>
+
+        <!-- Route map (data/mdw-bike-tour.json, js/mdw-bike-tour.js) -->
+        <div class="section">
+            <h2>The Route</h2>
+            <div id="trip-map" class="map-container"></div>
+        </div>
+
+        <!-- Day by day (Strava; the tour's rides and the Red Hill hike; walks and a ride to dinner left out) -->
+        <div class="section">
+            <h2>Day by Day</h2>
+            <div class="stage-wrap">
+                <table class="stage-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th class="col-date">Date</th>
+                            <th></th>
+                            <th>Activity</th>
+                            <th class="num">Miles</th>
+                            <th class="num">Climb (ft)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td class="col-date">May 21</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18603372086" target="_blank" rel="noopener">MDW Bike Tour: Day 1!</a></td><td class="num">50.9</td><td class="num">3,714</td></tr>
+                        <tr><td>2</td><td class="col-date">May 22</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18613420967" target="_blank" rel="noopener">MDW Bike Tour: Day 2!</a></td><td class="num">37.9</td><td class="num">3,376</td></tr>
+                        <tr><td>3</td><td class="col-date">May 23</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18625942648" target="_blank" rel="noopener">MDW Bike Tour: Day 3!</a></td><td class="num">31.1</td><td class="num">61</td></tr>
+                        <tr><td>3</td><td class="col-date">May 23</td><td title="Hike">🥾</td><td><a href="https://www.strava.com/activities/18627062651" target="_blank" rel="noopener">Red Hill!</a></td><td class="num">4.5</td><td class="num">1,024</td></tr>
+                        <tr><td>4</td><td class="col-date">May 24</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18640335040" target="_blank" rel="noopener">MDW Bike Tour: Day 4!</a></td><td class="num">46.1</td><td class="num">1,573</td></tr>
+                        <tr><td>5</td><td class="col-date">May 25</td><td title="Ride">🚴</td><td><a href="https://www.strava.com/activities/18654648574" target="_blank" rel="noopener">MDW Bike Tour: Day 5!</a></td><td class="num">60.6</td><td class="num">5,272</td></tr>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="2">Total</td><td class="col-date"></td><td></td><td class="num">231.0</td><td class="num">15,020</td></tr>
+                        <tr><td colspan="2">🚴 Rides</td><td class="col-date"></td><td></td><td class="num">226.5</td><td class="num">13,996</td></tr>
+                        <tr><td colspan="2">🥾 On foot</td><td class="col-date"></td><td></td><td class="num">4.5</td><td class="num">1,024</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Strava Activity -->
+        <div class="section">
+            <h2>The Big Day: Eagle to Frisco over Vail Pass</h2>
+            <div style="max-width: 600px; margin: 0 auto;">
+                <div class="strava-embed-placeholder" data-embed-type="activity" data-embed-id="18654648574"
+                    data-style="standard" data-from-embed="false"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <script src="../js/fluid-zoom.js?v=20261025b"></script>
+    <script src="../js/map-fixes.js"></script>
+    <script src="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js" integrity="sha384-TqJpQ0URK8MzCC4s3ekivmwQmVfay3oiXhBt/Vl5nViiMrO7+rdFTc5VKDeUuto8" crossorigin="anonymous"></script>
+    <script src="https://unpkg.com/leaflet.fullscreen@5.3.3/dist/Control.FullScreen.umd.js" integrity="sha384-uLwiPJh3h4K75M6H8v1+b8yp29I4ICC/sIjSdRBDRDvB/WhltdJyklwIImnRlv4F" crossorigin="anonymous"></script>
+    <script src="../js/mdw-bike-tour.js?v=20261211a"></script>
+    <script src="../js/navbar-component.js"></script>
+    <script src="https://strava-embeds.com/embed.js"></script>
+    <script src="../data/adventures.js?v=20261211b"></script>
+    <script src="../js/report-nav.js?v=20261110d"></script>
+</body>
+
+</html>

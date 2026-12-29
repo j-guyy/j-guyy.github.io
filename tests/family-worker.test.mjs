@@ -246,6 +246,45 @@ test('import, export round trip, snapshots and restore', async () => {
     assert.equal(snaps2.json.snapshots[0].reason, 'before restore');
 });
 
+test('"me" (whose point of view labels take) round-trips, clears, and must name a person', async () => {
+    const { call, ownerToken } = setup();
+    const owner = await ownerToken();
+    const withMe = { ...structuredClone(SAMPLE), me: SAMPLE.people[1].id };
+    assert.equal((await call('POST', '/family/import', { token: owner, body: withMe })).status, 200);
+    assert.equal((await call('GET', '/family/export', { token: owner })).json.me, SAMPLE.people[1].id);
+    assert.equal((await call('GET', '/family/all', { token: owner })).json.me, SAMPLE.people[1].id);
+
+    assert.equal((await call('POST', '/family/import', { token: owner, body: SAMPLE })).status, 200);
+    assert.equal((await call('GET', '/family/export', { token: owner })).json.me, undefined, 'a file without me clears it');
+
+    const bad = await call('POST', '/family/import', { token: owner, body: { ...structuredClone(SAMPLE), me: 'nobody' } });
+    assert.equal(bad.status, 400);
+    assert.ok(bad.json.problems.some(p => p.startsWith('me:')), JSON.stringify(bad.json));
+});
+
+test('gender: optional, round-trips, rejects other values, and is added to an older people table', async () => {
+    const { d1, call, ownerToken } = setup();
+    // The live database was created before the column existed.
+    d1.db.exec(`CREATE TABLE people (
+        id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT, nickname TEXT,
+        born TEXT NOT NULL, died TEXT, birth_place_id TEXT, death_place_id TEXT,
+        branch TEXT, color TEXT, bio TEXT, sort INTEGER NOT NULL)`);
+    const owner = await ownerToken();
+    const withGender = structuredClone(SAMPLE);
+    withGender.people[0].gender = 'female';
+    withGender.people[1].gender = 'male';
+    assert.equal((await call('POST', '/family/import', { token: owner, body: withGender })).status, 200);
+    const exp = (await call('GET', '/family/export', { token: owner })).json;
+    assert.deepEqual(exp.people.map(p => p.gender), ['female', 'male']);
+    assert.deepEqual(withoutUpdated(exp), withGender, 'an export with genders matches the import');
+
+    const bad = structuredClone(SAMPLE);
+    bad.people[0].gender = 'F';
+    const r = await call('POST', '/family/import', { token: owner, body: bad });
+    assert.equal(r.status, 400);
+    assert.ok(r.json.problems.some(p => p.includes('gender must be')), JSON.stringify(r.json));
+});
+
 test('import never touches access', async () => {
     const { call, ownerToken } = setup();
     const owner = await ownerToken();
@@ -330,6 +369,15 @@ test('headers: CORS for the site and localhost only, never cached', async () => 
     }), { FAMILY_DB: new FakeD1(), TRAVEL_PASSWORD: ADMIN_PW }, {});
     assert.equal(pre.status, 204);
     assert.match(pre.headers.get('Access-Control-Allow-Headers'), /Authorization/);
+});
+
+test('family/sample.json (the demo data) imports cleanly', async () => {
+    const { call, ownerToken } = setup();
+    const owner = await ownerToken();
+    const sample = JSON.parse(await readFile(new URL('../family/sample.json', import.meta.url), 'utf8'));
+    const r = await call('POST', '/family/import', { token: owner, body: sample });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.summary.people, sample.people.length);
 });
 
 test('user-worker.js never forwards /family', async () => {

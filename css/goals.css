@@ -1,0 +1,516 @@
+/* Weekly Goals — the app's #goals screen and its Home card (js/goals.js).
+   Uses the app's --app-* tokens from css/app.css. */
+
+/* ── Home card: spans both columns, bars per sport on the right ─────────── */
+.app-page .home-card.home-goals {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    text-align: left;
+}
+
+.app-page .home-goals-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.app-page .home-goals-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    max-width: 52%;
+    margin-left: auto;
+}
+
+.app-page .home-goal {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+}
+
+.app-page .home-goal-icon { width: 1.2em; text-align: center; }
+.app-page .home-goal .goal-track { flex: 1; height: 6px; }
+
+/* ── Screen ──────────────────────────────────────────────────────────────── */
+.app-page .goals-root {
+    padding: 12px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.app-page .goal-loading { color: var(--app-text-dim); text-align: center; padding: 40px 0; }
+
+.app-page .goal-banner {
+    padding: 10px 12px;
+    border-radius: var(--app-radius-sm);
+    background: var(--app-accent-soft);
+    border: 1px solid var(--app-accent-border);
+    font-size: 0.85rem;
+    line-height: 1.45;
+}
+
+.app-page .goal-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--app-accent);
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Week switcher */
+.app-page .goal-week-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-page .goal-week-title {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.app-page .goal-week-title strong { font-size: 1.15rem; }
+.app-page .goal-week-title small { color: var(--app-text-dim); font-size: 0.8rem; }
+
+.app-page .goal-nav-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--app-border);
+    background: var(--app-surface);
+    color: var(--app-text);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.app-page .goal-nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* Sport card */
+.app-page .goal-card {
+    padding: 14px 14px 12px;
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+}
+
+.app-page .goal-card.hit { border-color: var(--app-accent-border); }
+
+.app-page .goal-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.app-page .goal-card-head h2 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 650;
+    color: var(--app-text);
+}
+
+.app-page .goal-card-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--app-accent-soft);
+    font-size: 1.1rem;
+}
+
+.app-page .goal-card-meta {
+    margin-left: auto;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--app-text-dim);
+}
+
+.app-page .goal-badge {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--app-accent);
+    color: #062312;
+    font-size: 0.75rem;
+    font-weight: 750;
+}
+
+.app-page .goal-row + .goal-row { margin-top: 10px; }
+
+.app-page .goal-row-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--app-text-dim);
+    margin-bottom: 5px;
+}
+
+.app-page .goal-row-val strong { color: var(--app-text); font-weight: 650; }
+
+.app-page .goal-row-note {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+}
+
+.app-page .goal-row-done { color: var(--app-accent); font-weight: 650; }
+
+.app-page .goal-card-count {
+    margin: 10px 0 0;
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+}
+
+.app-page .goal-track {
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.app-page .goal-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: #e0a84a;
+    transition: width 0.3s ease;
+}
+
+.app-page .goal-fill.hit { background: var(--app-accent); }
+
+.app-page .goal-pct.near { color: #d6d04a; }
+.app-page .goal-near-tag {
+    display: inline-block;
+    padding: 0 6px;
+    margin-right: 2px;
+    border-radius: 999px;
+    border: 1px solid var(--app-accent-border);
+    color: var(--app-accent);
+    font-weight: 600;
+}
+
+/* Activities counted */
+.app-page .goal-acts {
+    border-radius: var(--app-radius);
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    font-size: 0.85rem;
+}
+
+.app-page .goal-acts summary {
+    padding: 12px 14px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.app-page .goal-acts ul { list-style: none; margin: 0; padding: 0 0 6px; }
+
+.app-page .goal-acts a {
+    display: grid;
+    grid-template-columns: 2.6em 1fr;
+    gap: 2px 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--app-border);
+    color: var(--app-text);
+    text-decoration: none;
+}
+
+.app-page .goal-act-day { color: var(--app-text-dim); grid-row: span 2; }
+.app-page .goal-act-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-page .goal-act-stats { color: var(--app-text-dim); font-size: 0.78rem; }
+
+/* A goal card's activities and what each added (goalContrib) */
+.app-page .goal-contrib {
+    margin: 10px -4px 0;
+    font-size: 0.85rem;
+}
+
+.app-page .goal-contrib summary {
+    padding: 4px;
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+    cursor: pointer;
+}
+
+.app-page .goal-contrib ul { list-style: none; margin: 4px 0 0; padding: 0; }
+
+.app-page .goal-contrib a {
+    display: grid;
+    grid-template-columns: 2.6em 1fr auto;
+    align-items: baseline;
+    gap: 3px 8px;
+    padding: 8px 4px;
+    border-top: 1px solid var(--app-border);
+    color: var(--app-text);
+    text-decoration: none;
+}
+
+.app-page .goal-contrib .goal-act-day { grid-row: auto; color: var(--app-text-dim); }
+.app-page .goal-contrib li.zero a { opacity: 0.55; }
+
+.app-page .goal-contrib-vals {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    white-space: nowrap;
+    font-size: 0.8rem;
+}
+
+.app-page .goal-contrib-val small { color: var(--app-text-dim); font-size: 0.72rem; }
+
+.app-page .goal-contrib-bar {
+    grid-column: 2 / -1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--app-border);
+    overflow: hidden;
+}
+
+.app-page .goal-contrib-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--app-accent, #3ddc84);
+}
+
+/* History heatmap */
+.app-page .goal-streaks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.app-page .goal-streaks div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px;
+    border-radius: var(--app-radius-sm);
+    background: var(--app-surface-2);
+}
+
+.app-page .goal-streaks strong { font-size: 1.4rem; color: var(--app-accent); }
+.app-page .goal-streaks span { font-size: 0.75rem; color: var(--app-text-dim); }
+
+.app-page .goal-hist { display: flex; flex-direction: column; gap: 4px; }
+
+.app-page .goal-hist-row {
+    display: grid;
+    grid-template-columns: 2.4em repeat(12, 1fr);
+    gap: 4px;
+    align-items: center;
+}
+
+.app-page .goal-hist-all { margin-top: 4px; }
+
+.app-page .goal-hist-label {
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+    text-align: center;
+}
+
+.app-page .goal-cell {
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.app-page .goal-cell.hit { background: var(--app-accent); }
+/* Missed cells are shaded inline (goalShade in js/goals.js); a near miss also gets a green ring. */
+.app-page .goal-cell.near { box-shadow: inset 0 0 0 2px var(--app-accent); }
+.app-page .goal-cell.now { outline: 1px dashed rgba(255, 255, 255, 0.45); outline-offset: 1px; }
+.app-page .goal-cell.shown { outline: 2px solid var(--app-text); outline-offset: 1px; }
+
+.app-page .goal-hist-axis {
+    display: flex;
+    justify-content: space-between;
+    padding-left: calc(2.4em + 4px);
+    font-size: 0.7rem;
+    color: var(--app-text-dim);
+}
+
+.app-page .goal-note {
+    margin: 10px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--app-text-dim);
+}
+
+/* Editor */
+.app-page .goal-editor { padding: 16px 14px 14px; }
+
+.app-page .goal-editor-head h2 { margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--app-text); }
+.app-page .goal-editor-head p { margin: 4px 0 14px; font-size: 0.8rem; line-height: 1.4; color: var(--app-text-dim); }
+
+.app-page .goal-edit-block {
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius-sm);
+    background: var(--app-surface-2);
+    min-width: 0;
+}
+
+.app-page .goal-edit-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    float: left;            /* keeps the legend inside the box, not on its border */
+    width: 100%;
+    padding: 0;
+    margin-bottom: 10px;
+}
+.app-page .goal-edit-title + * { clear: both; }
+.app-page .goal-edit-title .goal-card-icon { width: 30px; height: 30px; font-size: 1rem; flex: none; }
+.app-page .goal-edit-title strong { display: block; font-size: 0.95rem; color: var(--app-text); }
+.app-page .goal-edit-title small { display: block; font-size: 0.72rem; color: var(--app-text-dim); line-height: 1.3; }
+
+.app-page .goal-edit-fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.app-page .goal-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app-page .goal-field-label {
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--app-text-dim);
+}
+.app-page .goal-field-box { position: relative; display: block; }
+
+.app-page .goal-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 26px 10px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--app-border);
+    background: var(--app-bg);
+    color: var(--app-text);
+    font: inherit;
+    font-size: 16px; /* no zoom-on-focus on iPhone */
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+}
+.app-page .goal-field input::placeholder { color: var(--app-text-dim); font-weight: 400; }
+.app-page .goal-field input::-webkit-outer-spin-button,
+.app-page .goal-field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.app-page .goal-field input:focus { outline: none; border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--app-accent-soft); }
+
+.app-page .goal-field-unit {
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+    pointer-events: none;
+}
+
+.app-page .goal-suggest { width: 100%; margin-top: 4px; }
+
+.app-page .goal-edit-actions {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.app-page .goal-btn {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--app-accent);
+    background: var(--app-accent);
+    color: #062312;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.app-page .goal-btn.ghost {
+    background: transparent;
+    border-color: var(--app-border);
+    color: var(--app-text);
+}
+
+.app-page .goal-btn:disabled { opacity: 0.5; }
+
+.app-page .goal-footer { display: flex; justify-content: center; }
+
+.app-page .goal-empty { text-align: center; }
+.app-page .goal-empty p { color: var(--app-text-dim); }
+
+.app-page .goal-card-note {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--app-text-dim);
+}
+
+/* Editor: the week new targets start from, and the saved changes. */
+.app-page .goal-start {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0 0 12px;
+}
+.app-page .goal-start select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--app-border);
+    background: var(--app-bg);
+    color: var(--app-text);
+    font: inherit;
+    font-size: 16px; /* no zoom-on-focus on iPhone */
+    font-weight: 600;
+}
+.app-page .goal-start select:focus { outline: none; border-color: var(--app-accent); box-shadow: 0 0 0 3px var(--app-accent-soft); }
+.app-page .goal-start small { font-size: 0.72rem; color: var(--app-text-dim); }
+
+.app-page .goal-changes { margin-top: 16px; }
+.app-page .goal-changes h3 {
+    margin: 0 0 6px;
+    font-size: 0.68rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--app-text-dim);
+}
+.app-page .goal-changes ul { list-style: none; margin: 0; padding: 0; }
+.app-page .goal-changes li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 0;
+    border-top: 1px solid var(--app-border);
+    font-size: 0.8rem;
+}
+.app-page .goal-change-when { font-weight: 650; color: var(--app-text); }
+.app-page .goal-change-what { color: var(--app-text-dim); }
+.app-page .goal-week-targets { margin: -4px 0 12px; text-align: center; }
