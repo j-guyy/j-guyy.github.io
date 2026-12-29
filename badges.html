@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0d0b">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/connect/icon-192.png">
+    <title>Badges: Races, Big Climbs &amp; Milestones — Justin Guyette</title>
+    <meta name="description" content="Race medals, big climbs, routes and goals, plus distance, climbing and endurance milestones earned from Strava: half marathons to 100 milers, centuries, 10,000 ft days.">
+    <meta property="og:title" content="Badges: Races, Big Climbs &amp; Milestones — Justin Guyette">
+    <meta property="og:description" content="Race medals, big climbs, routes and goals, plus distance, climbing and endurance milestones earned from Strava.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://j-guyy.github.io/badges.html">
+    <meta property="og:image" content="https://j-guyy.github.io/images/background-portrait.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="css/base.css?v=20261110e">
+    <link rel="stylesheet" href="css/layout.css?v=20261110e">
+    <link rel="stylesheet" href="css/responsive.css?v=20261110e">
+    <link rel="stylesheet" href="css/badges.css?v=20261229a">
+    <link rel="canonical" href="https://j-guyy.github.io/badges.html">
+</head>
+
+<body class="page">
+    <div class="parallax-background"></div>
+    <div class="parallax-overlay"></div>
+
+    <nav-bar></nav-bar>
+
+    <div class="content" id="main-content">
+        <div class="hero">
+            <h1>Badges</h1>
+            <p class="badge-hero-stats"><strong id="stat-events">–</strong> big events · <strong id="stat-badges">–</strong> milestones</p>
+        </div>
+
+        <div class="section">
+            <h2>Big Events</h2>
+            <p class="badge-intro">Races, big climbs and routes, newest first. Tap one for its Strava activities.</p>
+            <div id="badge-goals" class="badge-goals"></div>
+            <div id="event-filters" class="badge-pills" role="group" aria-label="Event type"></div>
+            <ol id="event-list" class="badge-events"><li class="badge-empty" role="status">Loading…</li></ol>
+        </div>
+
+        <div class="section">
+            <h2>Milestones</h2>
+            <p class="badge-intro">Earned automatically from Strava: the longest, highest and longest-lasting single activities. Tap a badge for every activity that earned it.</p>
+            <div id="badge-groups" class="badge-groups"><p class="badge-empty" role="status">Loading…</p></div>
+            <div class="cross-nav badge-cross">
+                <a href="peaks-dashboard.html" class="cross-nav-link">Peak lists →</a>
+                <a href="us-dashboard.html" class="cross-nav-link">US Travel →</a>
+                <a href="world-dashboard.html" class="cross-nav-link">World Travel →</a>
+                <a href="strava.html" class="cross-nav-link">Best Efforts on the Dashboard →</a>
+                <a href="adventures.html" class="cross-nav-link">Trip reports →</a>
+            </div>
+        </div>
+    </div>
+
+    <dialog id="badge-dialog" class="badge-dialog" aria-labelledby="badge-dialog-title">
+        <div class="badge-dialog-head">
+            <h3 class="badge-dialog-title" id="badge-dialog-title"></h3>
+            <button type="button" class="badge-dialog-close" aria-label="Close">×</button>
+        </div>
+        <p class="badge-dialog-sub"></p>
+        <div class="badge-dialog-body"></div>
+    </dialog>
+
+    <script src="js/dialog-back.js"></script>
+    <script src="js/badges.js?v=20261229a"></script>
+    <script src="js/navbar-component.js?v=20261229a"></script>
+</body>
+
+</html>

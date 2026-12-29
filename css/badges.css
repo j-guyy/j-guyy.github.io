@@ -1,0 +1,494 @@
+/* Badges page (badges.html, js/badges.js). Each medal, event and goal takes
+   its colour from --badge (its sport or event type). */
+
+.badge-hero-stats {
+    margin: 10px 0 0;
+    font-size: 1.05rem;
+    color: var(--text-dim);
+}
+
+.badge-hero-stats strong {
+    color: var(--text);
+    font-size: 1.25rem;
+}
+
+.badge-intro {
+    margin: 4px 0 18px;
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+}
+
+.badge-empty {
+    color: var(--text-dim);
+    list-style: none;
+}
+
+.badge-link {
+    color: var(--primary-color);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.badge-link:hover {
+    text-decoration: underline;
+}
+
+/* ---- goals (Up next) ---- */
+.badge-goals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.badge-goal {
+    padding: 16px 18px;
+    border: 1px dashed color-mix(in srgb, var(--badge) 70%, transparent);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--badge) 10%, transparent);
+}
+
+.badge-goal h3 {
+    margin: 2px 0 4px;
+    font-size: 1.4rem;
+}
+
+.badge-goal-kicker,
+.badge-event-kicker {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--badge);
+}
+
+.badge-goal-when {
+    margin: 0;
+    font-weight: 600;
+}
+
+.badge-goal-note,
+.badge-goal-tries {
+    margin: 6px 0 0;
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+}
+
+.badge-goal-tries {
+    padding-left: 18px;
+}
+
+.badge-goal-tries a {
+    color: var(--primary-color);
+}
+
+.badge-goal .badge-link {
+    display: inline-block;
+    margin-top: 8px;
+}
+
+/* ---- event filter pills ---- */
+.badge-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.badge-pill {
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+}
+
+.badge-pill span {
+    color: var(--text-dim);
+    margin-left: 2px;
+}
+
+.badge-pill[aria-pressed="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+}
+
+/* ---- event list ---- */
+.badge-events {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.badge-year {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-dim);
+}
+
+.badge-year:first-child {
+    margin-top: 0;
+}
+
+.badge-event {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--badge);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    transition: background var(--dur-fast) var(--ease-out);
+}
+
+.badge-event:hover {
+    background: var(--surface-2-hover);
+}
+
+/* The whole card opens the pop-up; the trip report link sits above it. */
+.badge-event-open {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+}
+
+.badge-event-open:focus-visible {
+    outline: 2px solid var(--badge);
+    outline-offset: 2px;
+}
+
+.badge-event-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--badge) 22%, transparent);
+    border: 2px solid var(--badge);
+    font-size: 1.25rem;
+}
+
+.badge-event-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.badge-event-main h3 {
+    margin: 2px 0;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+}
+
+.badge-event-stats {
+    margin: 0;
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+}
+
+.badge-event-report {
+    position: relative;
+    z-index: 1;
+    flex: none;
+}
+
+/* ---- milestone medals ---- */
+.badge-groups {
+    display: grid;
+    gap: 22px;
+}
+
+.badge-group h3 {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.badge-group-count {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--text-dim);
+}
+
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.badge-medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 104px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+}
+
+button.badge-medal {
+    cursor: pointer;
+}
+
+.badge-disc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 88px;
+    height: 88px;
+    padding: 6px;
+    border-radius: 50%;
+    border: 3px solid var(--badge);
+    background:
+        radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--badge) 55%, transparent), color-mix(in srgb, var(--badge) 18%, #111) 70%);
+    box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.15);
+    transition: transform var(--dur) var(--ease-out);
+}
+
+button.badge-medal:hover .badge-disc,
+button.badge-medal:focus-visible .badge-disc {
+    transform: translateY(-3px) scale(1.04);
+}
+
+button.badge-medal:focus-visible {
+    outline: none;
+}
+
+button.badge-medal:focus-visible .badge-disc {
+    outline: 2px solid var(--badge);
+    outline-offset: 3px;
+}
+
+.badge-disc-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.15;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.badge-disc-sub {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.badge-count {
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.badge-first {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+}
+
+/* The next tier to chase: an outline, not a medal. */
+.badge-medal--next .badge-disc {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--badge) 55%, transparent);
+    background: transparent;
+    box-shadow: none;
+    opacity: 0.75;
+}
+
+.badge-medal--next .badge-count {
+    color: var(--badge);
+}
+
+.badge-cross {
+    margin-top: 26px;
+}
+
+/* ---- pop-up ---- */
+.badge-dialog {
+    box-sizing: border-box;
+    margin: auto;
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(86vh, 900px);
+    padding: 18px 20px 14px;
+    border: 1px solid var(--border-strong);
+    border-top: 4px solid var(--badge);
+    border-radius: 14px;
+    background: var(--surface-solid);
+    color: var(--text-color);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.badge-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.badge-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.badge-dialog-head h3 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.badge-dialog-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    padding: 0 0 2px;
+    border: none;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-color);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.badge-dialog-close:hover {
+    background: var(--surface-2-hover);
+}
+
+.badge-dialog-sub {
+    margin: 4px 0 12px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+}
+
+.badge-dialog-note {
+    margin: 12px 0 6px;
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+    font-style: italic;
+}
+
+.badge-acts {
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+}
+
+.badge-acts li + li {
+    border-top: 1px solid var(--border);
+}
+
+.badge-acts a {
+    display: grid;
+    grid-template-columns: 7.5em 1fr;
+    gap: 2px 12px;
+    padding: 9px 4px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.badge-acts a:hover .badge-act-name {
+    text-decoration: underline;
+}
+
+.badge-act-date {
+    grid-row: span 2;
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+}
+
+.badge-act-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.badge-act-name em {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--badge) 30%, transparent);
+    font-size: 0.72rem;
+    font-style: normal;
+    font-weight: 700;
+}
+
+.badge-act-meta {
+    color: var(--text-dim);
+    font-size: var(--text-xs);
+}
+
+@media (max-width: 760px) {
+    .badge-events {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .badge-row {
+        gap: 10px 6px;
+    }
+
+    .badge-medal {
+        width: calc((100% - 18px) / 4);
+    }
+
+    .badge-disc {
+        width: 72px;
+        height: 72px;
+        max-width: 100%;
+    }
+
+    .badge-disc-label {
+        font-size: 0.75rem;
+    }
+
+    .badge-first {
+        font-size: 0.7rem;
+    }
+
+    /* The trip report link drops under the stats instead of squeezing them. */
+    .badge-event {
+        flex-wrap: wrap;
+        row-gap: 4px;
+    }
+
+    .badge-event-report {
+        margin-left: 56px;
+    }
+
+    .badge-acts a {
+        grid-template-columns: 1fr;
+    }
+
+    .badge-act-date {
+        grid-row: auto;
+        font-size: var(--text-xs);
+    }
+}
+
+/* .section centres its text; cards and lists read better left-aligned. */
+.badge-goal,
+.badge-event,
+.badge-year,
+.badge-group,
+.badge-dialog {
+    text-align: left;
+}
