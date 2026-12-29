@@ -606,7 +606,9 @@ async function streamSync(join, estTotal) {
         armStall();
         let res;
         try {
-            res = await fetch(`${WORKER_URL}/activities/sync${join ? '?join=1' : ''}`, {
+            // light=1: the worker reads only Strava's newest page (the nightly
+            // sync does the full refresh) and answers with what changed.
+            res = await fetch(`${WORKER_URL}/activities/sync?light=1${join ? '&join=1' : ''}`, {
                 method: 'POST', headers: { ...adminHeaders() }, signal: ctrl.signal,
             });
         } catch (err) {
@@ -10231,10 +10233,17 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
             // cache is dropped so overlays/coverage stay index-aligned with the
             // rebuilt currentSlim; geocodeAndRender re-fires Mountain & Pass (which
             // reprocess when already initialised).
+            const data = await syncedActivities(result);
+            if (!data) {
+                // Nothing changed since the list this page shows: no redraw.
+                dbg('No activity changes — keeping the current view');
+                setCacheInfo(currentSlim.length, result.total ?? currentTotal, result.syncedAt);
+                return;
+            }
             dbg(`${result.newActivities} new — refreshing view`);
             cachedPolylines = null;
-            if (Array.isArray(result.indoor)) currentIndoor = result.indoor;
-            cache = await geocodeAndRender(result.slim, result.total, result.syncedAt, cache);
+            if (Array.isArray(data.indoor)) currentIndoor = data.indoor;
+            cache = await geocodeAndRender(data.slim, data.total, data.syncedAt, cache);
             // Rebuild any open map-based hunter against the refreshed activities.
             refreshOpenMapHunters();
         }
@@ -10249,6 +10258,35 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
     } finally {
         pipelineRunning = false;
     }
+}
+
+// The activity lists after a sync. A light sync's answer carries only what
+// changed (`changes`, against the list stored at `changes.base`): applied to
+// the list this page shows when that's the one it changed, else the whole
+// list is fetched. Returns null when nothing changed for this page.
+async function syncedActivities(result) {
+    if (Array.isArray(result.slim)) return result; // an answer with the whole list
+    const ch = result.changes;
+    if (!ch || !ch.base || ch.base !== lastSyncedAt) {
+        dbg('Sync changes are against another list — loading all activities');
+        const fresh = await loadFromWorker();
+        return { ...fresh, total: fresh.total ?? result.total };
+    }
+    const slimCh = ch.slim || [], indoorCh = ch.indoor || [], removed = ch.removed || [];
+    if (!slimCh.length && !indoorCh.length && !removed.length) return null;
+    const apply = (list, changed) => {
+        const gone = new Set([...removed, ...changed.map(a => a.i)]);
+        // Newest first, as the worker stores them.
+        return [...changed, ...list.filter(a => !gone.has(a.i))]
+            .sort((a, b) => (b.s || 0) - (a.s || 0));
+    };
+    dbg(`Applying sync changes: ${slimCh.length} GPS, ${indoorCh.length} indoor, ${removed.length} removed`);
+    return {
+        slim: apply(currentSlim, slimCh),
+        indoor: apply(currentIndoor, indoorCh),
+        total: result.total,
+        syncedAt: result.syncedAt,
+    };
 }
 
 // Fetch activities + geo cache from the server and render them; returns the
