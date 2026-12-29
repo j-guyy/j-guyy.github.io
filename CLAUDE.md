@@ -19,12 +19,7 @@ npx serve .
 
 **Deployment**: Pushing to `main` auto-deploys via GitHub Pages.
 
-**Tests**: only `/game/` has any (`game/tests/`, see its README). They need nothing installed — the unit layer imports the game's own modules under Node and runs in about a second; the browser layer drives the real page in Chromium and skips itself if Playwright is absent. Run them after touching anything under `/game/`:
-```bash
-cd game && npm run test:unit          # rules + data, ~1s
-cd game && node --test "tests/*.test.mjs"   # everything, ~35s
-```
-`game/package.json` exists only to mark `game/js/**/*.js` as ES modules so Node can import them; there is still no build step. CI runs both layers on changes to `/game/` (`.github/workflows/game-tests.yml`).
+**Creature Quest** (`https://j-guyy.github.io/game/`) lives in its own repo, [j-guyy/game](https://github.com/j-guyy/game), published by GitHub Pages under this domain. Don't add a `/game/` folder here: the two would compete for the same URL. It shares this domain's `localStorage` (its keys start with `jg_creature_`), so never clear storage wholesale.
 
 **Cloudflare Worker**: The backend API lives in `worker.js` (ES module format), configured by `wrangler.toml` (name `strava-worker`, both KV bindings, the D1 bindings). Bindings: `STRAVA_DATA` (KV), `STRAVA_KV` (KV), `MUSIC_DB` (D1), `FAMILY_DB` (D1, see Family Timeline); secrets `CLIENT_ID`, `CLIENT_SECRET`, `TRAVEL_PASSWORD`, `GOOGLE_MAPS_KEY` live in Cloudflare and survive deploys (never commit them). `MUSIC_SYNC_TOKEN` is the exception: the deploy workflow uploads it from the repository secret of the same name, so it is set in GitHub only.
 - **Automatic deploy**: pushing a change to `worker.js` / `wrangler.toml` on `main` runs `.github/workflows/deploy-worker.yml`, which deploys with `cloudflare/wrangler-action`. Pull requests touching them only run a validation (`node --check` + `wrangler deploy --dry-run`); the deploy job never runs for PRs or forks.
