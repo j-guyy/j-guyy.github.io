@@ -26,7 +26,51 @@
         .filter(a => types ? types.includes(a.t) : !NOT_EFFORT.includes(a.t))
         .map(a => ({ v: value(a), d: a.d, s: a.s, id: a.i, name: a.n || 'Activity', meta: actMeta(a) }));
     const dist = a => (a.di || 0) / MI;
+    // Hiking and bike touring lead (focus: true, shown in Up Next); the rest
+    // are earlier chapters (running, swimming, long days are all earned).
     const GROUPS = [
+        {
+            id: 'hike', name: 'Hiking', focus: true, icon: '🥾', color: '#8bc34a', unit: 'mi', slack: true, items: actItems(HIKE, dist),
+            tiers: [{ at: 15, label: '15 miles' }, { at: 20, label: '20 miles' }, { at: 25, label: '25 miles' }, { at: 30, label: '30 miles' }]
+        },
+        {
+            id: 'hikeclimb', name: 'Hiking climb in a day', focus: true, icon: '⛰️', color: '#66bb6a', unit: 'ft',
+            items: actItems(HIKE, a => (a.e || 0) * FT),
+            tiers: [{ at: 4000, label: '4,000 ft' }, { at: 5000, label: '5,000 ft' }, { at: 6000, label: '6,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }]
+        },
+        {
+            // Multi-day bike tours from data/events.json (type tour), by their ride miles.
+            id: 'tour', name: 'Bike touring', icon: '🚲', color: '#5c9dff', unit: 'mi', focus: true,
+            items: () => state.events.filter(e => e.type === 'tour' && e.status !== 'goal').map(e => {
+                const acts = (e.acts || []).map(id => state.byId.get(id)).filter(Boolean);
+                const rides = acts.filter(a => RIDE.includes(a.t) || a.t === 'EBikeRide');
+                const days = new Set(acts.map(a => a.d)).size;
+                const mi = rides.reduce((n, a) => n + (a.di || 0), 0) / MI;
+                return { v: mi, d: e.date, s: 0, id: acts[0] && acts[0].i, href: e.report, name: e.name, meta: `${days} days · ${num(mi)} mi by bike` };
+            }),
+            tiers: [{ at: 100, label: '100 mi tour' }, { at: 250, label: '250 mi tour' }, { at: 500, label: '500 mi tour' }, { at: 1000, label: '1,000 mi tour' }]
+        },
+        {
+            id: 'ride', name: 'Cycling', focus: true, icon: '🚴', color: '#42a5f5', unit: 'mi', slack: true, items: actItems(RIDE, dist),
+            tiers: [
+                { at: 62.137, label: 'Metric century' }, { at: 100, label: 'Century' },
+                { at: 124.274, label: '200K' }, { at: 186.411, label: '300K' }
+            ]
+        },
+        {
+            // Summits from Mountain Hunter (/summits/peaks), by the peak's height.
+            id: 'alt', name: 'Highest summit', focus: true, icon: '🏔️', color: '#e0e0e0', unit: 'ft',
+            items: () => state.summits.map(p => ({
+                v: p.ele * FT, d: p.first.date, s: 0, id: p.first.actId, name: p.name,
+                meta: `${num(p.ele * FT)} ft · ${p.first.actName || ''}`
+            })),
+            tiers: [{ at: 10000, label: '10,000 ft' }, { at: 14000, label: '14,000 ft' }, { at: 16000, label: '16,000 ft' }, { at: 18000, label: '18,000 ft' }, { at: 20000, label: '20,000 ft' }]
+        },
+        {
+            id: 'climb', name: 'Climbing in one go', icon: '📈', color: '#ab47bc', unit: 'ft',
+            items: actItems(null, a => (a.e || 0) * FT),
+            tiers: [{ at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }]
+        },
         {
             id: 'run', name: 'Running', icon: '🏃', color: '#ff7043', unit: 'mi', slack: true, items: actItems(RUN, dist),
             tiers: [
@@ -35,33 +79,8 @@
             ]
         },
         {
-            id: 'ride', name: 'Cycling', icon: '🚴', color: '#42a5f5', unit: 'mi', slack: true, items: actItems(RIDE, dist),
-            tiers: [
-                { at: 62.137, label: 'Metric century' }, { at: 100, label: 'Century' },
-                { at: 124.274, label: '200K' }, { at: 186.411, label: '300K' }
-            ]
-        },
-        {
-            id: 'hike', name: 'Hiking', icon: '🥾', color: '#8bc34a', unit: 'mi', slack: true, items: actItems(HIKE, dist),
-            tiers: [{ at: 15, label: '15 miles' }, { at: 20, label: '20 miles' }, { at: 25, label: '25 miles' }, { at: 30, label: '30 miles' }]
-        },
-        {
             id: 'swim', name: 'Swimming', icon: '🏊', color: '#26c6da', unit: 'mi', slack: true, items: actItems(SWIM, dist),
             tiers: [{ at: 1.2, label: '70.3 swim', sub: '1.2 mi' }, { at: 2.4, label: 'IRONMAN swim', sub: '2.4 mi' }, { at: 3.107, label: '5K swim', sub: '3.1 mi' }]
-        },
-        {
-            id: 'climb', name: 'Climbing in one go', icon: '📈', color: '#ab47bc', unit: 'ft',
-            items: actItems(null, a => (a.e || 0) * FT),
-            tiers: [{ at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }, { at: 20000, label: '20,000 ft' }]
-        },
-        {
-            // Summits from Mountain Hunter (/summits/peaks), by the peak's height.
-            id: 'alt', name: 'Highest summit', icon: '🏔️', color: '#e0e0e0', unit: 'ft',
-            items: () => state.summits.map(p => ({
-                v: p.ele * FT, d: p.first.date, s: 0, id: p.first.actId, name: p.name,
-                meta: `${num(p.ele * FT)} ft · ${p.first.actName || ''}`
-            })),
-            tiers: [{ at: 10000, label: '10,000 ft' }, { at: 14000, label: '14,000 ft' }, { at: 16000, label: '16,000 ft' }, { at: 18000, label: '18,000 ft' }, { at: 20000, label: '20,000 ft' }]
         },
         {
             id: 'long', name: 'Long days', icon: '⏱️', color: '#ffb300', unit: 'h',
@@ -76,7 +95,8 @@
         race: { name: 'Race', icon: '🏅', color: '#ffb300' },
         relay: { name: 'Relay', icon: '🤝', color: '#ec407a' },
         climb: { name: 'Climb', icon: '🏔️', color: '#ab47bc' },
-        route: { name: 'Route', icon: '🧭', color: '#42a5f5' }
+        tour: { name: 'Bike tour', icon: '🚲', color: '#5c9dff' },
+        route: { name: 'Route', icon: '🧭', color: '#26a69a' }
     };
 
     const state = { acts: [], byId: new Map(), summits: [], events: [], filter: 'all', results: [] };
@@ -136,7 +156,8 @@
     // pop-up, so hundreds of routine efforts never crowd the page.
     function renderMilestones() {
         const host = document.getElementById('badge-groups');
-        host.innerHTML = state.results.map(({ group, tiers, earned, next }) => {
+        const html = r => {
+            const { group, tiers, earned, next } = r;
             if (!earned.length) return '';
             const medals = earned.map(t => `<button type="button" class="badge-medal" data-group="${group.id}" data-tier="${tiers.indexOf(t)}" style="--badge:${group.color}">
                     ${discHtml(t)}
@@ -147,7 +168,10 @@
                 <h3><span aria-hidden="true">${group.icon}</span> ${esc(group.name)} ${nextNote}</h3>
                 <div class="badge-row">${medals}</div>
             </section>`;
-        }).join('');
+        };
+        const now = state.results.filter(r => r.group.focus).map(html).join('');
+        const before = state.results.filter(r => !r.group.focus).map(html).join('');
+        host.innerHTML = now + (before ? `<h3 class="badge-chapter">Earlier chapters</h3>${before}` : '');
         host.querySelectorAll('button.badge-medal').forEach(btn => btn.addEventListener('click', () => {
             const r = state.results.find(x => x.group.id === btn.dataset.group);
             openTier(r.group, r.tiers[+btn.dataset.tier]);
@@ -167,7 +191,8 @@
     }
 
     function itemRow(x, extra) {
-        return `<li><a href="${stravaUrl(x.id)}" target="_blank" rel="noopener">
+        const url = x.href || (x.id ? stravaUrl(x.id) : '#');
+        return `<li><a href="${url}"${x.href ? '' : ' target="_blank" rel="noopener"'}>
             <span class="badge-act-date">${fmtDate(x.d)}</span>
             <span class="badge-act-name">${esc(x.name)}${extra ? ` <em>${esc(extra)}</em>` : ''}</span>
             <span class="badge-act-meta">${esc(x.meta)}</span>
@@ -178,7 +203,7 @@
     function openTier(group, tier) {
         // Biggest first: what went furthest past the tier leads.
         const hits = tier.hits.slice().sort((p, q) => q.v - p.v);
-        const noun = group.id === 'alt' ? (hits.length === 1 ? 'summit' : 'summits') : (hits.length === 1 ? 'time' : 'times');
+        const noun = group.id === 'alt' ? (hits.length === 1 ? 'summit' : 'summits') : group.id === 'tour' ? (hits.length === 1 ? 'tour' : 'tours') : (hits.length === 1 ? 'time' : 'times');
         openDialog(`${group.name}: ${tier.label}`,
             `${hits.length} ${noun} · first ${fmtDate(tier.first.d)}`,
             `<ol class="badge-acts">${hits.map(x => itemRow(x, x === tier.first ? 'First' : '')).join('')}</ol>`,
@@ -248,7 +273,7 @@
             </article>`;
         }).join('');
 
-        const next = state.results.filter(r => r.next).map(r => {
+        const next = state.results.filter(r => r.next && r.group.focus).map(r => {
             const best = r.best ? r.best.v : 0;
             return { r, best, pct: Math.min(99, Math.floor(best / r.next.at * 100)) };
         }).sort((a, b) => b.pct - a.pct);

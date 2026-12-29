@@ -559,3 +559,15 @@ button.badge-medal:focus-visible .badge-disc {
 .badge-group-next--done {
     color: var(--badge);
 }
+
+.badge-chapter {
+    margin: 12px 0 -6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
