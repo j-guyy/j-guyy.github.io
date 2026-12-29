@@ -13,9 +13,6 @@
     const RUN = ['Run', 'TrailRun', 'VirtualRun'];
     const RIDE = ['Ride', 'GravelRide', 'MountainBikeRide', 'VirtualRide'];
     const HIKE = ['Hike', 'Snowshoe'];
-    // Big mountain days are often logged as trail runs (Fuji), so climbing
-    // on foot counts hikes and trail runs together.
-    const MOUNTAIN_FOOT = HIKE.concat(['TrailRun']);
     const SWIM = ['Swim'];
     // Resort skiing (lift-served "climbing") and e-bikes don't count for effort tiers.
     const NOT_EFFORT = ['AlpineSki', 'Snowboard', 'EBikeRide', 'EMountainBikeRide', 'VirtualRide'];
@@ -37,9 +34,11 @@
             tiers: [{ at: 15, label: '15 miles' }, { at: 20, label: '20 miles' }, { at: 25, label: '25 miles' }, { at: 30, label: '30 miles' }]
         },
         {
-            id: 'hikeclimb', name: 'Hike or trail run climb in a day', focus: true, icon: '⛰️', color: '#66bb6a', unit: 'ft',
-            items: actItems(MOUNTAIN_FOOT, a => (a.e || 0) * FT),
-            tiers: [{ at: 4000, label: '4,000 ft' }, { at: 5000, label: '5,000 ft' }, { at: 6000, label: '6,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }]
+            // One climbing group for every sport: big mountain days are logged
+            // as hikes, trail runs (Fuji) or rides, and all of them count.
+            id: 'climb', name: 'Climbing in a day', focus: true, icon: '⛰️', color: '#66bb6a', unit: 'ft',
+            items: actItems(null, a => (a.e || 0) * FT),
+            tiers: [{ at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }]
         },
         {
             // Multi-day bike tours from data/events.json (type tour), by their ride miles.
@@ -68,11 +67,6 @@
                 meta: `${num(p.ele * FT)} ft · ${p.first.actName || ''}`
             })),
             tiers: [{ at: 10000, label: '10,000 ft' }, { at: 14000, label: '14,000 ft' }, { at: 16000, label: '16,000 ft' }, { at: 18000, label: '18,000 ft' }, { at: 20000, label: '20,000 ft' }]
-        },
-        {
-            id: 'climb', name: 'Climbing in one go', icon: '📈', color: '#ab47bc', unit: 'ft',
-            items: actItems(null, a => (a.e || 0) * FT),
-            tiers: [{ at: 5000, label: '5,000 ft' }, { at: 7500, label: '7,500 ft' }, { at: 10000, label: '10,000 ft' }, { at: 15000, label: '15,000 ft' }]
         },
         {
             id: 'run', name: 'Running', icon: '🏃', color: '#ff7043', unit: 'mi', slack: true, items: actItems(RUN, dist),
