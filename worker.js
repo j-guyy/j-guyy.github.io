@@ -232,12 +232,16 @@ export default {
                 // the binding (a dashboard paste), sync inside this request.
                 // ?light=1 (the app's "Sync now"): read only Strava's newest
                 // page, and answer with what changed instead of every activity.
+                // &full=1 (its "Full sync"): every page, still answered with
+                // what changed.
                 const light = url.searchParams.get('light') === '1';
-                if (!env.SYNC_RUNNER) return handleSyncStream(env, { light });
+                const full = url.searchParams.get('full') === '1';
+                if (!env.SYNC_RUNNER) return handleSyncStream(env, { light, full });
                 const join = url.searchParams.get('join') === '1';
                 const q = new URLSearchParams();
                 if (join) q.set('join', '1');
                 if (light) q.set('light', '1');
+                if (full) q.set('full', '1');
                 return await callSyncRunner(env, `/sync${q.size ? `?${q}` : ''}`);
             }
             if (path === '/activities/sync/status') {
@@ -1498,7 +1502,7 @@ async function handleSync(env, options) {
 // Streaming entry point for the manual force-sync: emits one NDJSON line per
 // page fetched ({type:'progress', fetched}) so the client can drive a real
 // progress bar, then a final {type:'done', …result} (or {type:'error'}).
-function handleSyncStream(env, { light = false } = {}) {
+function handleSyncStream(env, { light = false, full = false } = {}) {
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
     const enc = new TextEncoder();
@@ -1509,7 +1513,7 @@ function handleSyncStream(env, { light = false } = {}) {
             let told = false;
             const tell = (result) => { told = true; return send(doneMessage(result, light)); };
             const result = await syncActivities(env, (fetched) => send({ type: 'progress', fetched }),
-                { light, onSaved: tell });
+                { light: light && !full, onSaved: tell });
             if (!told) await tell(result);
         } catch (e) {
             send({ type: 'error', error: e.message });
@@ -1575,7 +1579,10 @@ export class SyncRunner {
         const url = new URL(request.url);
         const running = await this.isRunning();
         const join = url.searchParams.get('join') === '1';
+        // `light` asks for the changes-only answer, and a light run unless
+        // `full` asks for every page.
         const light = url.searchParams.get('light') === '1';
+        const lightRun = light && url.searchParams.get('full') !== '1';
         const geocode = url.searchParams.get('geocode') === '1';
         if (url.pathname === '/status') {
             const status = await this.getStatus();
@@ -1593,7 +1600,7 @@ export class SyncRunner {
             if (this.finishing) {
                 if (!join) {
                     this.next = {
-                        light: this.next ? this.next.light && light : light,
+                        light: this.next ? this.next.light && lightRun : lightRun,
                         geocode: !!(this.next?.geocode || geocode),
                     };
                 } else if (!this.next) {
@@ -1608,7 +1615,7 @@ export class SyncRunner {
                     const state = status.state === 'running' ? 'interrupted' : status.state;
                     return ndjsonResponse(JSON.stringify({ type: 'idle', status: { ...status, state } }) + '\n');
                 }
-                await this.queue({ light, geocode });
+                await this.queue({ light: lightRun, geocode });
             }
             if (url.pathname === '/start') return json({ ok: true, joined: running });
             return this.watch(light);

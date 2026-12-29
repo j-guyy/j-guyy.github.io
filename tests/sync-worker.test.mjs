@@ -144,13 +144,20 @@ test('light sync reads one page and merges it into the stored list', async () =>
         assert.deepEqual(ch.removed, [recentGone.id]);
         assert.deepEqual(new Set([...ch.slim, ...ch.indoor].map(a => a.i)), new Set([1001, 1002, recent.id]));
 
-        // The nightly full sync then catches the older edits.
+        // The page's Full sync reads every page and still answers with changes.
+        strava.listCalls = 0;
+        const fullByHand = await syncOverStream(env, '?light=1&full=1');
+        assert.equal(strava.listCalls, 4);
+        assert.equal(fullByHand.slim, undefined);
+        assert.equal(fullByHand.light, undefined);
+        assert.ok(fullByHand.changes.removed.includes(oldGone.id), 'a full sync applies older deletions');
+        // So does the nightly one, catching the older edits.
         const night = await syncOverStream(env);
         const final = await stored(env);
         assert.equal(final.total, 450);
         assert.ok(![...final.slim, ...final.indoor].some(a => a.i === oldGone.id));
         assert.equal([...final.slim, ...final.indoor].find(a => a.i === old.id).n, 'Old rename');
-        assert.equal(night.removed, oldGone.id % 5 === 0 ? 0 : 1);
+        assert.equal(night.removed, 0, 'already applied by the Full sync');
     } finally { restore(); }
 });
 
