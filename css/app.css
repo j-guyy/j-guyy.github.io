@@ -1169,6 +1169,23 @@
 
 .app-page .home-sync-btn:disabled { cursor: default; }
 
+/* Full sync: a quiet link under the big button. */
+.app-page .home-full-sync {
+    display: block;
+    margin: 8px auto 0;
+    padding: 6px 10px;
+    border: 0;
+    background: none;
+    color: var(--app-text-dim);
+    font: inherit;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+.app-page .home-full-sync:hover { background: none; color: var(--app-text); }
+.app-page .home-full-sync[hidden] { display: none; }
+
 .home-sync-icon {
     display: grid;
     place-items: center;

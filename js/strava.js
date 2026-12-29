@@ -98,6 +98,7 @@ let lastSyncedAt = null; // most recent sync timestamp, for re-rendering the con
 let syncing = false;       // true while a manual force-sync is in flight (drives the button state)
 let syncProgress = null;   // { fetched, pct } during a sync, for the progress bar
 let lastSyncResult = null; // transient "Synced — N new, M updated" line shown after a sync
+let syncFull = false;       // the sync running is a Full sync (every Strava page)
 let rebuildOffered = false; // the worker's shrink guard refused the last sync: offer "Rebuild from Strava"
 let rebuilding = false;     // true while that rebuild is in flight (with `syncing`)
 
@@ -538,7 +539,7 @@ function syncError(message, fatal) {
     return Object.assign(new Error(message), { fatal });
 }
 
-async function syncWithWorker({ join = false } = {}) {
+async function syncWithWorker({ join = false, full = false } = {}) {
     setStatus('Syncing new activities…');
     dbg(`POST /activities/sync${join ? ' (rejoin)' : ''} — fetching from Strava…`);
     const t0 = Date.now();
@@ -553,7 +554,7 @@ async function syncWithWorker({ join = false } = {}) {
     let data = null;
     for (let attempt = 0; ; ) {
         try {
-            const outcome = await streamSync(join, estTotal);
+            const outcome = await streamSync(join, estTotal, full);
             data = outcome.type === 'done' ? outcome : await syncResultFromStatus(outcome.status);
             break;
         } catch (err) {
@@ -594,7 +595,7 @@ async function syncWithWorker({ join = false } = {}) {
 // {type:'idle', status} when a join finds nothing running. Throws a `fatal`
 // error for a failure that reconnecting can't fix (auth, the sync itself
 // failing), and a non-fatal one when the connection drops or stalls.
-async function streamSync(join, estTotal) {
+async function streamSync(join, estTotal, full = false) {
     const ctrl = new AbortController();
     syncStreamAbort = ctrl;
     let stallTimer = null;
@@ -606,7 +607,10 @@ async function streamSync(join, estTotal) {
         armStall();
         let res;
         try {
-            res = await fetch(`${WORKER_URL}/activities/sync${join ? '?join=1' : ''}`, {
+            // light=1: the worker reads only Strava's newest page (the nightly
+            // sync does the full refresh) and answers with what changed;
+            // full=1 (Full sync) reads every page, still answering with changes.
+            res = await fetch(`${WORKER_URL}/activities/sync?light=1${full ? '&full=1' : ''}${join ? '&join=1' : ''}`, {
                 method: 'POST', headers: { ...adminHeaders() }, signal: ctrl.signal,
             });
         } catch (err) {
@@ -9905,8 +9909,9 @@ function setCacheInfo(gpsCount, total, syncedAt) {
     // While a sync is in flight the button shows a disabled "Syncing…" state — a
     // full refresh re-fetches every page from Strava, so it's not instant.
     const syncBtn = syncing
-        ? `<button class="cache-refresh-btn" id="refresh-btn" disabled>⏳ ${rebuilding ? 'Rebuilding…' : 'Syncing…'}</button>`
-        : `<button class="cache-refresh-btn" id="refresh-btn">Sync now</button>`;
+        ? `<button class="cache-refresh-btn" id="refresh-btn" disabled>⏳ ${rebuilding ? 'Rebuilding…' : syncFull ? 'Full sync…' : 'Syncing…'}</button>`
+        : `<button class="cache-refresh-btn" id="refresh-btn" title="Fetch your newest activities from Strava">Sync now</button>
+           <button class="cache-refresh-btn" id="full-sync-btn" title="Fetch every activity again, to pick up edits or deletions of older ones (the nightly sync does this too)">Full sync</button>`;
     // In user mode the bar has the sync control only (see IS_USER_MODE).
     let controls;
     if (IS_USER_MODE) {
@@ -9941,6 +9946,7 @@ function setCacheInfo(gpsCount, total, syncedAt) {
         ${extra}
     `;
     document.getElementById('refresh-btn')?.addEventListener('click', () => runManualSync());
+    document.getElementById('full-sync-btn')?.addEventListener('click', () => runManualSync({ full: true }));
     document.getElementById('rebuild-btn')?.addEventListener('click', () => runRebuild());
 }
 
@@ -10001,11 +10007,12 @@ async function runRebuild() {
 // follows a sync that is already running instead of starting one; `after` is a
 // promise to wait for first (the initial load), with the bar already showing.
 let syncTask = null;
-function runManualSync({ join = false, after = null, fetched = 0 } = {}) {
+function runManualSync({ join = false, after = null, fetched = 0, full = false } = {}) {
     if (syncTask) return syncTask;
     if (rebuilding) return Promise.resolve(); // runRebuild owns the sync state
     if (offlineNow()) return Promise.resolve(); // no signal: Home shows why
     syncing = true;
+    syncFull = full;
     syncProgress = { fetched, pct: 0 };
     lastSyncResult = null;
     rebuildOffered = false;
@@ -10014,9 +10021,10 @@ function runManualSync({ join = false, after = null, fetched = 0 } = {}) {
         try {
             if (after) await after;
             if (fetched) updateSyncProgress(fetched, currentTotal || 0);
-            await runPipeline(true, { join });
+            await runPipeline(true, { join, full });
         } finally {
             syncing = false;
+            syncFull = false;
             syncProgress = null;
             syncTask = null;
             refreshAdminUI(); // back to "Sync now", showing the result line + "Synced just now"
@@ -10204,7 +10212,7 @@ let pipelineRunning = false;  // prevent concurrent pipeline runs
 
 // `join` (with forceSync): follow a sync that is already running rather than
 // start one, and skip the initial load — the page has just loaded.
-async function runPipeline(forceSync = false, { join = false } = {}) {
+async function runPipeline(forceSync = false, { join = false, full = false } = {}) {
     if (pipelineRunning) {
         dbg(`Pipeline skipped — already running (requested ${forceSync ? 'force-sync' : 'load'})`);
         return;
@@ -10220,7 +10228,7 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
         // admin "Sync now" button) hits Strava from here.
         if (forceSync) {
             dbg('Syncing with Strava (manual)…');
-            const result = await syncWithWorker({ join });
+            const result = await syncWithWorker({ join, full });
             if (result.unchanged) {
                 dbg('Sync had already finished and this page shows its result');
                 return;
@@ -10231,10 +10239,17 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
             // cache is dropped so overlays/coverage stay index-aligned with the
             // rebuilt currentSlim; geocodeAndRender re-fires Mountain & Pass (which
             // reprocess when already initialised).
+            const data = await syncedActivities(result);
+            if (!data) {
+                // Nothing changed since the list this page shows: no redraw.
+                dbg('No activity changes — keeping the current view');
+                setCacheInfo(currentSlim.length, result.total ?? currentTotal, result.syncedAt);
+                return;
+            }
             dbg(`${result.newActivities} new — refreshing view`);
             cachedPolylines = null;
-            if (Array.isArray(result.indoor)) currentIndoor = result.indoor;
-            cache = await geocodeAndRender(result.slim, result.total, result.syncedAt, cache);
+            if (Array.isArray(data.indoor)) currentIndoor = data.indoor;
+            cache = await geocodeAndRender(data.slim, data.total, data.syncedAt, cache);
             // Rebuild any open map-based hunter against the refreshed activities.
             refreshOpenMapHunters();
         }
@@ -10249,6 +10264,35 @@ async function runPipeline(forceSync = false, { join = false } = {}) {
     } finally {
         pipelineRunning = false;
     }
+}
+
+// The activity lists after a sync. A light sync's answer carries only what
+// changed (`changes`, against the list stored at `changes.base`): applied to
+// the list this page shows when that's the one it changed, else the whole
+// list is fetched. Returns null when nothing changed for this page.
+async function syncedActivities(result) {
+    if (Array.isArray(result.slim)) return result; // an answer with the whole list
+    const ch = result.changes;
+    if (!ch || !ch.base || ch.base !== lastSyncedAt) {
+        dbg('Sync changes are against another list — loading all activities');
+        const fresh = await loadFromWorker();
+        return { ...fresh, total: fresh.total ?? result.total };
+    }
+    const slimCh = ch.slim || [], indoorCh = ch.indoor || [], removed = ch.removed || [];
+    if (!slimCh.length && !indoorCh.length && !removed.length) return null;
+    const apply = (list, changed) => {
+        const gone = new Set([...removed, ...changed.map(a => a.i)]);
+        // Newest first, as the worker stores them.
+        return [...changed, ...list.filter(a => !gone.has(a.i))]
+            .sort((a, b) => (b.s || 0) - (a.s || 0));
+    };
+    dbg(`Applying sync changes: ${slimCh.length} GPS, ${indoorCh.length} indoor, ${removed.length} removed`);
+    return {
+        slim: apply(currentSlim, slimCh),
+        indoor: apply(currentIndoor, indoorCh),
+        total: result.total,
+        syncedAt: result.syncedAt,
+    };
 }
 
 // Fetch activities + geo cache from the server and render them; returns the

@@ -469,6 +469,10 @@ function renderHomeSync() {
     else if (syncing) state = 'syncing';
     else if (lastSyncResult) state = /fail/i.test(lastSyncResult) ? 'error' : 'done';
     btn.dataset.state = state;
+    // Full sync (every Strava page, as the nightly sync does) under the
+    // button, whenever a sync could start.
+    const fullBtn = document.getElementById('home-full-sync');
+    if (fullBtn) fullBtn.hidden = !['idle', 'done', 'error'].includes(state);
     btn.disabled = state === 'syncing' || (state === 'offline' && navigator.onLine === false);
     bar.hidden = state !== 'syncing';
 
@@ -492,7 +496,7 @@ function renderHomeSync() {
         const pct = syncProgress?.pct || 0;
         // A rebuild (strava.js runRebuild) is one request with no progress.
         const rebuild = typeof rebuilding !== 'undefined' && rebuilding;
-        label.textContent = rebuild ? 'Rebuilding…' : 'Syncing…';
+        label.textContent = rebuild ? 'Rebuilding…' : typeof syncFull !== 'undefined' && syncFull ? 'Full sync…' : 'Syncing…';
         meta.textContent = rebuild ? 'Fetching every activity from Strava…' : fetched
             ? `${fetched.toLocaleString()}${currentTotal ? ` of ~${currentTotal.toLocaleString()}` : ''} activities checked`
             : 'Contacting Strava…';
@@ -531,6 +535,11 @@ document.addEventListener('stravasync', renderHomeSync);
 document.addEventListener('jgoffline', renderHomeSync);
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('home-sync-btn')?.addEventListener('click', onHomeSyncTap);
+    document.getElementById('home-full-sync')?.addEventListener('click', () => {
+        if (typeof isLoggedIn !== 'function' || !isLoggedIn() || syncing) return;
+        if (typeof window.jgOffline === 'function' && window.jgOffline()) return;
+        runManualSync({ full: true });
+    });
     renderHomeSync();
     setInterval(renderHomeSync, 60000); // keep "Last synced 5m ago" current
 });

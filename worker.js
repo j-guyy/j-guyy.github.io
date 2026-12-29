@@ -230,9 +230,19 @@ export default {
                 // The SyncRunner Durable Object runs the sync itself, so it
                 // keeps going after the page that asked for it closes. Without
                 // the binding (a dashboard paste), sync inside this request.
-                if (!env.SYNC_RUNNER) return handleSyncStream(env);
+                // ?light=1 (the app's "Sync now"): read only Strava's newest
+                // page, and answer with what changed instead of every activity.
+                // &full=1 (its "Full sync"): every page, still answered with
+                // what changed.
+                const light = url.searchParams.get('light') === '1';
+                const full = url.searchParams.get('full') === '1';
+                if (!env.SYNC_RUNNER) return handleSyncStream(env, { light, full });
                 const join = url.searchParams.get('join') === '1';
-                return await callSyncRunner(env, join ? '/sync?join=1' : '/sync');
+                const q = new URLSearchParams();
+                if (join) q.set('join', '1');
+                if (light) q.set('light', '1');
+                if (full) q.set('full', '1');
+                return await callSyncRunner(env, `/sync${q.size ? `?${q}` : ''}`);
             }
             if (path === '/activities/sync/status') {
                 if (!isAdmin(request, env)) return unauthorized();
@@ -1242,6 +1252,7 @@ async function handleTravelSeed(request, env) {
 const SYNC_MAX_PAGES = 500;        // 100,000 activities at 200 per page
 const SYNC_SHRINK_SHARE = 0.1;     // a sync that drops more than this share …
 const SYNC_SHRINK_MIN = 20;        // … and more than this many activities is skipped
+const SYNC_LIGHT_PAGE = 200;       // a light sync reads Strava's newest page only
 
 async function handleGetAll(env) {
     const stored = await env.STRAVA_DATA.get(ACTIVITIES_KEY, 'json');
@@ -1263,11 +1274,27 @@ async function handleGetAll(env) {
 // never clobber good data.
 // `rebuild` (/activities/rebuild) starts every ride's `eh` afresh and may
 // shrink the list by any amount; it still never stores an empty one.
-async function syncActivities(env, onProgress, { rebuild = false } = {}) {
+//
+// `light` (the app's "Sync now"): read only Strava's newest page (newest
+// first) and merge it into the stored list — one Strava call instead of one
+// per 200 activities. The page covers every activity from its oldest start
+// time on, so within that window it replaces the stored copies and drops any
+// it no longer lists (deleted on Strava); older activities stay as stored.
+// Edits to or deletions of activities older than the page wait for the next
+// full sync (the nightly cron). With nothing stored yet it runs a full sync.
+//
+// `onSaved(result)` is called once the new list is in KV, before attribution
+// and hunter detection, so a watching page can be told it's done without
+// waiting for them. Every result carries `changes` (see syncChanges) so a
+// page that already holds the previous list needn't download the whole one.
+async function syncActivities(env, onProgress, { rebuild = false, light = false, onSaved = null } = {}) {
     const stored = await env.STRAVA_DATA.get(ACTIVITIES_KEY, 'json')
         || { slim: [], total: 0, lastActivityTime: null };
+    if (light && !stored.slim.length && !(stored.indoor || []).length) light = false;
 
     const token = await getAccessToken(env);
+
+    if (light) return lightSync(env, stored, token, onProgress, onSaved);
 
     const all = [];
     let page = 1;
@@ -1290,7 +1317,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
 
     // Safety net: never let an unexpectedly empty response wipe a populated store.
     if (all.length === 0 && stored.slim.length > 0) {
-        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response' };
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response', changes: syncChanges(stored, stored) };
     }
     // Same for a list that comes back much shorter (a partial answer from
     // Strava): keep the stored one. /activities/rebuild is the deliberate way
@@ -1301,7 +1328,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     const lost = storedCount - all.length;
     if (!rebuild && lost > SYNC_SHRINK_MIN && lost > storedCount * SYNC_SHRINK_SHARE) {
         console.log(`sync skipped: ${all.length} activities would replace ${storedCount}`);
-        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: `list shrank from ${storedCount} to ${all.length}` };
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: `list shrank from ${storedCount} to ${all.length}`, changes: syncChanges(stored, stored) };
     }
 
     const total = all.length;
@@ -1339,6 +1366,109 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     // the record's tail.
     const record = { slim, indoor, total, lastActivityTime: newestTime, syncedAt: Date.now() };
     await env.STRAVA_DATA.put(ACTIVITIES_KEY, JSON.stringify(record));
+    all.length = 0;
+    const result = { ...record, newActivities, updated, removed, changes: syncChanges(stored, record) };
+    return afterSyncSaved(env, result, onSaved);
+}
+
+// One Strava page, newest first, merged into the stored record (see `light`
+// above syncActivities).
+async function lightSync(env, stored, token, onProgress, onSaved) {
+    const params = new URLSearchParams({ per_page: String(SYNC_LIGHT_PAGE), page: '1' });
+    const res = await fetch(`https://www.strava.com/api/v3/activities?${params}`, {
+        headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error(`Strava list error ${res.status} on page 1`);
+    const batch = await res.json();
+    if (!Array.isArray(batch)) throw new Error('Strava returned non-array on page 1');
+    if (onProgress) onProgress(batch.length, 1);
+    // An empty newest page with activities stored is a bad answer, not a
+    // deleted history: keep what's stored.
+    if (batch.length === 0) {
+        return { ...stored, newActivities: 0, updated: 0, removed: 0, skipped: 'empty response',
+            changes: syncChanges(stored, stored) };
+    }
+
+    const slimNew = slimActivities(batch);
+    const indoorNew = indoorActivities(batch);
+    // The window the page covers: everything from its oldest start on. A
+    // short page is the whole list, so it covers everything.
+    let from = 0;
+    if (batch.length >= SYNC_LIGHT_PAGE) {
+        from = Infinity;
+        for (const a of [...slimNew, ...indoorNew]) if (a.s && a.s < from) from = a.s;
+        if (from === Infinity) from = 0;
+    }
+    const inWindow = a => (a.s || 0) >= from;
+
+    const prevSlim = new Map(stored.slim.map(a => [a.i, a]));
+    for (const a of slimNew) {
+        const prev = prevSlim.get(a.i);
+        if (prev && prev.eh !== undefined) a.eh = prev.eh;
+    }
+    const newIds = new Set([...slimNew, ...indoorNew].map(a => a.i));
+    // Newest first, as a full sync stores them: the page, then older ones.
+    const slim = [...slimNew, ...stored.slim.filter(a => !inWindow(a) && !newIds.has(a.i))];
+    const indoor = [...indoorNew, ...(stored.indoor || []).filter(a => !inWindow(a) && !newIds.has(a.i))];
+
+    const prevAll = new Map([...(stored.indoor || []), ...stored.slim].map(a => [a.i, a]));
+    let newActivities = 0, updated = 0;
+    for (const a of slimNew) {
+        const prev = prevSlim.get(a.i);
+        if (!prev) newActivities++;
+        else if (prev.n !== a.n || prev.e !== a.e || prev.t !== a.t ||
+            (prev.di !== undefined && prev.di !== a.di)) updated++;
+    }
+    for (const a of indoorNew) if (!prevAll.has(a.i)) newActivities++;
+    // Only the GPS list's removals are reported, as a full sync does.
+    let removed = 0;
+    for (const a of stored.slim) if (inWindow(a) && !newIds.has(a.i)) removed++;
+
+    // `total` counts every activity; the stored count outside the window is
+    // its total less what the window held.
+    const storedCount = Math.max(Number(stored.total) || 0, stored.slim.length + (stored.indoor || []).length);
+    const total = Math.max(slim.length + indoor.length,
+        storedCount - [...prevAll.values()].filter(inWindow).length + batch.length);
+    let newestTime = stored.lastActivityTime || null;
+    for (const a of batch) {
+        const ts = Math.floor(new Date(a.start_date).getTime() / 1000);
+        if (ts && (!newestTime || ts > newestTime)) newestTime = ts;
+    }
+
+    const record = { slim, indoor, total, lastActivityTime: newestTime, syncedAt: Date.now() };
+    await env.STRAVA_DATA.put(ACTIVITIES_KEY, JSON.stringify(record));
+    const result = { ...record, newActivities, updated, removed, light: true, changes: syncChanges(stored, record) };
+    return afterSyncSaved(env, result, onSaved);
+}
+
+// What changed between two stored records, for a page holding `before`:
+// { base: before.syncedAt, slim / indoor: added or changed activities,
+//   removed: ids gone from either list }. Both lists are stored newest first
+// (by start time), so the page re-sorts after applying them.
+function syncChanges(before, after) {
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    const diff = (prevList, nextList) => {
+        const prev = new Map((prevList || []).map(a => [a.i, a]));
+        return (nextList || []).filter(a => !same(prev.get(a.i), a));
+    };
+    const nextIds = new Set([...(after.slim || []), ...(after.indoor || [])].map(a => a.i));
+    const removed = [...(before.slim || []), ...(before.indoor || [])]
+        .map(a => a.i).filter(id => !nextIds.has(id));
+    return {
+        base: before.syncedAt || null,
+        slim: diff(before.slim, after.slim),
+        indoor: diff(before.indoor, after.indoor),
+        removed,
+    };
+}
+
+// After a sync has stored its list: tell the caller, then bring attribution
+// and the hunters up to date.
+async function afterSyncSaved(env, result, onSaved) {
+    if (onSaved) {
+        try { await onSaved(result); } catch (e) { console.log(`sync onSaved failed: ${e.message}`); }
+    }
+    const { slim } = result;
 
     // Keep hunter discovery attribution (the activity name shown for a county/
     // park/metro/pass discovery or peak summit) in step with renames. Best-effort
@@ -1351,9 +1481,8 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
     }
 
     // Bring the hunters up to date with the new activities, so they don't wait
-    // for someone to open them on the site. Strava's full list is no longer
-    // needed; drop it so detection has the isolate's memory to itself.
-    all.length = 0;
+    // for someone to open them on the site. (A full sync has already dropped
+    // Strava's full list, so detection has the isolate's memory to itself.)
     let hunters = null;
     try {
         hunters = await detectHuntersAfterSync(env, slim);
@@ -1362,7 +1491,7 @@ async function syncActivities(env, onProgress, { rebuild = false } = {}) {
         console.log(`hunter detection failed: ${e.message}`);
     }
 
-    return { ...record, newActivities, updated, removed, hunters };
+    return { ...result, hunters };
 }
 
 // Non-streaming entry point (used by /activities/rebuild).
@@ -1373,7 +1502,7 @@ async function handleSync(env, options) {
 // Streaming entry point for the manual force-sync: emits one NDJSON line per
 // page fetched ({type:'progress', fetched}) so the client can drive a real
 // progress bar, then a final {type:'done', …result} (or {type:'error'}).
-function handleSyncStream(env) {
+function handleSyncStream(env, { light = false, full = false } = {}) {
     const { readable, writable } = new TransformStream();
     const writer = writable.getWriter();
     const enc = new TextEncoder();
@@ -1381,8 +1510,11 @@ function handleSyncStream(env) {
 
     (async () => {
         try {
-            const result = await syncActivities(env, (fetched) => send({ type: 'progress', fetched }));
-            send({ type: 'done', ...result });
+            let told = false;
+            const tell = (result) => { told = true; return send(doneMessage(result, light)); };
+            const result = await syncActivities(env, (fetched) => send({ type: 'progress', fetched }),
+                { light: light && !full, onSaved: tell });
+            if (!told) await tell(result);
         } catch (e) {
             send({ type: 'error', error: e.message });
         } finally {
@@ -1425,8 +1557,12 @@ export class SyncRunner {
     constructor(state, env) {
         this.state = state;
         this.env = env;
-        this.watchers = new Set(); // stream writers of the pages watching this run
+        // The pages watching this run: stream writer → whether it asked for
+        // only the changes (?light=1) rather than the whole activity list.
+        this.watchers = new Map();
         this.running = false;      // true while alarm() is syncing
+        this.finishing = false;    // the list is stored and reported; hunters still running
+        this.next = null;          // a run asked for while finishing: { light, geocode }
         this.fetched = 0;          // activities fetched so far in this run
     }
 
@@ -1442,39 +1578,70 @@ export class SyncRunner {
     async fetch(request) {
         const url = new URL(request.url);
         const running = await this.isRunning();
+        const join = url.searchParams.get('join') === '1';
+        // `light` asks for the changes-only answer, and a light run unless
+        // `full` asks for every page.
+        const light = url.searchParams.get('light') === '1';
+        const lightRun = light && url.searchParams.get('full') !== '1';
+        const geocode = url.searchParams.get('geocode') === '1';
         if (url.pathname === '/status') {
             const status = await this.getStatus();
             // Storage still saying 'running' with no run going means the run
-            // was cut off (e.g. a deploy reset the object mid-sync).
+            // was cut off (e.g. a deploy reset the object mid-sync). While
+            // finishing, the run is done as far as pages are concerned.
+            const busy = running && !this.finishing;
             const state = !running && status.state === 'running' ? 'interrupted' : status.state;
-            return json({ ...status, state, running, fetched: running ? this.fetched : status.fetched });
+            return json({ ...status, state, running: busy || !!this.next, fetched: busy ? this.fetched : status.fetched });
         }
         if (url.pathname === '/start' || url.pathname === '/sync') {
+            // The last run has stored and reported its list and is only
+            // bringing the hunters up to date: a join gets its outcome, and a
+            // new request runs once it's through (a full one wins over light).
+            if (this.finishing) {
+                if (!join) {
+                    this.next = {
+                        light: this.next ? this.next.light && lightRun : lightRun,
+                        geocode: !!(this.next?.geocode || geocode),
+                    };
+                } else if (!this.next) {
+                    return ndjsonResponse(JSON.stringify({ type: 'idle', status: await this.getStatus() }) + '\n');
+                }
+                if (url.pathname === '/start') return json({ ok: true, joined: true });
+                return this.watch(light);
+            }
             if (!running) {
-                if (url.searchParams.get('join') === '1') {
+                if (join) {
                     const status = await this.getStatus();
                     const state = status.state === 'running' ? 'interrupted' : status.state;
                     return ndjsonResponse(JSON.stringify({ type: 'idle', status: { ...status, state } }) + '\n');
                 }
-                const now = Date.now();
-                this.fetched = 0;
-                // The nightly run (?geocode=1) also looks up start places afterwards.
-                const geocode = url.searchParams.get('geocode') === '1';
-                await this.state.storage.put('status', { state: 'running', startedAt: now, updatedAt: now, fetched: 0, ...(geocode ? { geocode } : {}) });
-                await this.state.storage.setAlarm(now);
+                await this.queue({ light: lightRun, geocode });
             }
             if (url.pathname === '/start') return json({ ok: true, joined: running });
-            return this.watch();
+            return this.watch(light);
         }
         return json({ error: 'Not found' }, 404);
     }
 
+    // Set up a run for the alarm. `light` reads Strava's newest page only
+    // (the app's Sync now); the nightly run (?geocode=1) is full and also
+    // looks up start places afterwards.
+    async queue({ light = false, geocode = false }) {
+        const now = Date.now();
+        this.fetched = 0;
+        await this.state.storage.put('status', {
+            state: 'running', startedAt: now, updatedAt: now, fetched: 0,
+            ...(geocode ? { geocode } : {}), ...(light ? { light } : {}),
+        });
+        await this.state.storage.setAlarm(now);
+    }
+
     // A stream for one page; it starts with how far the run has got.
-    watch() {
+    watch(light = false) {
         const { readable, writable } = new TransformStream();
         const writer = writable.getWriter();
-        this.watchers.add(writer);
-        this.send(writer, { type: 'progress', fetched: this.fetched });
+        this.watchers.set(writer, light);
+        this.send(writer, { type: 'progress', fetched: this.finishing ? 0 : this.fetched });
         return ndjsonResponse(readable);
     }
 
@@ -1486,50 +1653,83 @@ export class SyncRunner {
     }
 
     broadcast(obj) {
-        for (const writer of this.watchers) this.send(writer, obj);
+        for (const writer of this.watchers.keys()) this.send(writer, obj);
+    }
+
+    // End every watching page's stream.
+    release() {
+        for (const writer of this.watchers.keys()) writer.close().catch(() => {});
+        this.watchers.clear();
     }
 
     async alarm() {
         if (this.running) return;
         this.running = true;
-        const { startedAt = Date.now(), geocode = false } = await this.getStatus();
+        const { startedAt = Date.now(), geocode = false, light = false } = await this.getStatus();
         let synced = null;
+        let reported = false;
         // Pings keep a watching page's stream visibly alive between pages, so
         // the page can tell a quiet stream from a dead one.
         const ping = setInterval(() => this.broadcast({ type: 'ping' }), SYNC_PING_MS);
-        try {
-            const result = await syncActivities(this.env, (fetched) => {
-                this.fetched = fetched;
-                this.broadcast({ type: 'progress', fetched });
-                this.state.storage.put('status', { state: 'running', startedAt, updatedAt: Date.now(), fetched })
-                    .catch(() => {});
-            });
+        // Once the list is stored: record the outcome and answer the watching
+        // pages, then let attribution and the hunters run on without them.
+        const report = async (result) => {
+            if (reported) return;
+            reported = true;
             const now = Date.now();
             await this.state.storage.put('status', {
                 state: 'done', startedAt, updatedAt: now, finishedAt: now,
                 fetched: result.total, total: result.total, syncedAt: result.syncedAt,
                 newActivities: result.newActivities, updated: result.updated, removed: result.removed,
                 ...(result.skipped ? { skipped: result.skipped } : {}),
+                ...(light ? { light } : {}),
             });
-            console.log(`sync: ${result.newActivities} new, ${result.updated} updated, ${result.removed} removed`);
-            this.broadcast({ type: 'done', ...result });
+            console.log(`sync${light ? ' (light)' : ''}: ${result.newActivities} new, ${result.updated} updated, ${result.removed} removed`);
+            for (const [writer, wantsChanges] of this.watchers) this.send(writer, doneMessage(result, wantsChanges));
+            this.release();
+            this.finishing = true;
+        };
+        try {
+            const result = await syncActivities(this.env, (fetched) => {
+                this.fetched = fetched;
+                this.broadcast({ type: 'progress', fetched });
+                this.state.storage.put('status', { state: 'running', startedAt, updatedAt: Date.now(), fetched, ...(light ? { light } : {}) })
+                    .catch(() => {});
+            }, { light, onSaved: report });
+            await report(result);
             synced = result.slim;
         } catch (e) {
-            const now = Date.now();
-            await this.state.storage.put('status', {
-                state: 'error', startedAt, updatedAt: now, finishedAt: now, fetched: this.fetched, error: e.message,
-            }).catch(() => {});
+            if (!reported) {
+                const now = Date.now();
+                await this.state.storage.put('status', {
+                    state: 'error', startedAt, updatedAt: now, finishedAt: now, fetched: this.fetched, error: e.message,
+                }).catch(() => {});
+                this.broadcast({ type: 'error', error: e.message });
+            }
             console.log(`sync failed: ${e.message}`);
-            this.broadcast({ type: 'error', error: e.message });
         } finally {
             clearInterval(ping);
             this.running = false;
-            for (const writer of this.watchers) writer.close().catch(() => {});
-            this.watchers.clear();
+            this.finishing = false;
+            const next = this.next;
+            this.next = null;
+            // A sync asked for while this one finished: its pages are
+            // already watching, and the alarm starts it.
+            if (next) await this.queue(next).catch(e => console.log(`next sync failed to start: ${e.message}`));
+            else this.release();
         }
         // After the run is reported done, so no page waits on Nominatim.
         if (geocode && synced) await geocodeAfterSync(this.env, synced);
     }
+}
+
+// The final line for one watching page: only what changed when it asked for
+// that (?light=1), else the whole stored list as before.
+function doneMessage(result, wantsChanges) {
+    const { hunters, changes, slim, indoor, ...rest } = result;
+    return wantsChanges
+        ? { type: 'done', ...rest, changes }
+        : { type: 'done', ...rest, slim, indoor };
 }
 
 function ndjsonResponse(body) {
