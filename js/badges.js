@@ -1,5 +1,5 @@
 // Badges page (badges.html): milestone badges earned from Strava, and the big
-// events (races, big climbs, routes, goals) from data/events.json.
+// events (races, big climbs, routes) from data/events.json.
 // Milestones are worked out here from the worker's /activities/all (GPS
 // activities + `indoor`), so a new tier shows up after the next sync with
 // nothing to keep by hand. Peak and travel lists are linked, not repeated.
@@ -41,7 +41,7 @@
         {
             // Multi-day bike tours from data/events.json (type tour), by their ride miles.
             id: 'tour', name: 'Bike touring', icon: '🚲', color: '#5c9dff', unit: 'mi', focus: true,
-            items: () => state.events.filter(e => e.type === 'tour' && e.status !== 'goal').map(e => {
+            items: () => state.events.filter(e => e.type === 'tour').map(e => {
                 const acts = (e.acts || []).map(id => state.byId.get(id)).filter(Boolean);
                 const rides = acts.filter(a => RIDE.includes(a.t) || a.t === 'EBikeRide');
                 const days = new Set(acts.map(a => a.d)).size;
@@ -229,66 +229,25 @@
         return bits.join(' · ');
     }
 
-    function monthsUntil(target) {
-        const [y, m] = target.split('-').map(Number);
-        const now = new Date();
-        return (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth());
-    }
-
-    // Up next: goals first (soonest target first), then the next tier of
-    // every milestone group, closest to done first.
+    // Up next: the next tier of every focus milestone group.
     function renderUpNext() {
-        const goals = state.events.filter(e => e.status === 'goal')
-            .sort((a, b) => (a.target || '9999') < (b.target || '9999') ? -1 : 1);
-        const alt = state.results.find(r => r.group.id === 'alt');
-        const highest = alt && alt.best;
-        document.getElementById('badge-goals').innerHTML = goals.map(g => {
-            const type = EVENT_TYPES[g.type] || EVENT_TYPES.route;
-            let when = 'Someday';
-            if (g.target) {
-                const n = monthsUntil(g.target);
-                when = `${fmtDate(g.target)}${n > 0 ? ` · in ${n} month${n === 1 ? '' : 's'}` : ''}`;
-            }
-            const tries = (g.attempts || []).map(t => {
-                const acts = (t.acts || []).map(id => state.byId.get(id)).filter(Boolean);
-                const link = acts[0] ? ` <a href="${stravaUrl(acts[0].i)}" target="_blank" rel="noopener">Strava</a>` : '';
-                return `<li>Tried ${fmtDate(t.date)}${t.note ? `: ${esc(t.note)}` : ''}${link}</li>`;
-            }).join('');
-            // A summit higher than anything climbed so far: how close the highest is.
-            let reach = '';
-            if (g.summit_ft && highest && highest.v < g.summit_ft) {
-                reach = `<p class="badge-goal-reach">Highest so far: ${esc(highest.name)}, ${num(highest.v)} ft · ${esc(g.name)} is ${num(g.summit_ft)} ft</p>`;
-            } else if (g.summit_ft) {
-                reach = `<p class="badge-goal-reach">${num(g.summit_ft)} ft</p>`;
-            }
-            return `<article class="badge-goal" style="--badge:${type.color}">
-                <p class="badge-goal-kicker">${g.target ? 'Up next' : 'Goal'} · ${esc(type.name)}</p>
-                <h3>${esc(g.name)}</h3>
-                <p class="badge-goal-when">${esc(when)}${g.place ? ` · ${esc(g.place)}` : ''}</p>
-                ${reach}
-                ${tries ? `<ul class="badge-goal-tries">${tries}</ul>` : ''}
-                ${g.report ? `<a class="badge-link" href="${esc(g.report)}">Trip report →</a>` : ''}
-            </article>`;
-        }).join('');
-
         // Each new tier takes one bigger day, not more of the same, so the
         // next target sits beside the record to beat (no progress bars).
         const next = state.results.filter(r => r.next && r.group.focus);
         document.getElementById('badge-next').innerHTML = next.map(r => {
-            const goal = goals.find(g => g.summit_ft && r.group.id === 'alt' && g.summit_ft >= r.next.at);
             const best = r.best ? `${esc(fmtValue(r.group, r.best.v))}, ${esc(r.best.name)}` : '—';
             return `<li style="--badge:${r.group.color}">
                 <span class="badge-next-icon" aria-hidden="true">${r.group.icon}</span>
                 <div class="badge-next-main">
                     <p><strong>${esc(r.next.label)}</strong> <span>${esc(r.group.name)}</span></p>
-                    <p class="badge-next-best">Record: ${best}${goal ? ` · ${esc(goal.name)} would earn it` : ''}</p>
+                    <p class="badge-next-best">Record: ${best}</p>
                 </div>
             </li>`;
         }).join('');
     }
 
     function renderFilters() {
-        const done = state.events.filter(e => e.status !== 'goal');
+        const done = state.events;
         const counts = {};
         done.forEach(e => { counts[e.type] = (counts[e.type] || 0) + 1; });
         const pills = [['all', 'All', done.length]].concat(
@@ -305,7 +264,7 @@
     }
 
     function renderEvents() {
-        const list = state.events.filter(e => e.status !== 'goal' && (state.filter === 'all' || e.type === state.filter))
+        const list = state.events.filter(e => (state.filter === 'all' || e.type === state.filter))
             .sort((a, b) => (a.date < b.date ? 1 : -1));
         const host = document.getElementById('event-list');
         let year = null;
@@ -367,7 +326,6 @@
 
         state.results = GROUPS.map(computeGroup);
         document.getElementById('stat-badges').textContent = state.results.reduce((n, r) => n + r.earned.length, 0);
-        document.getElementById('stat-goals').textContent = state.events.filter(e => e.status === 'goal').length;
         renderUpNext();
         renderFilters();
         renderEvents();
