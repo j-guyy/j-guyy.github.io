@@ -24,7 +24,8 @@
             id: 'run', name: 'Running', icon: '🏃', color: '#ff7043', types: RUN, unit: 'mi',
             value: a => a.di / MI, slack: true,
             tiers: [
-                { at: 3.107, label: '5K' }, { at: 6.214, label: '10K' }, { at: 13.109, label: 'Half marathon' },
+                // No 5K / 10K: hundreds of everyday runs reach them, so they say nothing.
+                { at: 13.109, label: 'Half marathon' },
                 { at: 26.219, label: 'Marathon' }, { at: 31.069, label: '50K' }, { at: 50, label: '50 miles' },
                 { at: 62.137, label: '100K' }, { at: 100, label: '100 miles' }
             ]

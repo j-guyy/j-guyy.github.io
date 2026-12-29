@@ -33,6 +33,6 @@
     { "id": "mount-kosciuszko", "name": "Mount Kosciuszko", "type": "climb", "date": "2024-09-13", "place": "Australia", "acts": [12397394407], "report": "trip-reports/mount-kosciuszko.html" },
     { "id": "cedar-century", "name": "Cedar Century", "type": "route", "date": "2026-10-28", "acts": [20786110786] },
     { "id": "denali", "name": "Denali", "type": "climb", "status": "goal", "target": "2027-05", "place": "Alaska", "note": "Highest peak in North America" },
-    { "id": "mount-rainier", "name": "Mount Rainier", "type": "climb", "status": "goal", "place": "Washington", "attempts": [{ "date": "2024-08-16", "acts": [12173685326], "note": "Turned back at Camp Muir" }], "report": "trip-reports/mount-rainier.html" }
+    { "id": "mount-rainier", "name": "Mount Rainier", "type": "climb", "status": "goal", "place": "Washington", "attempts": [{ "date": "2024-08-16", "acts": [12173685326], "note": "Turned back above the Disappointment Cleaver at a major icefall on the DC route" }], "report": "trip-reports/mount-rainier.html" }
   ]
 }

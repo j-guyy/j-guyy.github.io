@@ -59,7 +59,7 @@ const adventureData = {
                 title: 'Mount Rainier',
                 image: 'images/mountaineering/rainier.jpg',
                 category: 'Mountaineering',
-                completed: true,
+                completed: false,
                 date: '2024',
                 link: 'trip-reports/mount-rainier.html'
             },
