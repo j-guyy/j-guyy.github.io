@@ -234,6 +234,60 @@
 .app-page .goal-act-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-page .goal-act-stats { color: var(--app-text-dim); font-size: 0.78rem; }
 
+/* A goal card's activities and what each added (goalContrib) */
+.app-page .goal-contrib {
+    margin: 10px -4px 0;
+    font-size: 0.85rem;
+}
+
+.app-page .goal-contrib summary {
+    padding: 4px;
+    font-size: 0.75rem;
+    color: var(--app-text-dim);
+    cursor: pointer;
+}
+
+.app-page .goal-contrib ul { list-style: none; margin: 4px 0 0; padding: 0; }
+
+.app-page .goal-contrib a {
+    display: grid;
+    grid-template-columns: 2.6em 1fr auto;
+    align-items: baseline;
+    gap: 3px 8px;
+    padding: 8px 4px;
+    border-top: 1px solid var(--app-border);
+    color: var(--app-text);
+    text-decoration: none;
+}
+
+.app-page .goal-contrib .goal-act-day { grid-row: auto; color: var(--app-text-dim); }
+.app-page .goal-contrib li.zero a { opacity: 0.55; }
+
+.app-page .goal-contrib-vals {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    white-space: nowrap;
+    font-size: 0.8rem;
+}
+
+.app-page .goal-contrib-val small { color: var(--app-text-dim); font-size: 0.72rem; }
+
+.app-page .goal-contrib-bar {
+    grid-column: 2 / -1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--app-border);
+    overflow: hidden;
+}
+
+.app-page .goal-contrib-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--app-accent, #3ddc84);
+}
+
 /* History heatmap */
 .app-page .goal-streaks {
     display: grid;
