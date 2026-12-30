@@ -35,6 +35,7 @@ class NavbarComponent extends HTMLElement {
                                 <a href="${basePath}adventures.html">List</a>
                                 <a href="${basePath}peaks-dashboard.html">Peaks</a>
                                 <a href="${basePath}strava.html">Dashboard</a>
+                                <a href="${basePath}badges.html">Badges</a>
                             </div>
                         </li>
                         <li class="dropdown tools-dropdown">
