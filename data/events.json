@@ -19,7 +19,7 @@
     { "id": "houston-half", "name": "Houston Half Marathon", "type": "race", "date": "2021-10-31", "place": "Houston, TX", "acts": [6192482460] },
     { "id": "badger-mountain-55k", "name": "Badger Mountain Challenge 55K", "type": "ultra", "date": "2022-03-26", "place": "Richland, WA", "acts": [6887833106] },
     { "id": "mount-hood", "name": "Mount Hood", "type": "climb", "date": "2022-06-21", "place": "Oregon", "acts": [7345571535], "report": "trip-reports/mount-hood.html" },
-    { "id": "ragnar-2022", "name": "Ragnar Relay", "type": "relay", "date": "2022-07-15", "acts": [7474822156, 7476684288, 7479891977] },
+    { "id": "ragnar-2022", "name": "Ragnar Northwest Passage", "type": "relay", "date": "2022-07-15", "acts": [7474822156, 7476684288, 7479891977] },
     { "id": "reverse-enchantments", "name": "Enchantments Traverse", "type": "route", "date": "2022-08-13", "place": "Washington", "acts": [7633948485] },
     { "id": "mount-adams", "name": "Mount Adams", "type": "climb", "date": "2022-08-28", "place": "Washington", "acts": [7718030936], "report": "trip-reports/mount-adams.html" },
     { "id": "old-cascadia-50", "name": "Old Cascadia 50", "type": "ultra", "date": "2022-10-15", "place": "Oregon", "acts": [7969557930] },
